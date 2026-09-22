@@ -10,6 +10,7 @@
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/brave_account/prefs.h"
 #include "brave/components/brave_ads/core/public/prefs/obsolete_pref_util.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_registry.h"
 #include "brave/components/brave_news/common/pref_names.h"
 #include "brave/components/brave_origin/brave_origin_prefs.h"
@@ -80,6 +81,9 @@ bool GetDefaultPrefValueForMetricsReporting() {
 
 void RegisterBrowserStatePrefs(user_prefs::PrefRegistrySyncable* registry) {
   brave_ads::RegisterProfilePrefs(registry);
+  // Music Browser: no sponsored new tab backgrounds.
+  registry->SetDefaultPrefValue(brave_ads::prefs::kSponsoredEnabled,
+                                base::Value(false));
   brave_ads::RegisterProfilePrefsForMigration(registry);
   brave_rewards::RegisterProfilePrefs(registry);
   brave_rewards::RegisterProfilePrefsForMigration(registry);
@@ -118,7 +122,8 @@ void RegisterBrowserStatePrefs(user_prefs::PrefRegistrySyncable* registry) {
 
   registry->RegisterBooleanPref(
       global_privacy_control::kGlobalPrivacyControlEnabled, true);
-  registry->RegisterBooleanPref(prefs::kMediaBackgroundingEnabled, false);
+  // Music Browser: keep audio playing when backgrounded, by default.
+  registry->RegisterBooleanPref(prefs::kMediaBackgroundingEnabled, true);
   registry->RegisterBooleanPref(prefs::kBlockAllCookiesEnabled, false);
 
   registry->RegisterUint64Pref(brave_shields::prefs::kAdsBlocked, 0);
