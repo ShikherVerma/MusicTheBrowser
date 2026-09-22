@@ -30,15 +30,8 @@ extension ToolbarProtocol {
   /// search buttons share a menu since a toolbar never displays them at the same time.
   @MainActor
   func configureToolbarMenus(state: BrowserToolbarState) {
-    tabsButton.menu = UIMenu(children: [
-      UIDeferredMenuElement.uncached { [weak self, weak state] completion in
-        guard let self, let state else {
-          completion([])
-          return
-        }
-        completion(self.tabsMenuElements(state: state))
-      }
-    ])
+    // Music Browser: the tabs button is the Music button; no tab context menu.
+    tabsButton.menu = nil
     let newTabMenu = UIMenu(children: [
       UIDeferredMenuElement.uncached { [weak self, weak state] completion in
         guard let self, let state else {
