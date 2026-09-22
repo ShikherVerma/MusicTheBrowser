@@ -50,6 +50,9 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     contentView.addArrangedSubview(addOrSearchView)
     contentView.addArrangedSubview(tabsButton)
     contentView.addArrangedSubview(menuButton)
+    // Music Browser: bottom bar is back, music toggle, menu.
+    forwardOrShareView.isHidden = true
+    addOrSearchView.isHidden = true
 
     addGestureRecognizer(
       UIPanGestureRecognizer(target: self, action: #selector(didSwipeToolbar(_:)))
