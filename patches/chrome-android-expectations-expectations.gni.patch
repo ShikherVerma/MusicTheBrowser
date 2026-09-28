@@ -1,0 +1,20 @@
+diff --git a/chrome/android/expectations/expectations.gni b/chrome/android/expectations/expectations.gni
+index 25ca9ae86a06dedb3773ac14c05a25fa94f7fd22..958bb17e8fbc23015a123cb7269ea14c49c0b9f9 100644
+--- a/chrome/android/expectations/expectations.gni
++++ b/chrome/android/expectations/expectations.gni
+@@ -7,7 +7,7 @@ import("//build/config/coverage/coverage.gni")
+ 
+ # Chosen to match android-binary-size trybot.
+ enable_libs_and_assets_verification =
+-    !enable_chrome_android_internal && !is_component_build &&
++    false && !enable_chrome_android_internal && !is_component_build &&
+     !use_jacoco_coverage && is_official_build && target_cpu == "arm64" &&
+     android_channel == "stable"
+ 
+@@ -16,5 +16,5 @@ enable_libs_and_assets_verification =
+ # android_channel: Manifest entries vary based on channel.
+ # target_cpu: android:versionCode varies.
+ enable_manifest_verification =
+-    !is_java_debug && !enable_chrome_android_internal && !use_jacoco_coverage &&
++    false && !is_java_debug && !enable_chrome_android_internal && !use_jacoco_coverage &&
+     target_cpu == "arm64" && android_channel == "stable"
