@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db227c550f4d 100644
+index d1682586580eac50b0143401b62a69802ad26085..f19034392ddfc9123a71fbb331ba84a87c254244 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
 @@ -33,13 +33,19 @@ by a child template that "extends" this file.
@@ -56,7 +56,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
      {% endif %}
      <!-- TODO(crbug.com/40259231): Remove this tools:ignore attribute once it's no longer necessary. -->
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:ignore="SystemPermissionTypo" />
-@@ -84,34 +102,51 @@ by a child template that "extends" this file.
+@@ -84,34 +102,53 @@ by a child template that "extends" this file.
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" tools:ignore="SystemPermissionTypo" />
      <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
  
@@ -65,6 +65,8 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
 +-->
      <uses-permission android:name="android.permission.INTERNET"/>
 +    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
++    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove"/>
++    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" tools:node="remove"/>
 +<!--
      <uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
 +-->
@@ -110,7 +112,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
  
      <!-- Permission for using Android 14's credential management framework. -->
      <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS"/>
-@@ -170,14 +205,21 @@ by a child template that "extends" this file.
+@@ -170,14 +207,21 @@ by a child template that "extends" this file.
      <uses-permission android:name="{{ manifest_package }}.TOS_ACKED" />
  
      <uses-permission android:name="com.chrome.permission.DEVICE_EXTRAS" />
@@ -132,7 +134,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
      {% block extra_uses_permissions %}
      {% endblock %}
  
-@@ -394,6 +436,7 @@ by a child template that "extends" this file.
+@@ -394,6 +438,7 @@ by a child template that "extends" this file.
              <intent-filter>
                  <action android:name="com.sec.android.airview.HOVER" />
              </intent-filter>
@@ -140,7 +142,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
              <meta-data android:name="android.app.searchable"
                  android:resource="@xml/searchable" />
          </activity-alias>
-@@ -1000,6 +1043,7 @@ by a child template that "extends" this file.
+@@ -1000,6 +1045,7 @@ by a child template that "extends" this file.
          </service>
  
          <!-- Quick Action Search widget -->
@@ -148,7 +150,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
          <receiver
              android:name="org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch"
              android:label="@string/quick_action_search_widget_title"
-@@ -1030,6 +1074,8 @@ by a child template that "extends" this file.
+@@ -1030,6 +1076,8 @@ by a child template that "extends" this file.
                  android:resource="@xml/quick_action_search_widget_dino_info" />
          </receiver>
  
@@ -157,7 +159,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
          <!-- Bookmarks widget -->
          <receiver android:name="com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider"
              android:label="@string/bookmark_widget_title"
-@@ -1251,7 +1297,7 @@ by a child template that "extends" this file.
+@@ -1251,7 +1299,7 @@ by a child template that "extends" this file.
  
          <service android:name="org.chromium.chrome.browser.media.MediaCaptureNotificationService"
              {% if enable_screen_capture == "true" %}
@@ -166,7 +168,7 @@ index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db22
              {% else %}
              android:foregroundServiceType="camera|microphone"
              {% endif %}
-@@ -1344,6 +1390,7 @@ by a child template that "extends" this file.
+@@ -1344,6 +1392,7 @@ by a child template that "extends" this file.
            </activity>
          {% endif %}
  
