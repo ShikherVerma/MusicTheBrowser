@@ -1,8 +1,28 @@
 diff --git a/chrome/android/java/AndroidManifest.xml b/chrome/android/java/AndroidManifest.xml
-index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c92663827a22 100644
+index d1682586580eac50b0143401b62a69802ad26085..2740e753a74582d20333580e2ac1db227c550f4d 100644
 --- a/chrome/android/java/AndroidManifest.xml
 +++ b/chrome/android/java/AndroidManifest.xml
-@@ -62,7 +62,9 @@ by a child template that "extends" this file.
+@@ -33,13 +33,19 @@ by a child template that "extends" this file.
+           * providing a geolocation header to the default search engine; used to annotate omnibox
+             suggestions, search prefetch and search navigation requests.
+     -->
++<!--
+     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
++-->
++<!--
+     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
++-->
+ 
+     <uses-permission-sdk-23 android:name="android.permission.ACCESS_WIFI_STATE" />
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+ 
++<!--
+     <uses-permission-sdk-23 android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
++-->
+     <uses-permission-sdk-23 android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+     <uses-permission-sdk-23 android:name="android.permission.BLUETOOTH_CONNECT"/>
+     <!--
+@@ -62,21 +68,33 @@ by a child template that "extends" this file.
      <uses-permission-sdk-23 android:name="android.permission.BLUETOOTH_SCAN"
                              android:usesPermissionFlags="neverForLocation"/>
  
@@ -12,14 +32,22 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
      <uses-permission-sdk-23 android:name="android.permission.REORDER_TASKS"/>
  
      <!--  Needed for allowing downloaded APKs to be installed. -->
-@@ -72,11 +74,15 @@ by a child template that "extends" this file.
++<!--
+     <uses-permission-sdk-23 android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
++-->
+ 
++<!--
+     <uses-permission android:name="android.permission.CAMERA" />
++-->
      <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
      <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 +    {% if is_desktop_android == "true" %}
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
 +    {% endif %}
++<!--
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
++-->
      {% set enable_screen_capture = enable_screen_capture|default(0) %}
      {% if enable_screen_capture == "true" %}
 +<!--
@@ -28,7 +56,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
      {% endif %}
      <!-- TODO(crbug.com/40259231): Remove this tools:ignore attribute once it's no longer necessary. -->
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" tools:ignore="SystemPermissionTypo" />
-@@ -84,11 +90,17 @@ by a child template that "extends" this file.
+@@ -84,34 +102,51 @@ by a child template that "extends" this file.
      <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SHORT_SERVICE" tools:ignore="SystemPermissionTypo" />
      <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
  
@@ -36,6 +64,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
      <uses-permission android:name="android.permission.GET_ACCOUNTS"/>
 +-->
      <uses-permission android:name="android.permission.INTERNET"/>
++    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove"/>
 +<!--
      <uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
 +-->
@@ -43,19 +72,29 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
 +<!--
      <uses-permission android:name="android.permission.NFC"/>
 +-->
++<!--
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
++-->
      <!-- Permission to request promoted ongoing status (Live Updates) for Actor task notifications on Android 16+. -->
++<!--
      <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
-@@ -96,7 +108,7 @@ by a child template that "extends" this file.
++-->
+ 
      <!-- Needed to determine whether an app installed on the device should handle a web navigation.  -->
++<!--
      <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
++-->
  
 -    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
 +    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
  
      <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
++<!--
      <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-@@ -106,12 +118,14 @@ by a child template that "extends" this file.
++-->
+     <!--
+       The REPOSITION_SELF_WINDOWS permission is needed for Window Popup Web API to allow Chrome to
+       move windows when the |window.moveTo| JavaScript call is executed (also |window.{resizeBy,
        resizeTo, moveBy}|).
      -->
      <uses-permission android:name="android.permission.REPOSITION_SELF_WINDOWS"/>
@@ -71,8 +110,13 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
  
      <!-- Permission for using Android 14's credential management framework. -->
      <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS"/>
-@@ -173,11 +187,14 @@ by a child template that "extends" this file.
+@@ -170,14 +205,21 @@ by a child template that "extends" this file.
+     <uses-permission android:name="{{ manifest_package }}.TOS_ACKED" />
+ 
+     <uses-permission android:name="com.chrome.permission.DEVICE_EXTRAS" />
++<!--
      <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
++-->
      <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT"/>
  
 +<!--
@@ -82,11 +126,13 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
      <!-- Permission for using pinned windowing layer for document picture-in-picture. -->
      <uses-permission android:name="android.permission.USE_PINNED_WINDOWING_LAYER" />
  
++<!--
 +    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE"/>
++-->
      {% block extra_uses_permissions %}
      {% endblock %}
  
-@@ -394,6 +411,7 @@ by a child template that "extends" this file.
+@@ -394,6 +436,7 @@ by a child template that "extends" this file.
              <intent-filter>
                  <action android:name="com.sec.android.airview.HOVER" />
              </intent-filter>
@@ -94,7 +140,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
              <meta-data android:name="android.app.searchable"
                  android:resource="@xml/searchable" />
          </activity-alias>
-@@ -1000,6 +1018,7 @@ by a child template that "extends" this file.
+@@ -1000,6 +1043,7 @@ by a child template that "extends" this file.
          </service>
  
          <!-- Quick Action Search widget -->
@@ -102,7 +148,7 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
          <receiver
              android:name="org.chromium.chrome.browser.quickactionsearchwidget.QuickActionSearchWidgetProvider$QuickActionSearchWidgetProviderSearch"
              android:label="@string/quick_action_search_widget_title"
-@@ -1030,6 +1049,8 @@ by a child template that "extends" this file.
+@@ -1030,6 +1074,8 @@ by a child template that "extends" this file.
                  android:resource="@xml/quick_action_search_widget_dino_info" />
          </receiver>
  
@@ -111,16 +157,16 @@ index d1682586580eac50b0143401b62a69802ad26085..266d665a59ff613d06528ee39458c926
          <!-- Bookmarks widget -->
          <receiver android:name="com.google.android.apps.chrome.appwidget.bookmarks.BookmarkThumbnailWidgetProvider"
              android:label="@string/bookmark_widget_title"
-@@ -1251,7 +1272,7 @@ by a child template that "extends" this file.
+@@ -1251,7 +1297,7 @@ by a child template that "extends" this file.
  
          <service android:name="org.chromium.chrome.browser.media.MediaCaptureNotificationService"
              {% if enable_screen_capture == "true" %}
 -            android:foregroundServiceType="camera|microphone|mediaProjection|mediaPlayback"
-+            android:foregroundServiceType="camera|microphone|mediaPlayback"
++            android:foregroundServiceType="mediaPlayback"
              {% else %}
              android:foregroundServiceType="camera|microphone"
              {% endif %}
-@@ -1344,6 +1365,7 @@ by a child template that "extends" this file.
+@@ -1344,6 +1390,7 @@ by a child template that "extends" this file.
            </activity>
          {% endif %}
  
