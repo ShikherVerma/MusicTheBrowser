@@ -32,7 +32,8 @@ public class NtpUtil {
     }
 
     public static boolean shouldDisplayBraveStats() {
-        return ChromeSharedPreferences.getInstance().readBoolean(PREF_SHOW_BRAVE_STATS, true);
+        // Music Browser: stats widget off by default.
+        return ChromeSharedPreferences.getInstance().readBoolean(PREF_SHOW_BRAVE_STATS, false);
     }
 
     public static void setDisplayBraveStats(boolean shouldDisplayBraveStats) {
