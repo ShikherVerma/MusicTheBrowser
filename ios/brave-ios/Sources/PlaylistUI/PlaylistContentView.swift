@@ -103,10 +103,15 @@ struct PlaylistContentView: View {
             folders: Array(folders),
             selectedFolder: selectedFolder,
             selectedFolderID: $playerModel.selectedFolderID,
-            selectedItemID: selectedItemID,
-            isPlaying: $playerModel.isPlayingCheckingSelectedItem,
             isNewPlaylistAlertPresented: $isNewPlaylistAlertPresented,
-            isEditModePresented: $isEditModePresented
+            isEditModePresented: $isEditModePresented,
+            onPlayAll: { shuffle in
+              let items = PlaylistItem.getItems(parentFolder: selectedFolder)
+              let first = shuffle ? items.randomElement()?.id : items.first?.id
+              guard let first else { return }
+              playerModel.isShuffleEnabled = shuffle
+              selectedItemIDBinding.wrappedValue = first
+            }
           )
         }
       } content: {
