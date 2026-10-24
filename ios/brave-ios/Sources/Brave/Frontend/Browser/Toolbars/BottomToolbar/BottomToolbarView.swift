@@ -59,12 +59,13 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     )
 
     contentView.axis = .horizontal
-    contentView.distribution = .fillEqually
-    contentView.snp.makeConstraints { make in
-      make.leading.trailing.top.equalTo(self.safeAreaLayoutGuide)
-      make.bottom.equalTo(self.safeArea.bottom)
-      make.height.equalTo(UIConstants.toolbarHeight)
-    }
+    // Music Browser: reserve full-size targets beside the wide mode switcher.
+    contentView.distribution = .fill
+    contentView.spacing = 16
+    contentView.isLayoutMarginsRelativeArrangement = true
+    contentView.layoutMargins = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
+    backButton.snp.makeConstraints { $0.width.equalTo(48) }
+    menuButton.snp.makeConstraints { $0.width.equalTo(48) }
 
     line.snp.makeConstraints {
       $0.bottom.equalTo(self.snp.top)
@@ -99,6 +100,7 @@ class BottomToolbarView: UIView, ToolbarProtocol {
     }
 
     registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+      self.setNeedsUpdateConstraints()
       self.helper?.updateForTraitCollection(
         self.traitCollection,
         browserColors: self.privateBrowsingManager.browserColors,
@@ -144,6 +146,16 @@ class BottomToolbarView: UIView, ToolbarProtocol {
         }
       }
     }
+  }
+
+  override func updateConstraints() {
+    contentView.snp.remakeConstraints { make in
+      make.leading.trailing.top.equalTo(self.safeAreaLayoutGuide)
+      make.bottom.equalTo(self.safeArea.bottom)
+      // Music Browser: a 48 pt switcher with 8 pt padding, growing for Dynamic Type.
+      make.height.equalTo(max(64, tabsButton.intrinsicContentSize.height + 16))
+    }
+    super.updateConstraints()
   }
 
   private func setupAccessibility() {
