@@ -160,6 +160,11 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
     guard let tab = tabManager.selectedTab, let playlistItem = tab.playlistItem else { return }
     switch tab.playlistItemState ?? .none {
     case .newItem:
+      // Music Browser: an explicit tap can always reach the unlock sheet.
+      if !FairUnlock.shared.isUnlocked && FairSaveCount.shared.count >= FairSaveCount.shared.limit {
+        presentFairUnlock()
+        return
+      }
       addToPlaylist(item: playlistItem) { [weak self] didAddItem in
         guard let self else { return }
 
@@ -201,7 +206,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         }
       }
     case .undoRemove(let originalFolderUUID):
-      addToPlaylist(item: info, folderUUID: originalFolderUUID)
+      addToPlaylist(item: info, folderUUID: originalFolderUUID, isUndoRemove: true)
     }
   }
 
