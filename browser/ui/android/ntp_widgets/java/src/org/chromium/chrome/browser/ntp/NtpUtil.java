@@ -23,7 +23,8 @@ public class NtpUtil {
     private static final String PREF_SHOW_BRAVE_REWARDS_ICON = "show_brave_rewards_icon";
 
     public static boolean shouldDisplayTopSites() {
-        return ChromeSharedPreferences.getInstance().readBoolean(PREF_SHOW_TOP_SITES, true);
+        // Music Browser: Home is the listening intro and recent saves, not a site-tile dashboard.
+        return false;
     }
 
     public static void setDisplayTopSites(boolean shouldDisplayTopSites) {
