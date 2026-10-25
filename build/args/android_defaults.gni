@@ -19,3 +19,6 @@ disable_android_lint = false
 # BraveAndroidExtensions feature, so this only controls whether the code is in
 # the APK.
 enable_extensions_core = true
+
+# Music Browser: no on-device AI backend or its ML Kit SDKs.
+use_mlkit_for_aicore = false
