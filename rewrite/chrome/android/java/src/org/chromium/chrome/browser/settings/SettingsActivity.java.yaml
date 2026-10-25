@@ -23,3 +23,18 @@ substitutions:
         new (SettingsSearchCoordinator\()
       replace: |-
         new Brave\1
+  - description: |-
+      Music Browser: every settings page is a standalone page. That keeps out
+      upstream's settings search and the two-pane layout that opens an upstream
+      page by itself on a wide window; Chromium 160 removed the feature flag
+      that used to turn the two panes off.
+    regex:
+      re_pattern: |-
+        mStandalone = getIntent\(\)\.getBooleanExtra\(EXTRA_SHOW_FRAGMENT_STANDALONE, false\);
+      replace: |-
+        mStandalone = true;
+  - description: |-
+      Music Browser: drop the import that only the line above used.
+    regex:
+      re_pattern: '(EXTRA_SHOW_FRAGMENT_ARGUMENTS;)\n.*EXTRA_SHOW_FRAGMENT_STANDALONE;'
+      replace: '\1'

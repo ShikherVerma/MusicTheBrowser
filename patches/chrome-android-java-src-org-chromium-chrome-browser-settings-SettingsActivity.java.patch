@@ -1,8 +1,16 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..3820b0a90aba84f5872654df628292b4c80b7468 100644
+index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..f702ec1b6296cfdfc3398e46e63ea04e23915061 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-@@ -61,6 +61,7 @@ import org.chromium.chrome.browser.init.ChromeBrowserInitializer;
+@@ -8,7 +8,6 @@ import static org.chromium.build.NullUtil.assertNonNull;
+ import static org.chromium.build.NullUtil.assumeNonNull;
+ import static org.chromium.chrome.browser.settings.SettingsIntentUtil.EXTRA_SHOW_FRAGMENT;
+ import static org.chromium.chrome.browser.settings.SettingsIntentUtil.EXTRA_SHOW_FRAGMENT_ARGUMENTS;
+-import static org.chromium.chrome.browser.settings.SettingsIntentUtil.EXTRA_SHOW_FRAGMENT_STANDALONE;
+ 
+ import android.annotation.SuppressLint;
+ import android.app.ActivityManager;
+@@ -61,6 +60,7 @@ import org.chromium.chrome.browser.init.ChromeBrowserInitializer;
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.profiles.ProfileManager;
  import org.chromium.chrome.browser.profiles.ProfileManagerUtils;
@@ -10,7 +18,16 @@ index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..3820b0a90aba84f5872654df628292b4
  import org.chromium.chrome.browser.settings.search.SettingsSearchCoordinator;
  import org.chromium.chrome.browser.ui.desktop_windowing.AppHeaderCoordinator;
  import org.chromium.chrome.browser.ui.device_lock.MissingDeviceLockLauncher;
-@@ -459,7 +460,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+@@ -202,7 +202,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+     @SuppressLint("InlinedApi")
+     @Override
+     protected void onCreate(@Nullable Bundle savedInstanceState) {
+-        mStandalone = getIntent().getBooleanExtra(EXTRA_SHOW_FRAGMENT_STANDALONE, false);
++        mStandalone = true;
+ 
+         setTitle(R.string.settings);
+         ensureActivityNotExported();
+@@ -459,7 +459,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
      private void createSearchCoordinator(@Nullable Bundle savedState) {
          Toolbar actionBar = findViewById(R.id.action_bar);
          mSearchCoordinator =
