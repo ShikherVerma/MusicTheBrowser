@@ -1,0 +1,69 @@
+diff --git a/components/url_formatter/spoof_checks/top_domains/BUILD.gn b/components/url_formatter/spoof_checks/top_domains/BUILD.gn
+--- a/components/url_formatter/spoof_checks/top_domains/BUILD.gn
++++ b/components/url_formatter/spoof_checks/top_domains/BUILD.gn
+@@ -3,6 +3,28 @@
+ # found in the LICENSE file.
+ 
+ import("//build/compiled_action.gni")
++
++_top_domains_list = "//components/url_formatter/spoof_checks/top_domains/domains.list"
++_top_domains_skeletons =
++    "//components/url_formatter/spoof_checks/top_domains/domains.skeletons"
++
++if (is_ios) {
++  # Filter only the iOS build inputs; do not change other platforms or browsing.
++  action_foreach("fair_music_browser_domains") {
++    script = "//brave/ios/tools/filter_top_domains.py"
++    sources = [
++      "domains.list",
++      "domains.skeletons",
++    ]
++    outputs = [ "$target_gen_dir/fair_music_browser/{{source_file_part}}" ]
++    args = [
++      "{{source}}",
++      "{{output}}",
++    ]
++  }
++  _top_domains_list = "$target_gen_dir/fair_music_browser/domains.list"
++  _top_domains_skeletons = "$target_gen_dir/fair_music_browser/domains.skeletons"
++}
+ 
+ if (!is_ios && !is_android) {
+   executable("make_top_domain_skeletons") {
+@@ -42,7 +64,7 @@
+ 
+   # Inputs in order expected by the command line of the tool.
+   _tool_inputs = [
+-    "//components/url_formatter/spoof_checks/top_domains/domains.skeletons",
++    _top_domains_skeletons,
+     "//components/url_formatter/spoof_checks/top_domains/top_domains_trie_header.template",
+   ]
+   inputs = _tool_inputs + [ "$root_build_dir/icudtl.dat" ]
+@@ -50,6 +72,9 @@
+   args = rebase_path(_tool_inputs, root_build_dir) +
+          rebase_path(outputs, root_build_dir)
+   deps = [ "//third_party/icu:copy_icudata($default_toolchain)" ]
++  if (is_ios) {
++    deps += [ ":fair_music_browser_domains" ]
++  }
+ }
+ 
+ # TODO(crbug.com/41432246): Combine this and the previous one into a
+@@ -129,13 +154,15 @@
+   tool = ":make_top_domain_list_variables"
+ 
+   # Inputs in order expected by the command line of the tool.
+-  _tool_inputs =
+-      [ "//components/url_formatter/spoof_checks/top_domains/domains.list" ]
++  _tool_inputs = [ _top_domains_list ]
+   inputs = _tool_inputs + [ "$root_build_dir/icudtl.dat" ]
+   outputs = [ "$target_gen_dir/top-bucket-domains-inc.cc" ]
+   args = rebase_path(_tool_inputs, root_build_dir) + [ "top_bucket_domains" ] +
+          rebase_path(outputs, root_build_dir)
+   deps = [ "//third_party/icu:copy_icudata($default_toolchain)" ]
++  if (is_ios) {
++    deps += [ ":fair_music_browser_domains" ]
++  }
+ }
+ 
+ # TODO(crbug.com/41432246): Combine this and the previous one into a
