@@ -1,0 +1,19 @@
+diff --git a/ios/chrome/browser/component_updater/model/ios_component_updater_configurator.mm b/ios/chrome/browser/component_updater/model/ios_component_updater_configurator.mm
+--- a/ios/chrome/browser/component_updater/model/ios_component_updater_configurator.mm
++++ b/ios/chrome/browser/component_updater/model/ios_component_updater_configurator.mm
+@@ -126,11 +126,13 @@
+ }
+ 
+ std::vector<GURL> IOSConfigurator::UpdateUrl() const {
+-  return configurator_impl_.UpdateUrl();
++  // Fair Music Browser ships its configuration with the app.
++  return {};
+ }
+ 
+ std::vector<GURL> IOSConfigurator::PingUrl() const {
+-  return configurator_impl_.PingUrl();
++  // Fair Music Browser ships its configuration with the app.
++  return {};
+ }
+ 
+ std::string IOSConfigurator::GetProdId() const {

@@ -16,7 +16,6 @@
 #include "brave/components/brave_component_updater/browser/switches.h"
 #include "brave/components/brave_sync/buildflags.h"
 #include "brave/components/update_client/buildflags.h"
-#include "brave/components/variations/command_line_utils.h"
 #include "components/browser_sync/browser_sync_switches.h"
 #include "components/component_updater/component_updater_switches.h"
 #include "components/sync/base/command_line_switches.h"
@@ -72,7 +71,9 @@ void BraveMainDelegate::BasicStartupComplete() {
                                     BUILDFLAG(BRAVE_SYNC_ENDPOINT));
   }
 
-  variations::AppendBraveCommandLineOptions(*command_line);
+  // No component configuration or feature rollouts may be downloaded.
+  command_line->RemoveSwitch("allow-brave-component-update");
+  command_line->AppendSwitch("disable-component-update");
 
   if (!command_line->HasSwitch(switches::kVModule)) {
     command_line->AppendSwitchASCII(switches::kVModule, "*/brave/*=0");

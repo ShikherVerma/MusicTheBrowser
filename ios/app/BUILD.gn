@@ -43,7 +43,6 @@ source_set("app") {
     "//brave/components/p3a",
     "//brave/components/skus/browser",
     "//brave/components/update_client:buildflags",
-    "//brave/components/variations",
     "//brave/ios/app/resources",
     "//brave/ios/browser",
     "//brave/ios/browser/ai_chat",

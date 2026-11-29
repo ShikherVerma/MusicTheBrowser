@@ -1,0 +1,49 @@
+diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
+index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fddcc20d0d6 100644
+--- a/components/variations/service/variations_service.cc
++++ b/components/variations/service/variations_service.cc
+@@ -122,7 +122,8 @@ const uint32_t kServerPublicKeyVersion = 1;
+ const uint32_t kServerTimeResolutionInSeconds = 1;
+ 
+ // Timeout for fetching the variations seed.
+-const base::TimeDelta kVariationsSeedFetchTimeout = base::Seconds(60);
++[[maybe_unused]] const base::TimeDelta kVariationsSeedFetchTimeout =
++    base::Seconds(60);
+ 
+ // Delay before retrying runtime mutable seed processing when it is too early to
+ // close the UMA log, and the maximum number of retries per session before
+@@ -290,6 +291,10 @@ bool GetInstanceManipulations(const net::HttpResponseHeaders* headers,
+ // Variations seed fetching is only enabled in official Chrome builds, if a URL
+ // is specified on the command line, and for testing.
+ bool IsFetchingEnabled() {
++#if BUILDFLAG(IS_IOS)
++  // Fair Music Browser has no remotely controlled experiments.
++  return false;
++#else
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+           switches::kDisableVariationsSeedFetch)) {
+@@ -306,6 +311,7 @@ bool IsFetchingEnabled() {
+   }
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   return true;
++#endif  // BUILDFLAG(IS_IOS)
+ }
+ 
+ // Returns the already downloaded first-run seed from native staging storage if
+@@ -804,6 +810,7 @@ const std::string& VariationsService::GetLatestSerialNumber() {
+ 
+ void VariationsService::DoFetchFromURL(const GURL& url,
+                                        std::string header_serial_number) {
++#if !BUILDFLAG(IS_IOS)
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+   DCHECK(IsFetchingEnabled());
+   DCHECK(!pending_seed_request_);
+@@ -877,6 +884,7 @@ void VariationsService::DoFetchFromURL(const GURL& url,
+   ++request_count_;
+   last_request_started_time_ = now;
+   delta_error_since_last_success_ = false;
++#endif  // !BUILDFLAG(IS_IOS)
+ }
+ 
+ void VariationsService::ContinueRetryOverHTTP(
