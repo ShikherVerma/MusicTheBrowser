@@ -1,0 +1,26 @@
+diff --git a/components/variations/variations_url_constants.cc b/components/variations/variations_url_constants.cc
+--- a/components/variations/variations_url_constants.cc
++++ b/components/variations/variations_url_constants.cc
+@@ -4,8 +4,15 @@
+ 
+ #include "components/variations/variations_url_constants.h"
+ 
++#include "build/build_config.h"
++
+ namespace variations {
+ 
++// Fair Music Browser does not ship seed server endpoints.
++#if BUILDFLAG(IS_IOS)
++const char kDefaultServerUrl[] = "";
++const char kDefaultInsecureServerUrl[] = "";
++#else
+ // Default server of Variations seed info.
+ const char kDefaultServerUrl[] =
+     "https://clientservices.googleapis.com/chrome-variations/seed";
+@@ -13,4 +20,6 @@
+ const char kDefaultInsecureServerUrl[] =
+     "http://clientservices.googleapis.com/chrome-variations/seed";
+ 
++#endif  // BUILDFLAG(IS_IOS)
++
+ }  // namespace variations

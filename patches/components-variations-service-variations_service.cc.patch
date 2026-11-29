@@ -1,0 +1,48 @@
+diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
+--- a/components/variations/service/variations_service.cc
++++ b/components/variations/service/variations_service.cc
+@@ -110,7 +110,8 @@
+ const uint32_t kServerTimeResolutionInSeconds = 1;
+ 
+ // Timeout for fetching the variations seed.
+-const base::TimeDelta kVariationsSeedFetchTimeout = base::Seconds(60);
++[[maybe_unused]] const base::TimeDelta kVariationsSeedFetchTimeout =
++    base::Seconds(60);
+ 
+ // Whether the VariationsService should fetch the seed for testing.
+ bool g_should_fetch_for_testing = false;
+@@ -268,6 +269,10 @@
+ // Variations seed fetching is only enabled in official Chrome builds, if a URL
+ // is specified on the command line, and for testing.
+ bool IsFetchingEnabled() {
++#if BUILDFLAG(IS_IOS)
++  // Fair Music Browser has no remotely controlled experiments.
++  return false;
++#else
+ #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+           switches::kDisableVariationsSeedFetch)) {
+@@ -284,6 +289,7 @@
+   }
+ #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+   return true;
++#endif  // BUILDFLAG(IS_IOS)
+ }
+ 
+ // Returns the already downloaded first run seed, and clear the seed from the
+@@ -739,6 +745,7 @@
+ 
+ void VariationsService::DoFetchFromURL(const GURL& url,
+                                        std::string header_serial_number) {
++#if !BUILDFLAG(IS_IOS)
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+   DCHECK(IsFetchingEnabled());
+   DCHECK(!pending_seed_request_);
+@@ -804,6 +811,7 @@
+   ++request_count_;
+   last_request_started_time_ = now;
+   delta_error_since_last_success_ = false;
++#endif  // !BUILDFLAG(IS_IOS)
+ }
+ 
+ void VariationsService::ContinueRetryOverHTTP(

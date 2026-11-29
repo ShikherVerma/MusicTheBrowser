@@ -1,0 +1,44 @@
+diff --git a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm b/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
+--- a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
++++ b/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
+@@ -3,6 +3,34 @@
+ // found in the LICENSE file.
+ 
+ #import "ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.h"
++
++#include "build/build_config.h"
++
++#if BUILDFLAG(IS_IOS)
++
++BASE_FEATURE(kVariationsExperimentalCorpus, base::FEATURE_DISABLED_BY_DEFAULT);
++BASE_FEATURE(kVariationsRestrictDogfood, base::FEATURE_DISABLED_BY_DEFAULT);
++
++@implementation IOSChromeVariationsSeedFetcher
++
++- (instancetype)initWithArguments:(NSArray<NSString*>*)arguments {
++  return [super init];
++}
++
++- (instancetype)init {
++  return [self initWithArguments:@[]];
++}
++
++- (void)startSeedFetch {
++  __weak IOSChromeVariationsSeedFetcher* weakSelf = self;
++  dispatch_async(dispatch_get_main_queue(), ^{
++    [weakSelf.delegate variationsSeedFetcherDidCompleteFetchWithSuccess:NO];
++  });
++}
++
++@end
++
++#else
+ 
+ #import <string>
+ #import <string_view>
+@@ -333,3 +361,5 @@
+ }
+ 
+ @end
++
++#endif  // BUILDFLAG(IS_IOS)
