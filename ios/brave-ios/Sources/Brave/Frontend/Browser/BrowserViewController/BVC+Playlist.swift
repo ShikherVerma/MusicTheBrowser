@@ -20,6 +20,9 @@ import os.log
 
 extension BrowserViewController: PlaylistTabHelperDelegate {
   static var didShowStorageFullWarning = false
+  /// Music Browser: wait out pre-roll ads before saving played media.
+  var confirmsAutoAdd: Bool { true }
+
   func createPlaylistPopover(item: PlaylistInfo, tab: (any TabState)?) -> PopoverController {
 
     let folderName =

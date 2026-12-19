@@ -26,6 +26,10 @@ protocol PlaylistTabHelperDelegate: AnyObject {
   func showPlaylistAlert(tab: (any TabState)?, state: PlaylistItemAddedState, item: PlaylistInfo?)
   func showPlaylistOnboarding(tab: (any TabState)?)
   func autoAddToPlaylist(tab: (any TabState)?, item: PlaylistInfo)
+  /// Music Browser: whether auto-add waits `PlaylistAutoAddGate.autoAddConfirmDelay`
+  /// and skips player ads before saving (the browser), or hands detections over
+  /// at once (the hidden loader that re-resolves saved pages).
+  var confirmsAutoAdd: Bool { get }
 }
 
 extension TabDataValues {
@@ -44,6 +48,9 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   private var url: URL?
   private let playlistExclusions = PlaylistExclusionsFactory.sharedPlaylistExclusions()
   private static let queue = DispatchQueue(label: "com.playlisthelper.queue", qos: .userInitiated)
+  private var autoAddGate = PlaylistAutoAddGate()
+  private var pendingAutoAddItem: PlaylistInfo?
+  private var pendingAutoAddWork: DispatchWorkItem?
 
   init(tab: some TabState, delegate: PlaylistTabHelperDelegate?) {
     self.tab = tab
@@ -118,13 +125,23 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
 
           if PlaylistItem.itemExists(pageSrc: item.pageSrc) {
             // Item already exists, so just update the database with new token or URL.
-            self.updateItem(item, detected: item.detected)
+            // Music Browser: never write a player ad's media over a saved item.
+            self.evaluateAdState { [weak self] isAdShowing in
+              guard let self, let tab = self.tab else { return }
+              if isAdShowing {
+                self.delegate?.updatePlaylistURLBar(tab: tab, state: .existingItem, item: item)
+              } else {
+                self.updateItem(item, detected: item.detected)
+              }
+            }
           } else if item.detected {
             // Automatic Detection
             if Preferences.Playlist.autoAddDetectedMedia.value {
               // Music Browser: played media is saved, no offer step. Skip
               // media already saved under another page URL.
-              if PlaylistItem.itemExists(mediaSrc: item.src) {
+              if delegate.confirmsAutoAdd {
+                self.confirmAutoAdd(item)
+              } else if PlaylistItem.itemExists(mediaSrc: item.src) {
                 delegate.updatePlaylistURLBar(tab: tab, state: .existingItem, item: item)
               } else {
                 delegate.autoAddToPlaylist(tab: tab, item: item)
@@ -138,6 +155,96 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
             delegate.showPlaylistAlert(tab: tab, state: .newItem, item: item)
           }
         }
+      }
+    }
+  }
+
+  /// Music Browser: holds a detection for `PlaylistAutoAddGate.autoAddConfirmDelay`
+  /// so a pre-roll ad, replaced by the real media, is never saved. Main thread.
+  private func confirmAutoAdd(_ item: PlaylistInfo) {
+    let candidate = PlaylistAutoAddGate.Candidate(src: item.src, pageSrc: item.pageSrc)
+    // Keep the newest metadata (e.g. duration) even when the media is unchanged.
+    pendingAutoAddItem = item
+    if autoAddGate.receive(candidate) == .replacePending {
+      scheduleAutoAddDeadline()
+    }
+  }
+
+  private func scheduleAutoAddDeadline() {
+    pendingAutoAddWork?.cancel()
+    let work = DispatchWorkItem { [weak self] in
+      self?.resolveAutoAddDeadline()
+    }
+    pendingAutoAddWork = work
+    DispatchQueue.main.asyncAfter(
+      deadline: .now() + PlaylistAutoAddGate.autoAddConfirmDelay,
+      execute: work
+    )
+  }
+
+  private func resolveAutoAddDeadline() {
+    pendingAutoAddWork = nil
+    guard tab != nil, let item = pendingAutoAddItem else {
+      cancelPendingAutoAdd()
+      return
+    }
+    let candidate = PlaylistAutoAddGate.Candidate(src: item.src, pageSrc: item.pageSrc)
+    evaluateAdState { [weak self] isAdShowing in
+      // A newer detection or a navigation may have arrived meanwhile.
+      guard let self, let tab = self.tab, self.pendingAutoAddWork == nil,
+        self.autoAddGate.pending == candidate, let item = self.pendingAutoAddItem
+      else { return }
+      let action = self.autoAddGate.resolveDeadline(
+        currentPageSrc: tab.visibleURL?.absoluteString,
+        isAdShowing: isAdShowing,
+        existsByMediaSrc: PlaylistItem.itemExists(mediaSrc: item.src),
+        existsByPageSrc: PlaylistItem.itemExists(pageSrc: item.pageSrc)
+      )
+      switch action {
+      case .drop:
+        self.pendingAutoAddItem = nil
+      case .reschedule:
+        self.scheduleAutoAddDeadline()
+      case .markExisting:
+        self.pendingAutoAddItem = nil
+        self.delegate?.updatePlaylistURLBar(tab: tab, state: .existingItem, item: item)
+      case .add:
+        self.pendingAutoAddItem = nil
+        self.delegate?.autoAddToPlaylist(tab: tab, item: item)
+      }
+    }
+  }
+
+  private func cancelPendingAutoAdd() {
+    pendingAutoAddWork?.cancel()
+    pendingAutoAddWork = nil
+    pendingAutoAddItem = nil
+    autoAddGate.cancel()
+  }
+
+  private func evaluateAdState(completion: @escaping (Bool) -> Void) {
+    PlaylistTabHelper.evaluateAdState(in: tab, completion: completion)
+  }
+
+  /// Music Browser: whether `tab`'s player is showing an ad. The DOM is shared
+  /// by every content world, so the isolated client world reads the page's
+  /// classes without page scripts able to interfere. Calls back on main.
+  static func evaluateAdState(in tab: (any TabState)?, completion: @escaping (Bool) -> Void) {
+    guard let tab else {
+      completion(false)
+      return
+    }
+    tab.evaluateJavaScript(
+      functionName: PlaylistAutoAddGate.adStateQuery,
+      contentWorld: .defaultClient,
+      asFunction: false
+    ) { value, error in
+      if let error {
+        Logger.module.error("Error reading the player ad state: \(error.localizedDescription)")
+      }
+      let isAdShowing = (value as? Bool) ?? false
+      DispatchQueue.main.async {
+        completion(isAdShowing)
       }
     }
   }
@@ -233,10 +340,14 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
 
   func tabDidUpdateURL(_ tab: some TabState) {
     url = tab.visibleURL
+    if autoAddGate.pageDidChange(to: tab.visibleURL?.absoluteString) {
+      cancelPendingAutoAdd()
+    }
     delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
   }
 
   func tabWillBeDestroyed(_ tab: some TabState) {
+    cancelPendingAutoAdd()
     tab.removeObserver(self)
   }
 

@@ -254,7 +254,10 @@ class LivePlaylistWebLoader: UIView, PlaylistWebLoader {
         return
       }
 
-      DispatchQueue.main.async {
+      // Music Browser: media detected while the player shows an ad is the ad.
+      // Keep loading for the real media; the page-load timeout still applies.
+      PlaylistTabHelper.evaluateAdState(in: webLoader?.tab) { isAdShowing in
+        if isAdShowing { return }
         if !self.playlistItems.contains(item.src) {
           self.playlistItems.insert(item.src)
 
@@ -280,6 +283,9 @@ class LivePlaylistWebLoader: UIView, PlaylistWebLoader {
 }
 
 extension LivePlaylistWebLoader: PlaylistTabHelperDelegate {
+  /// Re-resolving a saved page hands its media over at once.
+  var confirmsAutoAdd: Bool { false }
+
   func updatePlaylistURLBar(
     tab: (any Web.TabState)?,
     state: PlaylistItemAddedState,
@@ -287,14 +293,20 @@ extension LivePlaylistWebLoader: PlaylistTabHelperDelegate {
   ) {
     guard let item else { return }
 
-    if item.src.hasPrefix("data:") || item.src.hasPrefix("blob:") {
-      handler?(nil)
-      tab?.stopLoading()
-      return
-    }
+    // Music Browser: media detected while the player shows an ad is the ad.
+    // Keep loading for the real media; the page-load timeout still applies.
+    PlaylistTabHelper.evaluateAdState(in: self.tab) { [weak self] isAdShowing in
+      guard let self, !isAdShowing else { return }
 
-    handler?(item)
-    tab?.stopLoading()
+      if item.src.hasPrefix("data:") || item.src.hasPrefix("blob:") {
+        self.handler?(nil)
+        tab?.stopLoading()
+        return
+      }
+
+      self.handler?(item)
+      tab?.stopLoading()
+    }
   }
 
   func showPlaylistAlert(
