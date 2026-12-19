@@ -57,6 +57,14 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
       return
     }
 
+    // Fair Music Browser v2: the page's own playback, not a detected item.
+    if let body = message.body as? [String: Any],
+      let event = PlaylistPageMediaEvent(scriptMessageBody: body)
+    {
+      tab.playlist?.processPageMediaEvent(event)
+      return
+    }
+
     // Ready state messages are informational only and require no processing.
     if ReadyState.from(message: message) != nil {
       return

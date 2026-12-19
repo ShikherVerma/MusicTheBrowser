@@ -794,8 +794,14 @@ public class BrowserViewController: UIViewController {
       }
     }
 
+    // Fair Music Browser v2: the page scrolls clear of the dock above the address field (UX r2).
+    // The layout parameters below ignore it, so the page's viewport doesn't change with a toast.
+    var pageObscuredInsets = obscuredInsets
+    pageObscuredInsets.bottom += fairBrowse.dockHeight
+    scrollIndicatorInsets.bottom += fairBrowse.dockHeight
+
     // Setting obscuredInsets actually includes a side-effect of setting the web views contentInset
-    webViewProxy.obscuredInsets = obscuredInsets
+    webViewProxy.obscuredInsets = pageObscuredInsets
 
     // But we still need to update the scroll indicator insets manually
     webViewProxy.scrollView?.scrollIndicatorInsets = scrollIndicatorInsets
@@ -1540,9 +1546,11 @@ public class BrowserViewController: UIViewController {
         top: pageOverlayLayoutGuide.layoutFrame.minY - view.safeAreaInsets.top,
         left: 0,
         bottom: view.bounds.height - pageOverlayLayoutGuide.layoutFrame.maxY
-          - view.safeAreaInsets.bottom,
+          - view.safeAreaInsets.bottom + fairBrowse.dockHeight,
         right: 0
       )
+    } else {
+      updateFairDockInsetsBeforeIOS26()
     }
   }
 

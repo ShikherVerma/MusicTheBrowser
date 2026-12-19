@@ -373,9 +373,118 @@ window.__firefox__.includeOnce("Playlist", function($) {
       });
   }
 
+  // Fair Music Browser v2: reports the page's own playback (DESIGN 3.2, 4.2) as
+  // { "fairPlayback": "playing" | "played" | "ended" }. "playing" when media starts being
+  // audible, "played" once after 10 s of audible playback outside a player ad, "ended" when
+  // such a song ends. Elements are watched from their first "play" (or `play()` call, which
+  // also covers detached and shadow-DOM media).
+  function setupPlaybackReporter() {
+    const playedReportSeconds = 10;
+    const watched = new WeakMap();
+
+    function isAudible(node) {
+      return !node.muted && node.volume > 0;
+    }
+
+    function isAdShowing() {
+      return !!document.querySelector('.ad-showing, .ad-interrupting');
+    }
+
+    function postPlayback(event, node, state) {
+      $(function() {
+        $.postNativeMessage('$<message_handler>', {
+          "securityToken": SECURITY_TOKEN,
+          "fairPlayback": event,
+          "isProtected": state.isProtected || !!(node.mediaKeys || node.webkitKeys),
+          "isUserStarted": navigator.userActivation ? navigator.userActivation.hasBeenActive : true,
+          "isAudible": isAudible(node),
+          "playedSeconds": state.seconds
+        });
+      })();
+    }
+
+    function watch(node) {
+      if (!node || watched.has(node)) {
+        return;
+      }
+      let state = { seconds: 0, lastTime: null, reported: false, isProtected: false, isSounding: false };
+      watched.set(node, state);
+
+      function updateSounding() {
+        let isSounding = !node.paused && isAudible(node);
+        if (isSounding && !state.isSounding) {
+          postPlayback("playing", node, state);
+        }
+        state.isSounding = isSounding;
+      }
+
+      node.addEventListener('playing', updateSounding);
+      node.addEventListener('volumechange', updateSounding);
+      node.addEventListener('pause', () => {
+        state.isSounding = false;
+        state.lastTime = null;
+      });
+      node.addEventListener('seeked', () => {
+        state.lastTime = node.currentTime;
+      });
+      node.addEventListener('loadstart', () => {
+        state.seconds = 0;
+        state.lastTime = null;
+        state.reported = false;
+        state.isProtected = false;
+      });
+      node.addEventListener('encrypted', () => {
+        state.isProtected = true;
+      });
+      node.addEventListener('webkitneedkey', () => {
+        state.isProtected = true;
+      });
+      node.addEventListener('timeupdate', () => {
+        let now = node.currentTime;
+        if (node.paused || node.seeking) {
+          state.lastTime = now;
+          return;
+        }
+        if (state.lastTime !== null && isAudible(node) && !isAdShowing()) {
+          let delta = now - state.lastTime;
+          // A jump (seek, new source) isn't playback.
+          if (delta > 0 && delta < 2) {
+            state.seconds += delta;
+          }
+        }
+        state.lastTime = now;
+        if (!state.reported && state.seconds >= playedReportSeconds) {
+          state.reported = true;
+          postPlayback("played", node, state);
+        }
+      });
+      node.addEventListener('ended', () => {
+        state.isSounding = false;
+        state.lastTime = null;
+        if (state.reported) {
+          postPlayback("ended", node, state);
+        }
+      });
+    }
+
+    // Media events don't bubble, but they do reach a capturing listener on the window.
+    window.addEventListener('play', (event) => {
+      if (event.target instanceof HTMLMediaElement) {
+        watch(event.target);
+      }
+    }, true);
+
+    let play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = $(function() {
+      watch(this);
+      return play.call(this);
+    });
+  }
+
   // MARK: -----------------------------
 
   setupLongPress();
   setupDetector();
   setupTagNode();
+  setupPlaybackReporter();
 });

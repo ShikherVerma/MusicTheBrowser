@@ -50,6 +50,42 @@ extension BrowserViewController {
     fairBrowse.pageSongEnded()
   }
 
+  // MARK: PlaylistTabHelperDelegate: the page's own playback (`PlaylistScript` "fairPlayback")
+
+  /// One audio source at a time (DESIGN 3.2): a page that starts playing pauses the library.
+  func pageMediaDidStartPlaying(tab: any TabState) {
+    guard tab === tabManager.selectedTab else { return }
+    fairBrowse.pageMediaDidStartPlaying()
+  }
+
+  func pageMediaNotKept(tab: any TabState, event: PlaylistPageMediaEvent) {
+    fairPageMediaNotKept(
+      tab: tab,
+      isProtected: event.isProtected,
+      isUserStarted: event.isUserStarted,
+      isAudible: event.isAudible,
+      playedSeconds: event.playedSeconds
+    )
+  }
+
+  func pageSongEnded(tab: any TabState) {
+    guard tab === tabManager.selectedTab else { return }
+    fairPageSongEnded()
+  }
+
+  /// Home and the page scroll clear of the dock above the address field (toast, hint, mini
+  /// player) while it shows (UX r2). Before iOS 26 they already sit above the bars, so only the
+  /// dock is inset; on iOS 26 `updateWebViewObscuredInsets()` adds it to the bars' insets.
+  func updateFairDockInsetsBeforeIOS26() {
+    let inset = fairBrowse.dockHeight
+    activeNewTabPageViewController?.additionalSafeAreaInsets.bottom = inset
+    guard let webViewProxy = tabManager.selectedTab?.webViewProxy,
+      webViewProxy.obscuredInsets.bottom != inset
+    else { return }
+    webViewProxy.obscuredInsets.bottom = inset
+    webViewProxy.scrollView?.verticalScrollIndicatorInsets.bottom = inset
+  }
+
   /// Music closed: the mini player in Browse follows the player model that survived, if any.
   func fairMusicDidClose() {
     fairBrowse.refreshMiniPlayer()

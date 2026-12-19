@@ -30,6 +30,21 @@ protocol PlaylistTabHelperDelegate: AnyObject {
   /// and skips player ads before saving (the browser), or hands detections over
   /// at once (the hidden loader that re-resolves saved pages).
   var confirmsAutoAdd: Bool { get }
+  /// Fair Music Browser v2: the page's own media started being audible (DESIGN 3.2).
+  func pageMediaDidStartPlaying(tab: any TabState)
+  /// Fair Music Browser v2: the page's media played 10 s and the auto-add gate didn't keep it
+  /// (DESIGN 4.2).
+  func pageMediaNotKept(tab: any TabState, event: PlaylistPageMediaEvent)
+  /// Fair Music Browser v2: a kept song ended on the page (DESIGN 4.8).
+  func pageSongEnded(tab: any TabState)
+}
+
+// Fair Music Browser v2: only the browser reacts to the page's own playback; the hidden loader
+// that re-resolves saved pages ignores it.
+extension PlaylistTabHelperDelegate {
+  func pageMediaDidStartPlaying(tab: any TabState) {}
+  func pageMediaNotKept(tab: any TabState, event: PlaylistPageMediaEvent) {}
+  func pageSongEnded(tab: any TabState) {}
 }
 
 extension TabDataValues {
@@ -51,6 +66,8 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   private var autoAddGate = PlaylistAutoAddGate()
   private var pendingAutoAddItem: PlaylistInfo?
   private var pendingAutoAddWork: DispatchWorkItem?
+  // Fair Music Browser v2: what the gate kept, for the page-media lane.
+  private var pageMediaTracker = PlaylistPageMediaTracker()
 
   init(tab: some TabState, delegate: PlaylistTabHelperDelegate?) {
     self.tab = tab
@@ -200,6 +217,8 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
         existsByMediaSrc: PlaylistItem.itemExists(mediaSrc: item.src),
         existsByPageSrc: PlaylistItem.itemExists(pageSrc: item.pageSrc)
       )
+      // Fair Music Browser v2: a saved or already-saved song is kept for this page.
+      self.pageMediaTracker.gateResolved(action, pageSrc: candidate.pageSrc)
       switch action {
       case .drop:
         self.pendingAutoAddItem = nil
@@ -330,6 +349,35 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     processPlaylistInfo(item: PlaylistInfo.from(dictionary: info))
   }
 
+  /// Fair Music Browser v2: the page's own playback from the legacy `PlaylistScript` (DESIGN
+  /// 3.2, 4.2). "Not kept" goes to the browser only when the auto-add gate holds no detection and
+  /// kept nothing for the page; the browser applies the user-started, audible and 10 s rules.
+  /// Main thread.
+  func processPageMediaEvent(_ event: PlaylistPageMediaEvent) {
+    guard let tab, let delegate else { return }
+    let pageSrc = tab.visibleURL?.absoluteString
+    switch event.kind {
+    case .playing:
+      delegate.pageMediaDidStartPlaying(tab: tab)
+    case .played:
+      guard
+        pageMediaTracker.shouldReportNotKept(
+          pageSrc: pageSrc,
+          isGatePending: autoAddGate.pending != nil
+        )
+      else { return }
+      delegate.pageMediaNotKept(tab: tab, event: event)
+    case .ended:
+      guard
+        pageMediaTracker.isKeptSongEnd(
+          pageSrc: pageSrc,
+          itemState: tab.playlistItemState ?? .none
+        )
+      else { return }
+      delegate.pageSongEnded(tab: tab)
+    }
+  }
+
   // MARK: - TabObserver
 
   func tabDidCreateWebView(_ tab: some TabState) {
@@ -343,6 +391,7 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     if autoAddGate.pageDidChange(to: tab.visibleURL?.absoluteString) {
       cancelPendingAutoAdd()
     }
+    pageMediaTracker.pageDidChange(to: tab.visibleURL?.absoluteString)
     delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
   }
 

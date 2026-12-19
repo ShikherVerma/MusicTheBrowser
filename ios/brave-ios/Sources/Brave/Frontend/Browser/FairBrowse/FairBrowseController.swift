@@ -60,6 +60,9 @@ final class FairBrowseController {
   private var isSearchHintDismissed = false
   private var miniPlayerHost: UIHostingController<FairMiniPlayer>?
   private weak var miniPlayerModel: PlayerModel?
+  /// A page started playing, so the library paused and the mini player hides until Music is
+  /// next opened (DESIGN 3.2).
+  private var isMiniPlayerYieldedToPage = false
 
   init() {
     dock = FairBrowseDock()
@@ -95,6 +98,10 @@ final class FairBrowseController {
     dock.onContentSizeChange = { [weak self] in
       self?.updateSearchHint()
     }
+    // Home and the page re-inset when the dock grows or shrinks (UX r2).
+    dock.onHeightChange = { [weak browser] in
+      browser?.view.setNeedsLayout()
+    }
 
     PlaylistManager.shared.downloadProgressUpdated
       .receive(on: DispatchQueue.main)
@@ -117,6 +124,11 @@ final class FairBrowseController {
     dockBottomConstraint?.isActive = false
     dockBottomConstraint = dock.bottomAnchor.constraint(equalTo: bottomAnchor)
     dockBottomConstraint?.isActive = true
+  }
+
+  /// The height of what the dock shows (toast, hint, mini player); 0 when it shows nothing.
+  var dockHeight: CGFloat {
+    dock.superview == nil ? 0 : dock.bounds.height
   }
 
   // MARK: - Keeping
@@ -337,6 +349,8 @@ final class FairBrowseController {
   /// map 6c). The shared player model exists once Music has been opened; it draws nothing until
   /// the library has played this session.
   func refreshMiniPlayer() {
+    // Fair Music Browser v2: hidden while a page has the audio (DESIGN 3.2).
+    defer { dock.miniPlayerSlot.isHidden = miniPlayerHost == nil || isMiniPlayerYieldedToPage }
     guard let browser else { return }
     let model = PlaylistCoordinator.shared.playerModel
     guard model !== miniPlayerModel || (model != nil) != (miniPlayerHost != nil) else { return }
@@ -347,10 +361,7 @@ final class FairBrowseController {
       self.miniPlayerHost = nil
     }
     miniPlayerModel = model
-    guard let model else {
-      dock.miniPlayerSlot.isHidden = true
-      return
-    }
+    guard let model else { return }
     let host = UIHostingController(
       rootView: FairMiniPlayer(playerModel: model) { [weak self] in
         FairMusicLaunch.opensNowPlaying = true
@@ -370,7 +381,16 @@ final class FairBrowseController {
     ])
     host.didMove(toParent: browser)
     miniPlayerHost = host
-    dock.miniPlayerSlot.isHidden = false
+  }
+
+  /// One audio source at a time (DESIGN 3.2): a page that starts playing pauses the library and
+  /// hides the mini player. The library never resumes by itself; the mini player returns when
+  /// Music is next opened and closed.
+  func pageMediaDidStartPlaying() {
+    PlaylistCoordinator.shared.pauseAllPlayback()
+    guard !isMiniPlayerYieldedToPage else { return }
+    isMiniPlayerYieldedToPage = true
+    refreshMiniPlayer()
   }
 
   /// The browser's fallback rating ask (DESIGN 4.8): when a page's kept song ends and Music
@@ -390,6 +410,9 @@ final class FairBrowseController {
 
   /// Opening Music answers "was it kept?": the toast goes and the badge clears.
   func musicWillOpen() {
+    // Music pauses the page (`PlaylistCoordinator.getPlaylistController`), so the library may
+    // take the audio back and the mini player can return when Music closes (DESIGN 3.2).
+    isMiniPlayerYieldedToPage = false
     pendingKeptBadges = 0
     UserDefaults.standard.set(0, forKey: ModeSwitcher.unseenKeptCountKey)
     dock.toast.hide(animated: false)
@@ -418,6 +441,9 @@ final class FairBrowseDock: UIView {
   /// Hosts Music's shared mini player in Browse (map row 6c); see `refreshMiniPlayer()`.
   let miniPlayerSlot = UIView()
   var onContentSizeChange: (() -> Void)?
+  /// Called when the dock's height changes (a toast, the hint or the mini player shows or hides).
+  var onHeightChange: (() -> Void)?
+  private var lastLayoutHeight: CGFloat = 0
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -442,6 +468,14 @@ final class FairBrowseDock: UIView {
 
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError() }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    if bounds.height != lastLayoutHeight {
+      lastLayoutHeight = bounds.height
+      onHeightChange?()
+    }
+  }
 
   override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
     let view = super.hitTest(point, with: event)
