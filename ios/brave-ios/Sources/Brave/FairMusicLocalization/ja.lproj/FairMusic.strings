@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "再生する曲を探す";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "再生した曲はすべて音楽に保存され、オフラインでも再生できます。";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "または、ここから";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "ここから始める";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "ピアノ";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "ジャズ";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "ローファイ";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "クラシックギター";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "映画音楽";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "合唱";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ 音楽";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Webを検索します";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "無料のサンプル曲を再生";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "結果を開いて再生ボタンを押してください";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "最近保存した曲";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "すべての音楽";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "表示言語：%@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "変更";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "曲を再生しているWebページと、音楽に保存されたその曲";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "曲名やアーティストを検索";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "保存中";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "保存済み";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "未保存";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "音楽に保存中…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "音楽に保存しました";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "これからはオフラインでも再生できます";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "開く";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "この曲は保存できません";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "サイトが保護しています。ここでは引き続き再生できます。";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "無料の曲を使い切りました";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "この曲はここで引き続き再生できます";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "このページの曲は保存されませんでした";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "ここでは引き続き再生できます";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "ロック解除";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "この曲を保存できませんでした";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "接続が切れました";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "もう一度試す";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "設定";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "完了";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "保存した曲";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "無料%2$@曲中%1$@曲";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@曲 · 無制限";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "%@でロック解除";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "ロック解除";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "購入を復元";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "再生";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "広告をブロック";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "すべてのWebサイトで";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "言語";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "端末の設定";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "%@に切り替えるには、Fair Music Browserを閉じてもう一度開いてください。";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "閲覧履歴を消去";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "ほかのFairアプリ";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "すべてのFairアプリを見る";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "このアプリについて";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "プライバシーポリシー";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "オープンソースライセンス";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "バージョン";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "閉じる";

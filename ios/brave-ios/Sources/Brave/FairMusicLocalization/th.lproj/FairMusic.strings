@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "หาเพลงที่จะเล่น";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "ทุกอย่างที่คุณเล่นจะถูกเก็บไว้ในเพลง พร้อมเล่นแบบออฟไลน์";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "หรือเริ่มจาก";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "เริ่มจาก";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "เปียโน";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "แจ๊ส";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "โลไฟ";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "กีตาร์คลาสสิก";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "เพลงประกอบภาพยนตร์";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "ประสานเสียง";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "เพลง %@";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "ค้นหาบนเว็บ";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "เล่นเพลงตัวอย่างฟรี";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "เปิดผลลัพธ์แล้วกดเล่น";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "เก็บไว้ล่าสุด";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "เพลงทั้งหมด";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "ภาษา: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "เปลี่ยน";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "หน้าเว็บที่กำลังเล่นเพลง และเพลงนั้นถูกเก็บไว้ในเพลง";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "ค้นหาเพลงหรือศิลปิน";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "กำลังเก็บ";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "เก็บแล้ว";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "ไม่ได้เก็บ";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "กำลังเก็บไว้ในเพลง…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "เก็บไว้ในเพลงแล้ว";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "เล่นแบบออฟไลน์ได้ตั้งแต่นี้";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "เปิด";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "เก็บเพลงนี้ไม่ได้";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "เว็บไซต์ปกป้องเพลงนี้ไว้ แต่ยังเล่นที่นี่ได้";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "ใช้เพลงฟรีครบแล้ว";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "เพลงนี้ยังเล่นที่นี่ได้";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "ไม่ได้เก็บเพลงในหน้านี้";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "ยังเล่นที่นี่ได้";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "ปลดล็อก";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "เก็บเพลงนี้ไม่สำเร็จ";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "การเชื่อมต่อขาดหาย";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "ลองอีกครั้ง";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "การตั้งค่า";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "เสร็จ";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "เพลงที่เก็บไว้";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ จาก %2$@ เพลงฟรี";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · ไม่จำกัด";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "ปลดล็อกในราคา %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "ปลดล็อก";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "กู้คืนการซื้อ";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "การเล่น";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "บล็อกโฆษณา";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "ในทุกเว็บไซต์";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "ภาษา";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "ตามโทรศัพท์";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "ปิดแล้วเปิด Fair Music Browser ใหม่เพื่อเปลี่ยนเป็น %@";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "ล้างประวัติเว็บ";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "แอป Fair อื่นๆ";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "ดูแอป Fair ทั้งหมด";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "เกี่ยวกับ";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "นโยบายความเป็นส่วนตัว";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "สัญญาอนุญาตโอเพนซอร์ส";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "เวอร์ชัน";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "ปิด";

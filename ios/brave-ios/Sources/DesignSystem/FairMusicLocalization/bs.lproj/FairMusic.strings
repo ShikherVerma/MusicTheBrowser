@@ -1,0 +1,14 @@
+/* Mode switch segment that shows the web browser. */
+"FairMusic.mode.browse" = "Pregledanje";
+
+/* Mode switch segment that shows the kept songs. */
+"FairMusic.mode.music" = "Muzika";
+
+/* VoiceOver label of a mode switch segment. %@ is 'Browse' or 'Music'. */
+"FairMusic.mode.a11y" = "Način, %@";
+
+/* VoiceOver value of a mode switch segment, e.g. '1 of 2'. */
+"FairMusic.mode.position" = "%1$d od %2$d";
+
+/* VoiceOver addition on the Music segment while it shows the kept check. */
+"FairMusic.mode.music.badge.a11y" = "Nove sačuvane pjesme";

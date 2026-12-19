@@ -1,0 +1,14 @@
+/* Mode switch segment that shows the web browser. */
+"FairMusic.mode.browse" = "ब्राउज़";
+
+/* Mode switch segment that shows the kept songs. */
+"FairMusic.mode.music" = "संगीत";
+
+/* VoiceOver label of a mode switch segment. %@ is 'Browse' or 'Music'. */
+"FairMusic.mode.a11y" = "मोड, %@";
+
+/* VoiceOver value of a mode switch segment, e.g. '1 of 2'. */
+"FairMusic.mode.position" = "%2$d में से %1$d";
+
+/* VoiceOver addition on the Music segment while it shows the kept check. */
+"FairMusic.mode.music.badge.a11y" = "नए गाने सहेजे गए";

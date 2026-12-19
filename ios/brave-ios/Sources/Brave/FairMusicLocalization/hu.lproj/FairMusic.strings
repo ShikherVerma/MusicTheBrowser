@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "Keress egy dalt";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "Bármit lejátszol, megtartjuk a Zenében, és offline is szól.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "Vagy kezdd ezzel";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "Kezdd ezzel";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "Zongora";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "Jazz";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Lo-fi";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "Klasszikus gitár";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "Filmzene";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "Kórus";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ zene";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Keresés a weben";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "Ingyenes mintadal lejátszása";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "Nyiss meg egy találatot, és nyomd meg a lejátszást";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "Nemrég megtartva";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "Minden zene";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "Nyelv: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "Módosítás";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "Egy weboldal dalt játszik le, és a dal megtartva a Zenében";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "Dal vagy előadó keresése";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "Megtartás";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "Megtartva";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "Nincs megtartva";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "Megtartás a Zenében…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "Megtartva a Zenében";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "Mostantól offline is szól";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "Megnyitás";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "Ezt nem lehet megtartani";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "Az oldal védi. Itt továbbra is szól.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "Elfogytak az ingyenes dalok";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "Ez itt továbbra is szól";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "Ezen az oldalon nincs megtartva";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "Itt továbbra is szól";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "Feloldás";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "Nem sikerült megtartani a dalt";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "Megszakadt a kapcsolat";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "Újra";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "Beállítások";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "Kész";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "Megtartott dalok";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%2$@ ingyenesből %1$@";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · korlátlan";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "Feloldás: %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "Feloldás";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "Vásárlás visszaállítása";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "Lejátszás";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "Hirdetések letiltása";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "Minden weboldalon";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "Nyelv";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "A telefon nyelve";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "Zárd be és nyisd meg újra a Fair Music Browser appot, hogy átválts erre: %@.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "Webes előzmények törlése";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "További Fair appok";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "Az összes Fair app";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "Névjegy";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "Adatvédelmi irányelvek";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "Nyílt forráskódú licencek";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "Verzió";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "Bezárás";

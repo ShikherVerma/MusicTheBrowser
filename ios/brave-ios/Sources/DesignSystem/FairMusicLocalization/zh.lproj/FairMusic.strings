@@ -1,0 +1,14 @@
+/* Mode switch segment that shows the web browser. */
+"FairMusic.mode.browse" = "浏览";
+
+/* Mode switch segment that shows the kept songs. */
+"FairMusic.mode.music" = "音乐";
+
+/* VoiceOver label of a mode switch segment. %@ is 'Browse' or 'Music'. */
+"FairMusic.mode.a11y" = "模式，%@";
+
+/* VoiceOver value of a mode switch segment, e.g. '1 of 2'. */
+"FairMusic.mode.position" = "第 %1$d 个，共 %2$d 个";
+
+/* VoiceOver addition on the Music segment while it shows the kept check. */
+"FairMusic.mode.music.badge.a11y" = "有新保存的歌曲";

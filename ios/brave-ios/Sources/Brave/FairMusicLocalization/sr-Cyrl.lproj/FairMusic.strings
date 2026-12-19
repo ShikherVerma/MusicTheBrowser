@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "Пронађите песму за слушање";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "Све што пустите чува се у Музици и свира и без интернета.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "Или почните са";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "Почните са";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "Клавир";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "Џез";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Лоу-фај";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "Класична гитара";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "Филмска музика";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "Хор";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ музика";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Претражује веб";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "Пусти бесплатну пробну песму";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "Отворите резултат и притисните репродукцију";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "Недавно сачувано";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "Сва музика";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "Језик: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "Промени";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "Веб-страница свира песму, а песма је сачувана у Музици";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "Потражите песму или извођача";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "Чување";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "Сачувано";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "Није сачувано";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "Чување у Музици…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "Сачувано у Музици";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "Од сада свира и без интернета";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "Отвори";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "Ова не може да се сачува";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "Сајт је штити. Овде и даље свира.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "Бесплатне песме су потрошене";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "Ова овде и даље свира";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "Није сачувано на овој страници";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "Овде и даље свира";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "Откључај";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "Песма није могла да се сачува";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "Веза је прекинута";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "Покушај поново";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "Подешавања";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "Готово";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "Сачуване песме";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ од %2$@ бесплатно";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · неограничено";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "Откључај за %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "Откључај";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "Врати куповину";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "Репродукција";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "Блокирај огласе";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "На свим веб-сајтовима";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "Језик";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "Језик телефона";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "Затворите и поново отворите Fair Music Browser да бисте прешли на језик: %@.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "Обриши историју прегледања";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "Још Fair апликација";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "Све Fair апликације";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "О апликацији";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "Политика приватности";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "Лиценце отвореног кода";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "Верзија";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "Затвори";

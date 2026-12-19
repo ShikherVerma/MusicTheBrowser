@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "Najděte skladbu k poslechu";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "Vše, co pustíte, se uchová v Hudbě a hraje i offline.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "Nebo začněte s";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "Začněte s";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "Klavír";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "Jazz";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Lo-fi";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "Klasická kytara";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "Filmová hudba";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "Sbor";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ hudba";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Hledá na webu";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "Pustit ukázkovou skladbu zdarma";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "Otevřete výsledek a stiskněte přehrát";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "Nedávno uchované";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "Veškerá hudba";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "Jazyk: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "Změnit";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "Webová stránka přehrává skladbu a skladba je uchovaná v Hudbě";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "Hledat skladbu nebo interpreta";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "Uchovává se";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "Uchováno";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "Neuchováno";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "Uchovává se v Hudbě…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "Uchováno v Hudbě";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "Od teď hraje i offline";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "Otevřít";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "Tuhle nelze uchovat";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "Web ji chrání. Tady dál hraje.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "Skladby zdarma vyčerpány";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "Tahle tu dál hraje";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "Na této stránce neuchováno";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "Tady dál hraje";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "Odemknout";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "Skladbu se nepodařilo uchovat";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "Spojení se přerušilo";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "Zkusit znovu";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "Nastavení";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "Hotovo";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "Uchované skladby";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ z %2$@ zdarma";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · bez omezení";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "Odemknout za %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "Odemknout";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "Obnovit nákup";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "Přehrávání";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "Blokovat reklamy";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "Na všech webech";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "Jazyk";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "Podle telefonu";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "Zavřete a znovu otevřete Fair Music Browser, aby se jazyk přepnul na: %@.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "Vymazat historii webu";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "Další aplikace Fair";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "Zobrazit všechny aplikace Fair";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "O aplikaci";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "Zásady ochrany soukromí";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "Licence open source";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "Verze";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "Zavřít";

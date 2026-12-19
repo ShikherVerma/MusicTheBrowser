@@ -1,0 +1,14 @@
+/* Mode switch segment that shows the web browser. */
+"FairMusic.mode.browse" = "ท่องเว็บ";
+
+/* Mode switch segment that shows the kept songs. */
+"FairMusic.mode.music" = "เพลง";
+
+/* VoiceOver label of a mode switch segment. %@ is 'Browse' or 'Music'. */
+"FairMusic.mode.a11y" = "โหมด, %@";
+
+/* VoiceOver value of a mode switch segment, e.g. '1 of 2'. */
+"FairMusic.mode.position" = "%1$d จาก %2$d";
+
+/* VoiceOver addition on the Music segment while it shows the kept check. */
+"FairMusic.mode.music.badge.a11y" = "มีเพลงใหม่ที่เก็บไว้";

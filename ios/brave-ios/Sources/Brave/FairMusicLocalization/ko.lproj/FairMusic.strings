@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "재생할 곡 찾기";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "재생한 모든 곡은 음악에 보관되어 오프라인에서도 재생할 수 있습니다.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "또는 여기서 시작";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "여기서 시작";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "피아노";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "재즈";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "로파이";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "클래식 기타";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "영화 음악";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "합창";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ 음악";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "웹에서 검색합니다";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "무료 샘플 곡 재생";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "결과를 열고 재생을 누르세요";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "최근 보관한 곡";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "모든 음악";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "표시 언어: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "변경";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "곡을 재생하는 웹 페이지와 음악에 보관된 그 곡";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "곡 또는 아티스트 검색";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "보관 중";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "보관됨";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "보관 안 됨";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "음악에 보관 중…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "음악에 보관됨";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "이제 오프라인에서도 재생됩니다";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "열기";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "이 곡은 보관할 수 없습니다";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "사이트가 보호하는 곡입니다. 여기서는 계속 재생됩니다.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "무료 곡을 모두 사용했습니다";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "이 곡은 여기서 계속 재생됩니다";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "이 페이지의 곡은 보관되지 않았습니다";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "여기서는 계속 재생됩니다";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "잠금 해제";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "이 곡을 보관하지 못했습니다";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "연결이 끊어졌습니다";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "다시 시도";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "설정";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "완료";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "보관한 곡";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "무료 %2$@곡 중 %1$@곡";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@곡 · 무제한";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "%@에 잠금 해제";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "잠금 해제";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "구입 복원";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "재생";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "광고 차단";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "모든 웹사이트에서";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "언어";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "휴대폰 기본값";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "%@(으)로 바꾸려면 Fair Music Browser를 닫았다가 다시 여세요.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "웹 기록 지우기";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "다른 Fair 앱";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "모든 Fair 앱 보기";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "정보";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "개인정보 처리방침";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "오픈 소스 라이선스";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "버전";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "닫기";

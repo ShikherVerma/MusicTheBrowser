@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "找一首歌來播放";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "你播放的一切都會保存到音樂，離線也能播放。";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "或者從這些開始";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "從這些開始";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "鋼琴";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "爵士";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Lo-fi";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "古典吉他";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "電影配樂";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "合唱";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@音樂";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "在網路上搜尋";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "播放一首免費範例歌曲";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "打開一個結果，然後點播放";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "最近保存";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "所有音樂";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "顯示語言：%@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "更改";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "一個正在播放歌曲的網頁，以及保存到音樂中的這首歌";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "搜尋歌曲或藝人";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "正在保存";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "已保存";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "未保存";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "正在保存到音樂…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "已保存到音樂";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "從現在起可離線播放";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "打開";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "這首無法保存";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "該網站對它進行了保護。在這裡仍可播放。";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "免費歌曲已用完";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "這首在這裡仍可播放";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "此頁面的歌曲未保存";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "在這裡仍可播放";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "解鎖";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "無法保存這首歌";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "連線已中斷";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "再試一次";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "設定";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "完成";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "已保存歌曲";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ / %2$@ 首免費";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · 無限制";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "以 %@ 解鎖";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "解鎖";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "回復購買";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "播放";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "封鎖廣告";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "在所有網站上";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "語言";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "跟隨手機";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "關閉並重新打開 Fair Music Browser 即可切換到%@。";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "清除網頁瀏覽記錄";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "更多 Fair App";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "查看所有 Fair App";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "關於";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "隱私權政策";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "開放原始碼授權";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "版本";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "關閉";

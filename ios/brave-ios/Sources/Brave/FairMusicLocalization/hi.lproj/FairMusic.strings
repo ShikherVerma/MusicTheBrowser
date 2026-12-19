@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "चलाने के लिए कोई गाना ढूंढें";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "आप जो भी चलाते हैं, वह संगीत में सहेजा जाता है और ऑफ़लाइन भी चलता है।";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "या इनसे शुरू करें";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "इनसे शुरू करें";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "पियानो";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "जैज़";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "लो-फ़ाई";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "क्लासिकल गिटार";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "फ़िल्म संगीत";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "कोरस";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "%@ संगीत";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "वेब पर खोजता है";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "एक मुफ़्त नमूना गाना चलाएं";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "कोई नतीजा खोलें और प्ले दबाएं";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "हाल में सहेजे गए";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "सारा संगीत";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "भाषा: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "बदलें";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "एक वेब पेज पर गाना चल रहा है, और वह गाना संगीत में सहेजा गया है";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "कोई गाना या कलाकार खोजें";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "सहेजा जा रहा है";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "सहेजा गया";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "सहेजा नहीं गया";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "संगीत में सहेजा जा रहा है…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "संगीत में सहेजा गया";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "अब से ऑफ़लाइन भी चलेगा";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "खोलें";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "इसे सहेजा नहीं जा सकता";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "साइट इसे सुरक्षित रखती है। यहां यह चलता रहेगा।";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "मुफ़्त गाने खत्म हो गए";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "यह यहां चलता रहेगा";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "इस पेज पर सहेजा नहीं गया";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "यह यहां चलता रहेगा";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "अनलॉक करें";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "यह गाना सहेजा नहीं जा सका";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "कनेक्शन टूट गया";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "फिर कोशिश करें";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "सेटिंग्स";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "हो गया";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "सहेजे गए गाने";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%2$@ में से %1$@ मुफ़्त";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · असीमित";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "%@ में अनलॉक करें";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "अनलॉक करें";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "खरीदारी बहाल करें";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "प्लेबैक";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "विज्ञापन ब्लॉक करें";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "हर वेबसाइट पर";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "भाषा";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "फ़ोन की भाषा";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "%@ पर जाने के लिए Fair Music Browser को बंद करके फिर से खोलें।";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "वेब इतिहास साफ़ करें";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "और Fair ऐप्स";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "सभी Fair ऐप्स देखें";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "जानकारी";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "निजता नीति";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "ओपन-सोर्स लाइसेंस";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "वर्शन";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "बंद करें";

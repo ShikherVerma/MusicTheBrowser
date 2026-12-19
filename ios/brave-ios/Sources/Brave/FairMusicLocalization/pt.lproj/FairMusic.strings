@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "Encontre uma música para ouvir";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "Tudo o que tocar fica guardado em Música, pronto a tocar offline.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "Ou comece com";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "Comece com";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "Piano";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "Jazz";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Lo-fi";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "Guitarra clássica";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "Bandas sonoras";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "Coro";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "música %@";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Pesquisa na web";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "Ouvir uma música de amostra grátis";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "Abra um resultado e carregue em reproduzir";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "Guardadas recentemente";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "Todas as músicas";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "Idioma: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "Alterar";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "Uma página web a tocar uma música, e a música guardada em Música";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "Pesquise uma música ou artista";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "A guardar";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "Guardada";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "Não guardada";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "A guardar em Música…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "Guardada em Música";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "A partir de agora, toca offline";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "Abrir";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "Não é possível guardar esta";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "O site protege-a. Continua a tocar aqui.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "Músicas grátis esgotadas";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "Esta continua a tocar aqui";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "Não guardada nesta página";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "Continua a tocar aqui";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "Desbloquear";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "Não foi possível guardar esta música";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "A ligação caiu";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "Tentar novamente";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "Definições";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "OK";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "Músicas guardadas";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ de %2$@ grátis";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · ilimitadas";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "Desbloquear por %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "Desbloquear";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "Restaurar compra";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "Reprodução";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "Bloquear anúncios";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "Em todos os sites";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "Idioma";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "Predefinição do telefone";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "Feche e volte a abrir o Fair Music Browser para mudar para %@.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "Limpar histórico da web";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "Mais apps Fair";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "Ver todas as apps Fair";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "Acerca de";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "Política de privacidade";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "Licenças de código aberto";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "Versão";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "Fechar";

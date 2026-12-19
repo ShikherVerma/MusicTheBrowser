@@ -1,0 +1,185 @@
+/* Overline above the Home title. The app's name, a brand. */
+"FairMusic.home.overline" = "Fair Music Browser";
+
+/* Home's title on the browser's new tab page. */
+"FairMusic.home.title" = "Cari lagu untuk dimainkan";
+
+/* One line under Home's title on first run. */
+"FairMusic.home.body" = "Apa sahaja yang anda mainkan disimpan dalam Muzik, sedia dimainkan di luar talian.";
+
+/* Heading above the start tiles on first run, below the sample-song button. */
+"FairMusic.home.start.firstRun" = "Atau mulakan dengan";
+
+/* Heading above the start tiles once songs are kept. */
+"FairMusic.home.start.returning" = "Mulakan dengan";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.piano" = "Piano";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.jazz" = "Jaz";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.lofi" = "Lo-fi";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.classicalGuitar" = "Gitar klasik";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.filmScores" = "Muzik filem";
+
+/* Start tile: a kind of music. */
+"FairMusic.home.tile.choir" = "Koir";
+
+/* The web search a start tile runs. %@ is the tile's name, e.g. 'Piano music'. */
+"FairMusic.home.tile.query" = "muzik %@";
+
+/* VoiceOver hint on a start tile. */
+"FairMusic.home.tile.a11yHint" = "Mencari di web";
+
+/* First-run primary button: opens a free sample song page and plays it. */
+"FairMusic.home.sample" = "Mainkan lagu contoh percuma";
+
+/* One-line hint above the address field on a search results page, until the first song is kept. */
+"FairMusic.home.hint" = "Buka hasil, kemudian tekan main";
+
+/* Heading of the row of the newest songs kept in Music. */
+"FairMusic.home.kept" = "Baru disimpan";
+
+/* Link beside 'Kept lately' that opens the Music library. */
+"FairMusic.home.allMusic" = "Semua muzik";
+
+/* Home line on a non-English phone. %@ is the language's own name, e.g. 'Español'. */
+"FairMusic.home.showing" = "Bahasa: %@";
+
+/* Link after 'Showing <language>' that opens the Language screen. */
+"FairMusic.home.showing.change" = "Tukar";
+
+/* VoiceOver label of Home's first-run drawing. */
+"FairMusic.home.illustration.a11y" = "Halaman web yang memainkan lagu, dan lagu itu disimpan dalam Muzik";
+
+/* Placeholder of the empty address field. */
+"FairMusic.address.placeholder" = "Cari lagu atau artis";
+
+/* Address-field status while the page's song is being kept in Music. */
+"FairMusic.address.keeping" = "Menyimpan";
+
+/* Address-field status once the page's song is kept in Music. */
+"FairMusic.address.kept" = "Disimpan";
+
+/* Address-field status when the page's song can't be kept. A tap explains why. */
+"FairMusic.address.notKept" = "Tidak disimpan";
+
+/* Toast title while a played song is being kept in Music. */
+"FairMusic.toast.keeping" = "Menyimpan dalam Muzik…";
+
+/* Toast title once a played song is kept in Music. */
+"FairMusic.toast.kept" = "Disimpan dalam Muzik";
+
+/* Toast line under 'Kept in Music'. */
+"FairMusic.toast.kept.sub" = "Kini boleh dimainkan di luar talian";
+
+/* Toast action that opens the kept song in Music. */
+"FairMusic.toast.open" = "Buka";
+
+/* Toast title when the site protects its stream so it can't be kept. */
+"FairMusic.toast.drm" = "Lagu ini tidak boleh disimpan";
+
+/* Toast line under 'Can't keep this one'. */
+"FairMusic.toast.drm.sub" = "Laman ini melindunginya. Di sini ia masih dimainkan.";
+
+/* Toast title when the free songs are used up. */
+"FairMusic.toast.limit" = "Lagu percuma sudah habis";
+
+/* Toast line under 'Free songs used up'. */
+"FairMusic.toast.limit.sub" = "Lagu ini masih dimainkan di sini";
+
+/* Toast title when a played song wasn't kept and the reason is unknown. */
+"FairMusic.toast.notKept" = "Lagu di halaman ini tidak disimpan";
+
+/* Toast line under 'Not kept from this page'. */
+"FairMusic.toast.notKept.sub" = "Ia masih dimainkan di sini";
+
+/* Toast action that opens the unlock sheet. */
+"FairMusic.toast.unlock" = "Buka kunci";
+
+/* Toast title when keeping a song failed. */
+"FairMusic.toast.failed" = "Lagu ini tidak dapat disimpan";
+
+/* Toast line under 'Couldn't keep this song'. */
+"FairMusic.toast.failed.sub" = "Sambungan terputus";
+
+/* Toast action that tries to keep the song again. */
+"FairMusic.toast.retry" = "Cuba lagi";
+
+/* Settings screen title. */
+"FairMusic.settings.title" = "Tetapan";
+
+/* Button that closes Settings. */
+"FairMusic.settings.done" = "Selesai";
+
+/* Heading of the block that counts kept songs. */
+"FairMusic.settings.kept" = "Lagu disimpan";
+
+/* Kept-songs count before the unlock, e.g. '212 of 1,000 free'. */
+"FairMusic.settings.kept.free" = "%1$@ daripada %2$@ percuma";
+
+/* Kept-songs count after the unlock, e.g. '212 · unlimited'. */
+"FairMusic.settings.kept.unlimited" = "%@ · tanpa had";
+
+/* Button that opens the unlock sheet. %@ is the store's localised price. */
+"FairMusic.settings.unlock.buy" = "Buka kunci pada harga %@";
+
+/* Unlock button label while the price isn't known. */
+"FairMusic.settings.unlock" = "Buka kunci";
+
+/* Button that restores the one-time purchase. */
+"FairMusic.settings.restore" = "Pulihkan pembelian";
+
+/* Settings section heading for playback and browsing options. */
+"FairMusic.settings.playing" = "Main balik";
+
+/* Switch that blocks ads. */
+"FairMusic.settings.ads" = "Sekat iklan";
+
+/* Helper line under 'Block ads'. */
+"FairMusic.settings.ads.helper" = "Di setiap laman web";
+
+/* Row and screen that pick the app's language. */
+"FairMusic.settings.language" = "Bahasa";
+
+/* Language choice that follows the phone's language. */
+"FairMusic.settings.language.default" = "Ikut telefon";
+
+/* Note after picking a language. %@ is the language's own name. */
+"FairMusic.settings.language.relaunch" = "Tutup dan buka semula Fair Music Browser untuk bertukar kepada %@.";
+
+/* Row that opens the screen to clear browsing data. It never clears Music. */
+"FairMusic.settings.clearHistory" = "Kosongkan sejarah web";
+
+/* Settings section with other Fair apps. */
+"FairMusic.settings.moreFair" = "Lagi apl Fair";
+
+/* Row that opens the list of every Fair app. */
+"FairMusic.settings.seeAll" = "Lihat semua apl Fair";
+
+/* Settings section heading. */
+"FairMusic.settings.about" = "Perihal";
+
+/* Row that opens the privacy policy. */
+"FairMusic.settings.privacy" = "Dasar privasi";
+
+/* Row that opens the open-source licence notices. */
+"FairMusic.settings.licences" = "Lesen sumber terbuka";
+
+/* Row showing the app version. */
+"FairMusic.settings.version" = "Versi";
+
+/* Section heading on the More Fair apps screen. 'Fair Apps' is a brand. */
+"FairMusic.moreFair.apps" = "Fair Apps";
+
+/* Section heading on the More Fair apps screen. 'Fair Games' is a brand. */
+"FairMusic.moreFair.games" = "Fair Games";
+
+/* VoiceOver label of a close (×) button. */
+"FairMusic.common.close" = "Tutup";
