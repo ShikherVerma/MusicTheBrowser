@@ -20,6 +20,8 @@ extension PlaylistSheetDetent.DetentAnchorID {
 struct MediaContentView: View {
   @ObservedObject var model: PlayerModel
   var selectedItem: PlaylistItem
+  /// Fair Music Browser v2: Up next in Now Playing shows the queue.
+  var onUpNext: () -> Void = {}
 
   @Environment(\.interfaceOrientation) private var interfaceOrientation
   @Environment(\.isFullScreen) private var isFullScreen
@@ -29,39 +31,35 @@ struct MediaContentView: View {
   @State private var ignoreFollowingFullScreenOrientationChange: Bool = false
 
   var body: some View {
-    VStack {
-      PlayerView(playerModel: model)
-        .zIndex(1)
-        .playlistSheetDetentAnchor(id: .mediaPlayer)
-        .overlay {
-          // Music Browser: audio-first player. Cover the video surface with
-          // the item artwork so it reads as a music player; audio continues.
-          if let assetURL = URL(string: selectedItem.mediaSrc),
-            let pageURL = URL(string: selectedItem.pageSrc)
-          {
-            ZStack {
-              MusicBrowserArtworkPlaceholder()
-              MediaThumbnail(assetURL: assetURL, pageURL: pageURL)
+    Group {
+      if isFullScreen {
+        PlayerView(playerModel: model)
+          .zIndex(1)
+          .playlistSheetDetentAnchor(id: .mediaPlayer)
+          .overlay {
+            if model.isLoadingStreamingURL {
+              ProgressView()
+                .progressViewStyle(.circular)
+                .transition(.opacity.animation(.default))
             }
+          }
+      } else {
+        // Fair Music Browser v2: Now Playing (DESIGN 4.5). Brave's video surface stays in the
+        // framed square under the song's sleeve; the controls are FairNowPlayingView's.
+        FairNowPlayingView(model: model, selectedItem: selectedItem, onUpNext: onUpNext) {
+          ZStack {
+            PlayerView(playerModel: model)
+            FairItemSleeve(
+              title: FairTitle.split(selectedItem.name).title,
+              assetURL: URL(string: selectedItem.mediaSrc),
+              pageURL: URL(string: selectedItem.pageSrc)
+            )
             .allowsHitTesting(false)
-          }
-        }
-        .overlay {
-          if model.isLoadingStreamingURL {
-            ProgressView()
-              .progressViewStyle(.circular)
-              .transition(.opacity.animation(.default))
-          }
-        }
-        .overlay {
-          if !isFullScreen {
             PlayerGestureShortcutsView(model: model)
           }
+          .playlistSheetDetentAnchor(id: .mediaPlayer)
         }
-      if !isFullScreen {
-        PlaybackControlsView(model: model, selectedItemTitle: selectedItem.name)
-          .padding(16)
-          .playlistSheetDetentAnchor(id: .mediaControls)
+        .playlistSheetDetentAnchor(id: .mediaControls)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isFullScreen ? .center : .top)
@@ -69,7 +67,8 @@ struct MediaContentView: View {
       // For some reason (likely a SwiftUI bug) we need to ensure that this background doesn't allow
       // hit testing otherwise it eats touches around the toolbar buttons and makes it harder to hit
       // the PiP button
-      (isFullScreen ? .black : Color(braveSystemName: .containerBackground))
+      // Fair Music Browser v2: Now Playing sits on Carbon background; its square is layer01.
+      (isFullScreen ? .black : Color(braveSystemName: .pageBackground))
         .ignoresSafeArea()
         .allowsHitTesting(false)
     }

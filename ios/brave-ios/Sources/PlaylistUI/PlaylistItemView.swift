@@ -11,6 +11,9 @@ import SwiftUI
 enum ItemCacheState {
   case downloading(percentComplete: Double)
   case completed
+  // Fair Music Browser v2: a failed copy (tap retries) and an uncopied song while offline.
+  case failed
+  case needsInternet
 }
 
 struct PlaylistItemView: View {
@@ -21,88 +24,112 @@ struct PlaylistItemView: View {
   var isSelected: Bool
   var isPlaying: Bool
   var cacheState: ItemCacheState?
-  var savedBytes: Int? = nil
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+  // Fair Music Browser v2: a sleeve, the title (split from its name, DESIGN 3.4) and one meta
+  // line with words in sans and numbers in mono. Sizes are never shown. At accessibility sizes
+  // the row stacks: a 56 pt sleeve on top, the title wrapping freely below (DESIGN 3.6, 4.3).
   var body: some View {
-    HStack(spacing: 12) {
-      Color.clear
-        .frame(width: 48, height: 48)
-        .overlay {
-          if let assetURL, let pageURL {
-            MediaThumbnail(assetURL: assetURL, pageURL: pageURL)
-          }
-        }
-        .background(Color(braveSystemName: .neutral20))
-        // Music Browser: square artwork with a one-point Carbon border.
-        .clipped()
-        .overlay { Rectangle().strokeBorder(Color(braveSystemName: .dividerSubtle), lineWidth: 1) }
-      VStack(alignment: .leading, spacing: 4) {
-        HStack(alignment: .top) {
-          Text(title)
+    let parts = FairTitle.split(title)
+    let isAccessibilitySize = dynamicTypeSize.isAccessibilitySize
+    let rowLayout =
+      isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+    rowLayout {
+      FairItemSleeve(title: parts.title, assetURL: assetURL, pageURL: pageURL)
+        .frame(width: isAccessibilitySize ? 56 : 48, height: isAccessibilitySize ? 56 : 48)
+      HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(parts.title)
             .multilineTextAlignment(.leading)
-            .lineLimit(2)
+            .lineLimit(isAccessibilitySize ? nil : 2)
+            .truncationMode(.tail)
             .fixedSize(horizontal: false, vertical: true)
             .fairFont(.bodyCompact02)
-            .foregroundColor(Color(braveSystemName: .textPrimary))
-            .frame(maxWidth: .infinity, alignment: .leading)
-          if isSelected {
-            LeoPlayingSoundView(isAnimating: isPlaying)
-              .frame(width: 16, height: 16)
-              .tint(Color(braveSystemName: .primary50))
-          }
+            .foregroundStyle(Color(braveSystemName: .textPrimary))
+          metaLine(name: parts.name)
         }
-        // Music Browser: metadata grows vertically at accessibility sizes, not under the artwork.
-        let metadataLayout = dynamicTypeSize.isAccessibilitySize
-          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-          : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-        metadataLayout {
-          switch duration {
-          case .seconds(let duration):
-            if duration > 0 {
-              Text(.seconds(duration), format: .timestamp)
-            } else {
-              EmptyView()
-            }
-          case .indefinite:
-            Text(Strings.Playlist.liveIndicator)
-          case .unknown:
-            EmptyView()
-          }
-          if let savedBytes {
-            if !dynamicTypeSize.isAccessibilitySize { Text("·") }
-            Text(ByteCountFormatter.string(fromByteCount: Int64(savedBytes), countStyle: .file))
-          }
-          if let cacheState {
-            switch cacheState {
-            case .downloading(let percentCompleted):
-              Text("Saving… \(Int(min(1, max(0, percentCompleted)) * 100))%")
-                .foregroundStyle(Color(braveSystemName: .textInteractive))
-            case .completed:
-              Label {
-                Text(Strings.Playlist.accessibilityItemDownloadStatusReady)
-              } icon: {
-                Image(braveSystemName: "leo.check.circle-outline")
-              }
-              .labelStyle(.iconOnly)
-            }
-          }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if isSelected {
+          LeoPlayingSoundView(isAnimating: isPlaying)
+            .frame(width: 16, height: 16)
+            .tint(Color(braveSystemName: .iconInteractive))
         }
-        .fairFont(.code02)
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
-        if case .downloading(let percent) = cacheState {
-          GeometryReader { proxy in
-            Rectangle().fill(Color(braveSystemName: .containerHighlight))
-              .overlay(alignment: .leading) {
-                Rectangle().fill(Color(braveSystemName: .textInteractive))
-                  .frame(width: proxy.size.width * min(1, max(0, percent)))
-              }
-          }
-          .frame(height: 4)
-          .accessibilityHidden(true)
+        if case .failed = cacheState {
+          Image(systemName: "arrow.clockwise")
+            .foregroundStyle(Color(braveSystemName: .systemfeedbackErrorText))
+            .accessibilityHidden(true)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+    .opacity(isNeedsInternet ? 0.4 : 1)
+  }
+
+  private var isNeedsInternet: Bool {
+    if case .needsInternet = cacheState { return true }
+    return false
+  }
+
+  private var durationText: String? {
+    switch duration {
+    case .seconds(let seconds):
+      return seconds > 0 ? Duration.seconds(seconds).formatted(.timestamp) : nil
+    case .indefinite:
+      return Strings.Playlist.liveIndicator
+    case .unknown:
+      return nil
+    }
+  }
+
+  private func joined(_ name: String?, _ detail: String?) -> String? {
+    switch (name, detail) {
+    case (let name?, let detail?): return String(format: Strings.FairMusicUI.rowMeta, name, detail)
+    case (let name?, nil): return name
+    case (nil, let detail?): return detail
+    case (nil, nil): return nil
+    }
+  }
+
+  @ViewBuilder private func metaLine(name: String?) -> some View {
+    switch cacheState {
+    case .downloading(let percentComplete):
+      let fraction = min(1, max(0, percentComplete))
+      HStack(spacing: 12) {
+        FairNumberText(
+          String(
+            format: Strings.FairMusicUI.keeping,
+            fraction.formatted(.percent.precision(.fractionLength(0)))
+          ),
+          token: .bodyCompact01
+        )
+        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        // Keeping is progress, not an action: a neutral bar (DESIGN 3.1).
+        Rectangle()
+          .fill(Color(braveSystemName: .containerDisabled))
+          .overlay(alignment: .leading) {
+            Rectangle()
+              .fill(Color(braveSystemName: .dividerStrong))
+              .frame(width: 96 * fraction)
+          }
+          .frame(width: 96, height: 4)
+          .accessibilityHidden(true)
+      }
+    case .failed:
+      Text(Strings.FairMusicUI.notKeptTryAgain)
+        .fairFont(.bodyCompact01)
+        .foregroundStyle(Color(braveSystemName: .systemfeedbackErrorText))
+    case .needsInternet:
+      if let line = joined(name, Strings.FairMusicUI.needsInternet) {
+        FairNumberText(line, token: .bodyCompact01)
+          .foregroundStyle(Color(braveSystemName: .textSecondary))
+      }
+    case .completed, nil:
+      if let line = joined(name, durationText) {
+        FairNumberText(line, token: .bodyCompact01)
+          .foregroundStyle(Color(braveSystemName: .textSecondary))
+      }
     }
   }
 }

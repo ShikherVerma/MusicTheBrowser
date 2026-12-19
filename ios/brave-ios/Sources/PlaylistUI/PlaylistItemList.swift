@@ -22,11 +22,8 @@ struct PlaylistItemList: View {
   var onPlaylistUpdated: () -> Void
 
   @Environment(\.openTabURL) private var openTabURL
-  private typealias PlaylistItemUUID = String
-  @State private var cacheStates: [PlaylistItemUUID: PlaylistDownloadManager.CacheState] = [:]
-  @State private var cacheProgress: [PlaylistItemUUID: Double] = [:]
-  // Music Browser: file sizes, not estimates from the source stream.
-  @State private var savedBytes: [PlaylistItemUUID: Int] = [:]
+  // Fair Music Browser v2: keep states live in one place so the header can read them too.
+  @ObservedObject private var status = FairLibraryStatus.shared
 
   init(
     items: [PlaylistItem],
@@ -49,8 +46,16 @@ struct PlaylistItemList: View {
   var body: some View {
     LazyVStack(alignment: .leading, spacing: 0) {
       ForEach(items) { item in
+        // Fair Music Browser v2: every row shows its keep state (DESIGN 4.3); a failed copy
+        // retries on tap and an uncopied song can't play offline.
+        let keepState = status.keepState(for: item)
+        let needsInternet = status.needsInternet(item)
         Button {
-          onItemSelected(item)
+          if keepState == .failed {
+            status.retry(item)
+          } else {
+            onItemSelected(item)
+          }
         } label: {
           PlaylistItemView(
             title: item.name,
@@ -60,39 +65,37 @@ struct PlaylistItemList: View {
             isSelected: selectedItemID == item.id,
             isPlaying: isPlaying,
             cacheState: {
-              // Cache-first caches every item automatically, so per-item cache status
-              // the "Preparing" progress and the ready checkmark is visual noise.
-              if FeatureList.kPlaylistCacheFirstEnabled.enabled {
-                return nil
+              if keepState == .failed { return .failed }
+              if needsInternet { return .needsInternet }
+              switch keepState {
+              case .keeping(let fraction): return .downloading(percentComplete: fraction)
+              case .kept: return .completed
+              case .failed, .notKept: return nil
               }
-              guard let uuid = item.uuid, let state = cacheStates[uuid] else {
-                return nil
-              }
-              if state == .cached {
-                return .completed
-              }
-              if state == .inProgress {
-                // PlaylistDownloadManager reports percent as 0...100 not 0...1
-                let percentCompleted = cacheProgress[uuid, default: 0.0] / 100.0
-                return .downloading(percentComplete: percentCompleted)
-              }
-              return nil
-            }(),
-            savedBytes: item.uuid.flatMap { savedBytes[$0] }
+            }()
           )
-          .padding(.horizontal, 12)
-          .padding(.vertical, 8)
+          .padding(.horizontal, 16)
+          .padding(.vertical, 12)
+          .frame(minHeight: 72)
+          .background(Color(braveSystemName: .containerBackground))
+          .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .disabled(needsInternet && keepState != .failed)
         .onAppear {
           // FIXME: Move this logic out of the UI and into PlaylistManager on item add
           // This is currently how the current UI functions but it would be better not to do it
           PlaylistManager.shared.getAssetDuration(item: .init(item: item)) { _ in }
+          if let uuid = item.uuid { status.rowAppeared(uuid) }
+        }
+        .onDisappear {
+          if let uuid = item.uuid { status.rowDisappeared(uuid) }
         }
         .contextMenu {
           // Mirror the badge's source of truth: only offer "Remove offline data" when the cached file
           // actually exists on disk. Otherwise we'd offer to remove a phantom download for an item whose bookmark
           // survived but whose file was wiped (e.g. by iOS reclaiming `com.apple.UserManagedAssets*`). Cache-first manages the cache automatically
-          if let uuid = item.uuid, cacheStates[uuid] == .cached,
+          if let uuid = item.uuid, status.cacheStates[uuid] == .cached,
             !FeatureList.kPlaylistCacheFirstEnabled.enabled
           {
             Button {
@@ -165,35 +168,13 @@ struct PlaylistItemList: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .task {
-      for item in items {
-        guard let uuid = item.uuid else { continue }
-        cacheStates[uuid] = await PlaylistManager.shared.cacheState(for: uuid)
-      }
-    }
-    .task(id: items.map(\.cachedData)) {
-      for item in items {
-        guard let uuid = item.uuid else { continue }
-        savedBytes[uuid] = nil
-        guard let data = item.cachedData,
-          let url = await PlaylistItem.resolvingCachedData(data),
-          let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey])
-        else { continue }
-        if values.isDirectory == true {
-          savedBytes[uuid] = (try? await AsyncFileManager.default.sizeOfDirectory(at: url)).map { Int($0) }
-        } else {
-          savedBytes[uuid] = values.fileSize
-        }
-      }
+    .task(id: items.map(\.id)) {
+      await status.load(items)
     }
     .onReceive(PlaylistManager.shared.downloadStateChanged) { output in
-      cacheStates[output.id] = output.state
       if output.state == .cached, let item = items.first(where: { $0.uuid == output.id }) {
         PlaylistManager.shared.getAssetDuration(item: .init(item: item)) { _ in }
       }
-    }
-    .onReceive(PlaylistManager.shared.downloadProgressUpdated) { output in
-      cacheProgress[output.id] = output.percentComplete
     }
   }
 }

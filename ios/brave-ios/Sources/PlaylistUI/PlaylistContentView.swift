@@ -29,12 +29,23 @@ struct PlaylistContentView: View {
     predicate: .init(format: "sharedFolderUrl == nil")
   ) private var folders: FetchedResults<PlaylistFolder>
 
-  @State private var selectedDetent: PlaylistSheetDetent = .anchor(.mediaControls)
+  @Environment(\.fairMusicActions) private var fairMusicActions
+
+  // Fair Music Browser v2: the drawer isn't used (the library scrolls as one page), but
+  // PlaylistSplitView still wants a detent.
+  @State private var selectedDetent: PlaylistSheetDetent = .large
   @State private var isNewPlaylistAlertPresented: Bool = false
   @State private var isEditModePresented: Bool = false
   @State private var newPlaylistName: String = ""
   @State private var isPopulatingNewPlaylist: Bool = false
   @State private var isPresentingSearch: Bool = false
+  // Fair Music Browser v2: Now Playing covers the library and the switch strip (DESIGN 3.2).
+  @State private var isNowPlayingPresented: Bool = false
+  @State private var isUpNextPresented: Bool = false
+  @State private var isRenamePlaylistAlertPresented: Bool = false
+  @State private var isDeletePlaylistConfirmationPresented: Bool = false
+  @State private var libraryHeaderHeight: CGFloat = 0
+  @State private var isLibraryHeaderCollapsed: Bool = false
 
   private var selectedItemID: PlaylistItem.ID? {
     playerModel.selectedItemID
@@ -60,9 +71,7 @@ struct PlaylistContentView: View {
       set: { newValue in
         // Make the item queue prior to setting the `selectedItemID`, which will start playing
         // said item
-        withAnimation(.snappy) {
-          selectedDetent = .anchor(.mediaControls)
-        }
+        // Fair Music Browser v2: a row plays in place; the mini player opens Now Playing.
         // FIXME: Move this into PlayerModel
         playerModel.makeItemQueue(selectedItemID: newValue)
         if selectedItemID == newValue {
@@ -83,92 +92,85 @@ struct PlaylistContentView: View {
     )
   }
 
+  private var showsNowPlaying: Bool {
+    isNowPlayingPresented && selectedItem != nil
+  }
+
+  private var isAnySheetPresented: Bool {
+    isEditModePresented || isPresentingSearch || isPopulatingNewPlaylist || isUpNextPresented
+      || isNewPlaylistAlertPresented || playerModel.error != nil
+  }
+
+  private var isLibraryEmpty: Bool {
+    PlaylistItem.count() == 0
+  }
+
+  private func playAll(shuffle: Bool) {
+    guard let selectedFolder else { return }
+    let items = PlaylistItem.getItems(parentFolder: selectedFolder)
+    let first = shuffle ? items.randomElement()?.id : items.first?.id
+    guard let first else { return }
+    playerModel.isShuffleEnabled = shuffle
+    selectedItemIDBinding.wrappedValue = first
+  }
+
+  private func makeItemQueueForPlaylistUpdate() {
+    // Update the queue to reflect updated playlist
+    playerModel.makeItemQueue(selectedItemID: playerModel.selectedItemID)
+  }
+
   public var body: some View {
     // Music Browser: keep the drawer inside the content bounds, above the mode strip.
     VStack(spacing: 0) {
-      PlaylistSplitView(selectedDetent: $selectedDetent, hidesSidebar: PlaylistItem.count() == 0) {
-        PlaylistSidebarList(
-          folders: Array(folders),
-          folderID: selectedFolderID,
-          selectedItemID: selectedItemIDBinding,
-          isPlaying: playerModel.isPlaying,
-          onPlaylistUpdated: {
-            // Update the queue to reflect updated playlist
-            playerModel.makeItemQueue(selectedItemID: selectedItemID)
-          }
-        )
+      // Fair Music Browser v2: Music is the library, one scrolling page with the header on top
+      // and the mini player at the bottom (DESIGN 4.3), or Now Playing, full screen and dark
+      // (DESIGN 4.5). The drawer is hidden so the header scrolls away at large text sizes.
+      PlaylistSplitView(selectedDetent: $selectedDetent, hidesSidebar: true) {
+        EmptyView()
       } sidebarHeader: {
-        if let selectedFolder = selectedFolder {
-          PlaylistSidebarListHeader(
-            folders: Array(folders),
-            selectedFolder: selectedFolder,
-            selectedFolderID: $playerModel.selectedFolderID,
-            isNewPlaylistAlertPresented: $isNewPlaylistAlertPresented,
-            isEditModePresented: $isEditModePresented,
-            onPlayAll: { shuffle in
-              let items = PlaylistItem.getItems(parentFolder: selectedFolder)
-              let first = shuffle ? items.randomElement()?.id : items.first?.id
-              guard let first else { return }
-              playerModel.isShuffleEnabled = shuffle
-              selectedItemIDBinding.wrappedValue = first
-            }
-          )
-        }
+        EmptyView()
       } content: {
-        ZStack {
-          if let selectedItem {
-            MediaContentView(
-              model: playerModel,
-              selectedItem: selectedItem
-            )
-            .playlistSheetDetents([.anchor(.mediaControls), .anchor(.mediaPlayer), .large])
-          } else {
-            PlaylistContentUnavailableView(isPlaylistEmpty: PlaylistItem.count() == 0)
-              .playlistSheetDetents([.anchor(.emptyPlaylistContent), .large])
-          }
+        if showsNowPlaying, let selectedItem {
+          MediaContentView(
+            model: playerModel,
+            selectedItem: selectedItem,
+            onUpNext: { isUpNextPresented = true }
+          )
+        } else {
+          library
         }
       } toolbar: {
-        Text("Music")
-          .fairFont(.heading02)
-        Spacer()
-        if playerModel.isPictureInPictureSupported {
-          Button {
-            playerModel.startPictureInPicture()
-            dismiss()
-          } label: {
-            Label(
-              Strings.Playlist.accessibilityEnterPictureInPicture,
-              braveSystemImage: "leo.picture.in-picture"
-            )
+        if showsNowPlaying, let selectedItem {
+          FairNowPlayingBar(model: playerModel, selectedItem: selectedItem) {
+            withAnimation(.snappy) { isNowPlayingPresented = false }
           }
-          .labelStyle(.iconOnly)
-          .transition(.opacity.animation(.default))
+        } else {
+          libraryToolbar
         }
-        Button {
-          isPresentingSearch = true
-        } label: {
-          Label(Strings.Playlist.searchTitle, braveSystemImage: "leo.search")
-        }
-        .labelStyle(.iconOnly)
       }
       .clipped()
-      Divider()
-      ModeSwitcher(selection: .music) { mode in
-        if mode == .browse { dismiss() }
+      if !showsNowPlaying && !isFullScreen {
+        Divider()
+        ModeSwitcher(selection: .music) { mode in
+          if mode == .browse { dismiss() }
+        }
+        .padding(.horizontal, 80)
+        .padding(.vertical, 8)
+        .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .bottom)
       }
-      .padding(.horizontal, 80)
-      .padding(.vertical, 8)
-      .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .bottom)
     }
     .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .all)
-    .preferredColorScheme(.dark)
+    // Fair Music Browser v2: the library follows the system; Now Playing is always dark.
+    .preferredColorScheme(showsNowPlaying || isFullScreen ? .dark : nil)
     .task {
       await playerModel.prepareItemQueue()
-      if selectedItem != nil {
-        selectedDetent = .anchor(.mediaControls)
-      } else {
-        selectedDetent = .anchor(.emptyPlaylistContent)
+      if FairMusicLaunch.opensNowPlaying {
+        FairMusicLaunch.opensNowPlaying = false
+        isNowPlayingPresented = selectedItem != nil
       }
+    }
+    .onChange(of: playerModel.isPlaying, initial: true) { _, isPlaying in
+      FairPlaybackSession.shared.notePlaying(isPlaying)
     }
     .onDisappear {
       playerModel.persistPlaybackTimeForSelectedItem(playerModel.currentTime)
@@ -231,26 +233,40 @@ struct PlaylistContentView: View {
     .sheet(isPresented: $isPopulatingNewPlaylist) {
       PopulateNewPlaylistView(destinationFolder: selectedFolderID)
         .presentationDetents([.medium, .large])
-        .environment(\.colorScheme, .dark)
-        .preferredColorScheme(.dark)
     }
+    // Fair Music Browser v2: Up next in Now Playing shows the queue it plays from.
+    .sheet(isPresented: $isUpNextPresented) {
+      ScrollView {
+        PlaylistSidebarList(
+          folders: Array(folders),
+          folderID: selectedFolderID,
+          selectedItemID: selectedItemIDBinding,
+          isPlaying: playerModel.isPlaying,
+          onPlaylistUpdated: makeItemQueueForPlaylistUpdate
+        )
+      }
+      .background(Color(braveSystemName: .pageBackground))
+      .presentationDetents([.medium, .large])
+      .presentationDragIndicator(.visible)
+    }
+    .editActions(
+      for: selectedFolder,
+      isDeletePlaylistConfirmationPresented: $isDeletePlaylistConfirmationPresented,
+      isRenamePlaylistAlertPresented: $isRenamePlaylistAlertPresented
+    )
     .sheet(isPresented: $isPresentingSearch) {
       SearchView(
         folders: Array(folders),
         selectedItemID: selectedItemIDBinding,
         selectedFolderID: $playerModel.selectedFolderID,
         isPlaying: playerModel.isPlaying,
-        onPlaylistUpdated: {
-          playerModel.makeItemQueue(selectedItemID: playerModel.selectedItemID)
-        }
+        onPlaylistUpdated: makeItemQueueForPlaylistUpdate
       )
-      .environment(\.colorScheme, .dark)
-      .preferredColorScheme(.dark)
     }
     .onChange(of: selectedItemID) { _, newValue in
       if newValue == nil {
         withAnimation(.snappy) {
-          selectedDetent = .anchor(.emptyPlaylistContent)
+          isNowPlayingPresented = false
         }
         playerModel.stop()
         toggleFullScreen(explicitFullScreenMode: false)
@@ -266,64 +282,112 @@ struct PlaylistContentView: View {
   }
 }
 
-extension PlayerModel {
-  /// Whether or not media is playing, for controls that can start playback without a selected item.
-  ///
-  /// Setting this to `true` without a selected item selects the first item in the item queue,
-  /// otherwise this behaves like ``isPlaying``.
-  @MainActor fileprivate var isPlayingCheckingSelectedItem: Bool {
-    get { isPlaying }
-    set {
-      if newValue, selectedItemID == nil {
-        selectedItemID = itemQueue.first
-      } else {
-        isPlaying = newValue
-      }
-    }
-  }
-}
-
-extension PlaylistSheetDetent.DetentAnchorID {
-  static let emptyPlaylistContent: Self = .init(id: "empty-playlist")
-}
-
-/// Shown when the use has no playlist item selected
-struct PlaylistContentUnavailableView: View {
-  var isPlaylistEmpty: Bool
-
-  var body: some View {
-    // Music Browser: the empty state remains readable in landscape and at AX5.
+extension PlaylistContentView {
+  /// Fair Music Browser v2: the library page (DESIGN 4.3, 4.4). Brave's duplicate empty
+  /// content view is gone; the sidebar's empty state is the only one.
+  private var library: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: 16) {
-        Image(systemName: "music.note")
-          .font(.system(size: 40, weight: .light))
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
-        Text(isPlaylistEmpty ? "Your music lives here" : "Choose a song")
-          .fairFont(.heading03)
-        Text(
-          isPlaylistEmpty
-            ? Strings.Playlist.noMediaToPickFromEmptyState
-            : Strings.Playlist.noMediaSelectedEmptyState
+      VStack(spacing: 0) {
+        if let selectedFolder {
+          PlaylistSidebarListHeader(
+            folders: Array(folders),
+            selectedFolder: selectedFolder,
+            selectedFolderID: $playerModel.selectedFolderID,
+            isNewPlaylistAlertPresented: $isNewPlaylistAlertPresented,
+            isSheetPresented: isAnySheetPresented,
+            onPlayAll: playAll(shuffle:)
+          )
+          .onGeometryChange(for: CGFloat.self, of: \.size.height) { libraryHeaderHeight = $0 }
+        }
+        PlaylistSidebarList(
+          folders: Array(folders),
+          folderID: selectedFolderID,
+          selectedItemID: selectedItemIDBinding,
+          isPlaying: playerModel.isPlaying,
+          onPlaylistUpdated: makeItemQueueForPlaylistUpdate
         )
-        .fairFont(.body01)
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(16)
-      .playlistSheetDetentAnchor(id: .emptyPlaylistContent)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .background(Color(braveSystemName: .containerBackground))
+    // When the header scrolls away its playlist name moves into the bar (DESIGN 3.6).
+    .onScrollGeometryChange(for: Bool.self) { geometry in
+      geometry.contentOffset.y + geometry.contentInsets.top > max(44, libraryHeaderHeight - 64)
+    } action: { _, isCollapsed in
+      withAnimation(.snappy) { isLibraryHeaderCollapsed = isCollapsed }
+    }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      FairMiniPlayer(playerModel: playerModel) {
+        withAnimation(.snappy) { isNowPlayingPresented = true }
+      }
+    }
+    .background(Color(braveSystemName: .pageBackground))
   }
-}
 
-#if DEBUG
-// swift-format-ignore
-#Preview {
-  VStack {
-    PlaylistContentUnavailableView(isPlaylistEmpty: false)
-    Divider()
-    PlaylistContentUnavailableView(isPlaylistEmpty: true)
+  private var folderTitle: String {
+    guard let selectedFolder, selectedFolder.uuid != PlaylistFolder.savedFolderUUID else {
+      return Strings.FairMusicUI.allMusic
+    }
+    return selectedFolder.title ?? Strings.FairMusicUI.allMusic
+  }
+
+  /// Fair Music Browser v2: search and More (Edit, New playlist, Settings) trailing (DESIGN 4.3).
+  @ViewBuilder private var libraryToolbar: some View {
+    if isLibraryHeaderCollapsed {
+      Text(folderTitle)
+        .fairFont(.heading02)
+        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .transition(.opacity)
+    }
+    Spacer()
+    Button {
+      isPresentingSearch = true
+    } label: {
+      Label(Strings.Playlist.searchTitle, systemImage: "magnifyingglass")
+        .labelStyle(.iconOnly)
+        .font(.system(size: 20))
+        .frame(width: 44, height: 44)
+        .contentShape(.rect)
+    }
+    .disabled(isLibraryEmpty)
+    Menu {
+      Button {
+        isEditModePresented = true
+      } label: {
+        Label(Strings.Playlist.editPlaylistShortTitle, braveSystemImage: "leo.edit.pencil")
+      }
+      .disabled(selectedFolder?.playlistItems?.isEmpty != false)
+      Button {
+        isNewPlaylistAlertPresented = true
+      } label: {
+        Label(Strings.Playlist.newPlaylistButtonTitle, braveSystemImage: "leo.plus.add")
+      }
+      if let selectedFolder, selectedFolder.uuid != PlaylistFolder.savedFolderUUID {
+        Button {
+          isRenamePlaylistAlertPresented = true
+        } label: {
+          Label(Strings.Playlist.renamePlaylist, braveSystemImage: "leo.edit.pencil")
+        }
+        Button(role: .destructive) {
+          isDeletePlaylistConfirmationPresented = true
+        } label: {
+          Label(Strings.Playlist.deletePlaylist, braveSystemImage: "leo.trash")
+        }
+      }
+      if let onOpenSettings = fairMusicActions.onOpenSettings {
+        Divider()
+        Button {
+          onOpenSettings()
+        } label: {
+          Label(Strings.FairMusicUI.settings, braveSystemImage: "leo.settings")
+        }
+      }
+    } label: {
+      Label(Strings.FairMusicUI.more, systemImage: "ellipsis")
+        .labelStyle(.iconOnly)
+        .font(.system(size: 20))
+        .frame(width: 44, height: 44)
+        .contentShape(.rect)
+    }
   }
 }
-#endif

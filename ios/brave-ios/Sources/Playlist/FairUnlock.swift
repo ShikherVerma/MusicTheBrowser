@@ -14,7 +14,28 @@ public final class FairUnlock: ObservableObject {
   @Published public private(set) var isUnlocked = Preferences.Playlist.unlimitedSongs.value
   @Published public private(set) var product: Product?
   @Published public private(set) var isBusy = false
-  @Published public private(set) var errorMessage: String?
+  // Fair Music Browser v2: the sheet words each outcome itself, so the reason is typed.
+  public enum Failure: Equatable {
+    case storeUnreachable
+    case purchaseUnverified
+    case purchasePending
+    case purchaseFailed
+    case nothingToRestore
+    case restoreFailed
+  }
+  @Published public private(set) var failure: Failure?
+  /// English fallback for callers that show a single line.
+  public var errorMessage: String? {
+    switch failure {
+    case .storeUnreachable: return "Can't reach the App Store. Try again later."
+    case .purchaseUnverified: return "The purchase couldn't be verified. Please try Restore purchase."
+    case .purchasePending: return "Purchase awaiting approval. Your songs are still available."
+    case .purchaseFailed: return "The purchase didn't go through. You weren't charged."
+    case .nothingToRestore: return "No purchase found for this Apple Account."
+    case .restoreFailed: return "Can't restore purchases right now. Try again later."
+    case nil: return nil
+    }
+  }
   @Published public private(set) var didUnlock = false
   private var updates: Task<Void, Never>?
 
@@ -63,19 +84,19 @@ public final class FairUnlock: ObservableObject {
 
   public func loadProduct() async {
     guard product == nil else { return }
-    errorMessage = nil
+    failure = nil
     do {
       product = try await Product.products(for: [Self.productID]).first
-      if product == nil { errorMessage = "Can't reach the App Store. Try again later." }
+      if product == nil { failure = .storeUnreachable }
     } catch {
-      errorMessage = "Can't reach the App Store. Try again later."
+      failure = .storeUnreachable
     }
   }
 
   public func purchase() async {
     guard let product, !isBusy else { return }
     isBusy = true
-    errorMessage = nil
+    failure = nil
     defer { isBusy = false }
     do {
       switch try await product.purchase() {
@@ -83,30 +104,30 @@ public final class FairUnlock: ObservableObject {
         apply(transaction)
         await transaction.finish()
       case .success(.unverified):
-        errorMessage = "The purchase couldn't be verified. Please try Restore purchase."
+        failure = .purchaseUnverified
       case .pending:
-        errorMessage = "Purchase awaiting approval. Your songs are still available."
+        failure = .purchasePending
       case .userCancelled:
         break
       @unknown default:
-        errorMessage = "The purchase couldn't be completed. Try again later."
+        failure = .purchaseFailed
       }
     } catch {
-      errorMessage = "The purchase couldn't be completed. Try again later."
+      failure = .purchaseFailed
     }
   }
 
   public func restore() async {
     guard !isBusy else { return }
     isBusy = true
-    errorMessage = nil
+    failure = nil
     defer { isBusy = false }
     do {
       try await AppStore.sync()
       await refreshEntitlements()
-      if !isUnlocked { errorMessage = "No purchase found for this Apple Account." }
+      if !isUnlocked { failure = .nothingToRestore }
     } catch {
-      errorMessage = "Can't restore purchases right now. Try again later."
+      failure = .restoreFailed
     }
   }
 

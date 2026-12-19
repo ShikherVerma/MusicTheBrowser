@@ -36,7 +36,8 @@ struct MediaScrubber<Label: View>: View {
 
   @GestureState private var isScrubbingState: Bool = false
   @ScaledMetric private var barHeight = 4
-  @ScaledMetric private var thumbSize = 12
+  // Fair Music Browser v2: Carbon slider, a 14 pt thumb on a 4 pt track.
+  @ScaledMetric private var thumbSize = 14
   @Environment(\.layoutDirection) private var layoutDirection
 
   private var currentValueLabel: Text {
@@ -69,7 +70,8 @@ struct MediaScrubber<Label: View>: View {
   var body: some View {
     VStack {
       barShape
-        .foregroundStyle(Color(braveSystemName: .containerHighlight))
+        // Fair Music Browser v2: the track is Carbon layer02.
+        .foregroundStyle(Color(braveSystemName: .containerDisabled))
         .frame(height: barHeight)
         .overlay {
           if case .seconds(let duration) = duration {
@@ -98,7 +100,8 @@ struct MediaScrubber<Label: View>: View {
             // Thumb
             GeometryReader { proxy in
               Circle()
-                .foregroundStyle(.tint)
+                // Fair Music Browser v2: the thumb is textPrimary; blue stays on the fill.
+                .foregroundStyle(Color(braveSystemName: .textPrimary))
                 .frame(width: thumbSize, height: thumbSize)
                 .contentShape(.rect.inset(by: -8))
                 .contentShape(.hoverEffect, .rect.inset(by: -8))

@@ -49,13 +49,22 @@ public struct PlaylistRootView: View {
     public var openTabURL: (URL, _ isPrivate: Bool) -> Void
     /// Called when playlist is dismissed
     public var onDismissal: () -> Void
+    /// Fair Music Browser v2: after Music closes for "Find music", open Home and focus the
+    /// address field (DESIGN 4.4).
+    public var onFindMusic: (() -> Void)?
+    /// Fair Music Browser v2: Music's More menu "Settings"; hidden when nil.
+    public var onOpenSettings: (() -> Void)?
 
     public init(
       openTabURL: @escaping (URL, _ isPrivate: Bool) -> Void,
-      onDismissal: @escaping () -> Void
+      onDismissal: @escaping () -> Void,
+      onFindMusic: (() -> Void)? = nil,
+      onOpenSettings: (() -> Void)? = nil
     ) {
       self.openTabURL = openTabURL
       self.onDismissal = onDismissal
+      self.onFindMusic = onFindMusic
+      self.onOpenSettings = onOpenSettings
     }
   }
 
@@ -76,8 +85,11 @@ public struct PlaylistRootView: View {
     )
     .preparePlaylistEnvironment()
     .environment(\.managedObjectContext, DataController.swiftUIContext)
-    .environment(\.colorScheme, .dark)
-    .preferredColorScheme(.dark)
+    // Fair Music Browser v2: the library follows the system; Now Playing forces dark itself.
+    .environment(
+      \.fairMusicActions,
+      .init(onFindMusic: delegate.onFindMusic, onOpenSettings: delegate.onOpenSettings)
+    )
     .environment(
       \.openTabURL,
       .init { [delegate] url, isPrivate in
