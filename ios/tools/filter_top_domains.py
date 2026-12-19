@@ -15,7 +15,16 @@ import argparse
 from pathlib import Path
 
 
-EXCLUDED_DOMAIN_FRAGMENTS = ("manga", "hentai", "aniwave", "goojara")
+# Piracy-ecosystem site names (manga/comics, anime, film/TV streaming, torrents).
+# Shared with filter_content_blocker.py. Dropping a few legitimate look-alikes
+# (e.g. a comics publisher) only removes their spoof warning, nothing else.
+EXCLUDED_DOMAIN_FRAGMENTS = (
+    "manga", "hentai", "anime", "aniwave", "aniwatch", "goojara", "truyen",
+    "comic", "bato", "doujin", "scans", "toon", "readm", "pirat", "torrent", "1337x",
+    "nyaa", "soap2day", "movie", "bflix", "yify", "filmy", "putlocker", "rarbg",
+    "manhua", "manhwa", "japscan", "xscan", "manghaha", "kissasian", "hurawatch",
+    "wcostream", "watchseries", "lordfilm", "kinogo", "filmix", "streameast",
+)
 
 
 def filter_domains(text):

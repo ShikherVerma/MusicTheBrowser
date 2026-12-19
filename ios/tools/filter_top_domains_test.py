@@ -20,6 +20,12 @@ class FilterTopDomainsTest(unittest.TestCase):
             "youtube.com\nsoundcloud.com\n",
         )
 
+    def test_wider_piracy_ecosystem_names(self):
+        flagged = ("japscan.lol\nnettruyenup.vn\nasuracomics.gg\nreaperscans.com\ngogoanime3.net\n"
+                   "soap2day.rs\n1337x.to\nnyaa.si\nlookmovie2.to\nthepiratebay.org\ntoonily.com\n")
+        music = "youtube.com\nmusic.youtube.com\nsoundcloud.com\nbandcamp.com\nmusic.apple.com\n"
+        self.assertEqual(filter_domains(flagged + music), music)
+
     def test_skeletons_use_original_domain_column(self):
         self.assertEqual(
             filter_domains("rnangalib.rne, rnangalibrne, mangalib.me\nhentailib.org, hentailib.org\ngoogle.corn, googlecorn, google.com\n"),
