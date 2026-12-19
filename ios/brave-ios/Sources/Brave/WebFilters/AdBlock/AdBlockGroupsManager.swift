@@ -523,12 +523,28 @@ import os
       forComponentPath: Preferences.AppState.lastAdBlockResourcesFilePath.value
     ), await AsyncFileManager.default.fileExists(atPath: resourcesFileURL.path) {
       cachedFileURL = resourcesFileURL
+    } else if let bundledResourcesURL = Self.bundledResourcesURL {
+      // Music Browser: the resources component never arrives (it needs Brave's services key),
+      // so use Brave's bundled resources. A downloaded component has a higher version.
+      return await getResourcesInfo(
+        fromFileURL: bundledResourcesURL,
+        version: Self.bundledResourcesVersion
+      )
     } else {
       return nil
     }
 
     return await getResourcesInfo(fromFileURL: cachedFileURL)
   }
+
+  /// Music Browser: Brave's own scriptlets and resources (brave/adblock-resources
+  /// `dist/resources.json`), see `WebFilters/AdBlock/BundledResources/README.md`.
+  static var bundledResourcesURL: URL? {
+    return Bundle.module.url(forResource: "adblock-resources", withExtension: "json")
+  }
+
+  /// Lower than any component version so a downloaded component always replaces the bundled file.
+  static let bundledResourcesVersion = "0"
 
   /// Rebuild the resources info so the user's custom scriptlets are picked up by the engines.
   ///
@@ -608,10 +624,12 @@ import os
   }
 
   /// Convert the given folder URL to a `ResourcesInfo` object
+  /// - Parameter version: Defaults to the name of the component folder containing `fileURL`
   private func getResourcesInfo(
-    fromFileURL fileURL: URL
+    fromFileURL fileURL: URL,
+    version: String? = nil
   ) async -> GroupedAdBlockEngine.ResourcesInfo {
-    let version = fileURL.deletingLastPathComponent().lastPathComponent
+    let version = version ?? fileURL.deletingLastPathComponent().lastPathComponent
 
     // Inject an entry for each of the user's custom scriptlets so they are available
     // to the engine. Falls back to the unmodified component file if there are no

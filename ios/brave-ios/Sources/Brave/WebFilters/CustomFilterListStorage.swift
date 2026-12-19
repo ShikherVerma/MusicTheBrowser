@@ -107,6 +107,13 @@ struct CustomScriptlet: Identifiable, Hashable {
     default: 0
   )
 
+  /// Music Browser: set once `MusicBrowserDefaultFilterLists` were added, so a default list the
+  /// user removes is never added again.
+  static let addedMusicBrowserDefaultLists = Preferences.Option<Bool>(
+    key: "shields.music-browser-default-lists-added",
+    default: false
+  )
+
   /// Wether or not to store the data into disk or into memory
   let persistChanges: Bool
   /// A list of filter list URLs and their enabled statuses
@@ -163,6 +170,24 @@ struct CustomScriptlet: Identifiable, Hashable {
         exclusionRulesString.components(separatedBy: .newlines)
       )
     }
+  }
+
+  /// Music Browser: adds `MusicBrowserDefaultFilterLists` as enabled custom filter lists, once per
+  /// install (new installs and upgrades alike), skipping URLs that are already added.
+  /// Call after `loadCachedFilterLists()` so existing lists are known.
+  /// - Returns: The lists that were added.
+  @discardableResult func addMusicBrowserDefaultListsIfNeeded(
+    addedFlag: Preferences.Option<Bool> = CustomFilterListStorage.addedMusicBrowserDefaultLists
+  ) -> [FilterListCustomURL] {
+    guard !addedFlag.value else { return [] }
+    let addedLists = MusicBrowserDefaultFilterLists.urlsToAdd(
+      existingURLs: filterListsURLs.map(\.setting.externalURL)
+    ).map { url in
+      FilterListCustomURL(externalURL: url, isEnabled: true, inMemory: !persistChanges)
+    }
+    filterListsURLs.append(contentsOf: addedLists)
+    addedFlag.value = true
+    return addedLists
   }
 
   /// Ensures that the settings for a filter list are stored

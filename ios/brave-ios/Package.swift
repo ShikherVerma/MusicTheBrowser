@@ -120,6 +120,7 @@ var package = Package(
         "Frontend/UserContent/UserScripts/AllFrames",
         "Frontend/UserContent/UserScripts/MainFrame",
         "Frontend/UserContent/UserScripts/Sandboxed",
+        "WebFilters/AdBlock/BundledResources/README.md",
       ],
       resources: [
         .copy("Assets/About/AboutHome.html"),
@@ -220,6 +221,7 @@ var package = Package(
         .copy("WebFilters/ContentBlocker/Lists/block-cookies.json"),
         .copy("WebFilters/ContentBlocker/Lists/block-trackers.json"),
         .copy("WebFilters/ContentBlocker/Lists/mixed-content-upgrade.json"),
+        .copy("WebFilters/AdBlock/BundledResources/adblock-resources.json"),
         .copy("WebFilters/ShieldStats/Adblock/Resources/ABPFilterParserData.dat"),
         .copy(
           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/BraveTalkScript.js"

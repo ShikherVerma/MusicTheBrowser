@@ -48,6 +48,8 @@ import Foundation
     guard !startedService else { return }
     self.startedService = true
     await CustomFilterListStorage.shared.loadCachedFilterLists()
+    // Music Browser: ads are blocked by default through these public lists
+    CustomFilterListStorage.shared.addMusicBrowserDefaultListsIfNeeded()
 
     for customURL in CustomFilterListStorage.shared.filterListsURLs {
       startFetching(filterListCustomURL: customURL)
