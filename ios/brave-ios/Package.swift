@@ -73,7 +73,6 @@ var package = Package(
       url: "https://github.com/venmo/Static",
       revision: "622a6804d39515600ead16e6259cb5d5e50f40df"
     ),
-    .package(name: "JitsiMeet", path: "../third_party/JitsiMeet"),
   ],
   targets: [
     .target(
@@ -599,7 +598,7 @@ var package = Package(
     .target(
       name: "BraveTalk",
       dependencies: [
-        "Shared", "Preferences", "JitsiMeet", "BraveCore", "Web",
+        "Shared", "Preferences", "BraveCore", "Web",
         .product(name: "Collections", package: "swift-collections"),
       ],
       plugins: ["LoggerPlugin"]

@@ -47,8 +47,9 @@ class DomainUserScriptTests: XCTestCase {
       URL(string: "https://talk.brave.com/account"),
     ].compactMap { $0 }
 
+    // Music Browser: Brave Talk removed (App Review 2.5.19); its script never matches.
     goodURLs.forEach {
-      XCTAssertEqual(DomainUserScript(for: $0, isPrivateBrowsing: false), .braveTalkHelper)
+      XCTAssertNotEqual(DomainUserScript(for: $0, isPrivateBrowsing: false), .braveTalkHelper)
     }
 
     let badURLs = [

@@ -47,13 +47,8 @@ enum DomainUserScript: CaseIterable {
         "search-dev-local.brave.com",
       ])
     case .braveTalkHelper:
-      return Set([
-        "talk.brave.com",
-        "talk.bravesoftware.com",
-        "talk.brave.software",
-        "dev2.talk.brave.software",
-        "dev3.talk.brave.software",
-      ])
+      // Music Browser: Brave Talk removed (App Review 2.5.19)
+      return []
     case .braveSkus:
       return Set([
         "account.brave.com",
