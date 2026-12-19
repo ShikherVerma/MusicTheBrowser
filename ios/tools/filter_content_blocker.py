@@ -22,19 +22,10 @@ import argparse
 import json
 from pathlib import Path
 
+from filter_top_domains import EXCLUDED_DOMAIN_FRAGMENTS
 
-EXCLUDED_FRAGMENTS = (
-    "manga",
-    "hentai",
-    "anime",
-    "aniwave",
-    "goojara",
-    "pirat",
-    "torrent",
-    "movies",
-    "filmy",
-    "yify",
-)
+
+EXCLUDED_FRAGMENTS = EXCLUDED_DOMAIN_FRAGMENTS
 
 
 def flagged(text):
