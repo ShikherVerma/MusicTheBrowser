@@ -13,12 +13,9 @@
 #include "base/task/thread_pool.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
 #include "brave/components/brave_user_agent/browser/brave_user_agent_component_installer.h"
-#include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
 #include "brave/components/playlist/core/browser/playlist_exclusions_component_installer.h"
 #include "brave/components/query_filter/browser/query_filter_component_installer.h"
 #include "brave/ios/browser/application_context/brave_application_context_impl.h"
-#include "chrome/browser/component_updater/zxcvbn_data_component_installer.h"
-#include "components/component_updater/installer_policies/safety_tips_component_installer.h"
 #include "ios/chrome/browser/application_context/model/application_context_impl.h"
 #include "ios/chrome/browser/shared/model/paths/paths.h"
 #include "ui/base/l10n/l10n_util_mac.h"
@@ -27,14 +24,11 @@
 namespace {
 void RegisterComponentsForUpdate(
     component_updater::ComponentUpdateService* cus) {
-  RegisterSafetyTipsComponent(cus);
-  brave_wallet::WalletDataFilesInstaller::GetInstance()
-      .MaybeRegisterWalletDataFilesComponent(
-          cus, GetApplicationContext()->GetLocalState());
+  // Fair Music Browser: no Wallet data files, Safety Tips or zxcvbn data.
+  // Ad-block lists register through AdblockService (brave_core_main.mm).
   brave_user_agent::RegisterBraveUserAgentComponent(cus);
   playlist::MaybeRegisterPlaylistExclusionsComponent(cus);
   component_updater::RegisterQueryFilterComponent(cus);
-  RegisterZxcvbnDataComponent(cus);
 }
 }  // namespace
 
