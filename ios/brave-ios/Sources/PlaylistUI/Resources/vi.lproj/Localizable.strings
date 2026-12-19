@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Đã xảy ra sự cố";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Nhạc";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Tất cả nhạc";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 bài hát";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ bài hát";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "còn %@ bài miễn phí";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Mở khóa";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Đã giữ lại hết trên iPhone này";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Còn %@ bài đang giữ lại…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@ bài cần internet";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Trộn bài";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Phát tất cả";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Bạn đang ngoại tuyến. Bài hát đã giữ lại vẫn phát được.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Bài hát đầu tiên đã được giữ lại";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Bài hát phát ở đây ngay cả ở chế độ máy bay.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Đã mở khóa. Từ giờ mọi bài bạn phát đều được giữ lại.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Thêm";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Cài đặt";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Đóng";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Xóa";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Chưa có bài hát";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Phát một bài hát trên bất kỳ trang web nào, bài sẽ có ở đây.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Tìm nhạc";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Phát một bài mẫu miễn phí";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Cách hoạt động";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Bạn phát một bài hát trên trang web";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Bài được giữ lại ở đây, tự động";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Bài phát lại được, kể cả ngoại tuyến";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Đang giữ lại… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Chưa giữ được · Thử lại";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Cần internet";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Đóng trình phát";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ / %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Nguồn: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Đã tạm dừng";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Hẹn giờ tắt";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Tiếp theo";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Tốc độ phát";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Toàn màn hình";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Mở trang";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Chia sẻ";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Giữ lại mọi bài bạn phát";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "Đã giữ lại %1$@ / %2$@ bài miễn phí";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Chưa giữ lại";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "%1$@ bài hát của bạn vẫn còn và phát được ngoại tuyến. %2$@ vẫn phát ở đây, chỉ là không được giữ lại.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "%@ bài hát của bạn vẫn còn và phát được ngoại tuyến. Bài này vẫn phát ở đây, chỉ là không được giữ lại.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Mở khóa một lần để giữ lại mọi bài bạn phát từ giờ trở đi.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Trả một lần. Không thuê bao. Không tài khoản.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Mở khóa với giá %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Mở khóa";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Đang mở khóa…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Khôi phục giao dịch mua";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Để sau";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Chưa có giá";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Không kết nối được App Store. Hãy thử lại sau.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Giao dịch mua chưa hoàn tất. Bạn chưa bị trừ tiền.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Không tìm thấy giao dịch mua nào cho Tài khoản Apple này.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Đang chờ phê duyệt. Bài hát của bạn vẫn còn và phát được.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Không kiểm tra được giao dịch mua. Hãy thử “Khôi phục giao dịch mua”.";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Hiện không khôi phục được. Hãy thử lại sau.";

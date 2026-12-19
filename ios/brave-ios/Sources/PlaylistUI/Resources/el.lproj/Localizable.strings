@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Κάτι πήγε στραβά";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Μουσική";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Όλη η μουσική";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 τραγούδι";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ τραγούδια";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "ακόμη %@ δωρεάν";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Ξεκλείδωμα";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Όλα φυλαγμένα σε αυτό το iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@ σε εξέλιξη…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Χρειάζεται ίντερνετ: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Τυχαία";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Αναπαραγωγή όλων";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Είσαι εκτός σύνδεσης. Τα φυλαγμένα τραγούδια παίζουν κανονικά.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Το πρώτο σου τραγούδι φυλάχτηκε";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Παίζει εδώ ακόμη και σε λειτουργία πτήσης.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Ξεκλειδώθηκε. Από τώρα φυλάγεται κάθε τραγούδι που παίζεις.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Περισσότερα";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Ρυθμίσεις";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Κλείσιμο";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Διαγραφή";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Κανένα τραγούδι ακόμη";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Παίξε ένα τραγούδι σε οποιονδήποτε ιστότοπο και έρχεται εδώ.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Βρες μουσική";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Παίξε ένα δωρεάν δείγμα τραγουδιού";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Πώς λειτουργεί";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Παίζεις ένα τραγούδι σε έναν ιστότοπο";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Φυλάγεται εδώ, αυτόματα";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Παίζει ξανά, ακόμη και εκτός σύνδεσης";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Φύλαξη… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Δεν φυλάχτηκε · Δοκίμασε ξανά";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Θέλει ίντερνετ";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Κλείσιμο αναπαραγωγής";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ από %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Από %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Σε παύση";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Χρονόμετρο ύπνου";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Επόμενα";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Ταχύτητα";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Πλήρης οθόνη";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Άνοιγμα σελίδας";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Κοινοποίηση";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Φύλαξε κάθε τραγούδι που παίζεις";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ από %2$@ δωρεάν τραγούδια φυλαγμένα";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Δεν φυλάχτηκε";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Τα %1$@ τραγούδια σου μένουν και παίζουν εκτός σύνδεσης. Το %2$@ παίζει ακόμη εδώ, απλώς δεν φυλάγεται.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Τα %@ τραγούδια σου μένουν και παίζουν εκτός σύνδεσης. Αυτό το τραγούδι παίζει ακόμη εδώ, απλώς δεν φυλάγεται.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Ξεκλείδωσε μία φορά για να φυλάγεται κάθε τραγούδι που παίζεις από τώρα και πέρα.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Μία πληρωμή. Χωρίς συνδρομή. Χωρίς λογαριασμό.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Ξεκλείδωμα με %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Ξεκλείδωμα";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Ξεκλείδωμα…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Επαναφορά αγοράς";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Όχι τώρα";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Μη διαθέσιμη τιμή";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Δεν είναι δυνατή η σύνδεση με το App Store. Δοκίμασε αργότερα.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Η αγορά δεν ολοκληρώθηκε. Δεν χρεώθηκες.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Δεν βρέθηκε αγορά για αυτόν τον Λογαριασμό Apple.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Αναμονή για έγκριση. Τα τραγούδια σου μένουν και παίζουν.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Δεν ήταν δυνατός ο έλεγχος της αγοράς. Δοκίμασε «Επαναφορά αγοράς».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Δεν είναι δυνατή η επαναφορά τώρα. Δοκίμασε αργότερα.";

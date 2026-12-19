@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "エラーが発生しました";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "音楽";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "すべての音楽";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1曲";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@曲";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "無料残り%@曲";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "ロック解除";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "すべてこのiPhoneに保存済み";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@曲を保存中…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@曲はネット接続が必要";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "シャッフル";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "すべて再生";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "オフラインです。保存済みの曲はそのまま再生できます。";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "最初の曲を保存しました";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "機内モードでもここで再生できます。";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "ロックを解除しました。これから再生する曲はすべて保存されます。";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "その他";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "設定";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "閉じる";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "削除";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "まだ曲がありません";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "どのWebサイトでも、曲を再生するとここに入ります。";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "音楽を探す";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "無料のサンプル曲を再生";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "しくみ";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Webサイトで曲を再生する";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "自動でここに保存される";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "オフラインでもまた再生できる";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "保存中… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "未保存 · 再試行";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "ネット接続が必要";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "プレーヤーを閉じる";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@/%2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "%@ から";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "一時停止中";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "スリープタイマー";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "次に再生";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "再生速度";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "フルスクリーン";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "ページを開く";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "共有";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "再生した曲をすべて保存";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "無料%2$@曲のうち%1$@曲を保存済み";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "未保存";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "保存済みの%1$@曲はそのまま残り、オフラインで再生できます。%2$@はここで再生できますが、保存はされません。";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "保存済みの%@曲はそのまま残り、オフラインで再生できます。この曲はここで再生できますが、保存はされません。";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "一度ロックを解除すれば、これから再生する曲はすべて保存されます。";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "お支払いは1回だけ。サブスクリプションなし。アカウント不要。";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "%@でロック解除";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "ロック解除";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "ロック解除中…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "購入を復元";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "今はしない";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "価格を取得できません";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "App Storeに接続できません。後でもう一度お試しください。";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "購入を完了できませんでした。請求はされていません。";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "このApple Accountでの購入は見つかりません。";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "承認待ちです。曲はそのまま残り、再生できます。";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "購入を確認できませんでした。「購入を復元」をお試しください。";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "今は復元できません。後でもう一度お試しください。";

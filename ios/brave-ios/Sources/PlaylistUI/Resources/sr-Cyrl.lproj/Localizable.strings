@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Нешто није у реду";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Музика";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Сва музика";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 песма";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "Песме: %@";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "још %@ бесплатно";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Откључај";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Све сачувано на овом iPhone-у";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Још у току: %@…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Треба интернет: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Насумично";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Пусти све";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Нисте на мрежи. Сачуване песме и даље свирају.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Ваша прва песма је сачувана";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Свира овде чак и у авионском режиму.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Откључано. Од сада се чува свака песма коју пустите.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Још";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Подешавања";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Затвори";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Избриши";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Још нема песама";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Пустите песму на било ком сајту и стићи ће овде.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Пронађи музику";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Пусти бесплатну пробну песму";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Како то функционише";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Пустите песму на сајту";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Овде се чува, аутоматски";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Свира поново, чак и без мреже";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Чување… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Није сачувано · Покушај поново";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Треба интернет";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Затвори плејер";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ од %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Извор: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Паузирано";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Тајмер за спавање";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Следеће";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Брзина";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Цео екран";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Отвори страницу";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Дели";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Сачувајте сваку песму коју пустите";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "Сачувано %1$@ од %2$@ бесплатних песама";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Није сачувано";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Ваше песме (%1$@) остају и свирају без мреже. %2$@ и даље свира овде, само се не чува.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Ваше песме (%@) остају и свирају без мреже. Ова песма и даље свира овде, само се не чува.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Откључајте једном и од сада ће се чувати свака песма коју пустите.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Једно плаћање. Без претплате. Без налога.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Откључај за %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Откључај";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Откључавање…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Врати куповину";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Не сада";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Цена није доступна";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "App Store није доступан. Покушајте касније.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Куповина није успела. Ништа вам није наплаћено.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "За овај Apple налог није пронађена куповина.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Чека одобрење. Ваше песме остају и свирају.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Куповину није било могуће проверити. Покушајте „Врати куповину”.";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Враћање тренутно није могуће. Покушајте касније.";

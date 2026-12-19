@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Niečo sa pokazilo";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Hudba";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Všetka hudba";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 skladba";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "Skladby: %@";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "zostáva %@ zadarmo";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Odomknúť";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Všetko uchované v tomto iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Ešte prebieha: %@…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Treba internet: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Náhodne";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Prehrať všetko";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Ste offline. Uchované skladby hrajú ďalej.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Vaša prvá skladba je uchovaná";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Hrá tu aj v režime lietadla.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Odomknuté. Odteraz sa uchová každá skladba, ktorú pustíte.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Viac";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Nastavenia";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Zavrieť";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Vymazať";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Zatiaľ žiadne skladby";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Pustite skladbu na ľubovoľnom webe a objaví sa tu.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Nájsť hudbu";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Pustiť ukážkovú skladbu zadarmo";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Ako to funguje";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Pustíte skladbu na webe";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Uchová sa tu, automaticky";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Hrá znova, aj offline";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Uchováva sa… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Neuchované · Skúsiť znova";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Treba internet";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Zavrieť prehrávač";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ z %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Zdroj: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Pozastavené";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Časovač spánku";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Ďalej";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Rýchlosť";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Celá obrazovka";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Otvoriť stránku";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Zdieľať";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Uchovajte každú skladbu, ktorú pustíte";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "Uchované %1$@ z %2$@ skladieb zadarmo";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Neuchované";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Vaše skladby (%1$@) zostávajú a hrajú offline. %2$@ tu ďalej hrá, len sa neuchová.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Vaše skladby (%@) zostávajú a hrajú offline. Táto skladba tu ďalej hrá, len sa neuchová.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Odomknite raz a odteraz sa uchová každá skladba, ktorú pustíte.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Jedna platba. Žiadne predplatné. Žiadny účet.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Odomknúť za %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Odomknúť";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Odomyká sa…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Obnoviť nákup";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Teraz nie";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Cena nie je k dispozícii";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "App Store je nedostupný. Skúste to neskôr.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Nákup neprebehol. Nič vám nebolo účtované.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Pre tento Apple účet sa nenašiel žiadny nákup.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Čaká na schválenie. Vaše skladby zostávajú a hrajú.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Nákup sa nepodarilo overiť. Skúste „Obnoviť nákup“.";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Teraz sa nedá obnoviť. Skúste to neskôr.";

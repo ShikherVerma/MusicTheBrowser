@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Noe gikk galt";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Musikk";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "All musikk";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 sang";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ sanger";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "%@ gratis igjen";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Lås opp";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Alt lagret på denne iPhonen";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@ pågår…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Trenger internett: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Tilfeldig";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Spill alle";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Du er uten nett. Lagrede sanger spilles fortsatt.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Den første sangen din er lagret";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Den spilles her, selv i flymodus.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Låst opp. Hver sang du spiller fra nå av, blir lagret.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Mer";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Innstillinger";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Lukk";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Slett";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Ingen sanger ennå";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Spill en sang på et hvilket som helst nettsted, så havner den her.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Finn musikk";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Spill en gratis prøvesang";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Slik fungerer det";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Du spiller en sang på et nettsted";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Den lagres her, automatisk";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Den spilles igjen, også uten nett";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Lagrer… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Ikke lagret · Prøv igjen";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Trenger internett";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Lukk spilleren";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ av %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Fra %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Pauset";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Sovetimer";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Neste";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Avspillingshastighet";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Fullskjerm";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Åpne siden";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Del";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Lagre hver sang du spiller";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ av %2$@ gratis sanger lagret";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Ikke lagret";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "De %1$@ sangene dine blir og spilles uten nett. %2$@ spilles fortsatt her, den blir bare ikke lagret.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "De %@ sangene dine blir og spilles uten nett. Denne sangen spilles fortsatt her, den blir bare ikke lagret.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Lås opp én gang, så blir hver sang du spiller fra nå av, lagret.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Én betaling. Ingen abonnement. Ingen konto.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Lås opp for %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Lås opp";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Låser opp…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Gjenopprett kjøp";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Ikke nå";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Pris ikke tilgjengelig";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Får ikke kontakt med App Store. Prøv igjen senere.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Kjøpet gikk ikke gjennom. Du er ikke belastet.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Fant ingen kjøp for denne Apple-kontoen.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Venter på godkjenning. Sangene dine blir og spilles.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Kjøpet kunne ikke kontrolleres. Prøv «Gjenopprett kjøp».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Kan ikke gjenopprette akkurat nå. Prøv igjen senere.";

@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "เกิดข้อผิดพลาดบางอย่างขึ้น";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "เพลง";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "เพลงทั้งหมด";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 เพลง";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ เพลง";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "เหลือฟรี %@ เพลง";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "ปลดล็อก";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "เก็บไว้ใน iPhone เครื่องนี้ครบแล้ว";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "กำลังเก็บอีก %@ เพลง…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@ เพลงต้องใช้อินเทอร์เน็ต";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "สุ่ม";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "เล่นทั้งหมด";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "คุณออฟไลน์อยู่ เพลงที่เก็บไว้ยังเล่นได้";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "เก็บเพลงแรกของคุณแล้ว";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "เล่นได้ที่นี่ แม้อยู่ในโหมดเครื่องบิน";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "ปลดล็อกแล้ว ทุกเพลงที่คุณเล่นนับจากนี้จะถูกเก็บไว้";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "เพิ่มเติม";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "การตั้งค่า";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "ปิด";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "ลบ";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "ยังไม่มีเพลง";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "เล่นเพลงบนเว็บไซต์ใดก็ได้ แล้วเพลงจะมาอยู่ที่นี่";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "หาเพลง";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "เล่นเพลงตัวอย่างฟรี";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "วิธีการทำงาน";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "คุณเล่นเพลงบนเว็บไซต์";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "เพลงถูกเก็บไว้ที่นี่โดยอัตโนมัติ";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "เล่นซ้ำได้ แม้ออฟไลน์";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "กำลังเก็บ… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "ไม่ได้เก็บ · ลองอีกครั้ง";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "ต้องใช้อินเทอร์เน็ต";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "ปิดตัวเล่น";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ จาก %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "ที่มา: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "หยุดชั่วคราว";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "ตั้งเวลาปิด";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "ถัดไป";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "ความเร็วในการเล่น";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "เต็มจอ";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "เปิดหน้าเว็บ";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "แชร์";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "เก็บทุกเพลงที่คุณเล่น";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "เก็บแล้ว %1$@ จาก %2$@ เพลงฟรี";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "ไม่ได้เก็บ";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "เพลงทั้ง %1$@ เพลงของคุณยังอยู่และเล่นออฟไลน์ได้ %2$@ ยังเล่นที่นี่ได้ เพียงแต่ไม่ถูกเก็บไว้";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "เพลงทั้ง %@ เพลงของคุณยังอยู่และเล่นออฟไลน์ได้ เพลงนี้ยังเล่นที่นี่ได้ เพียงแต่ไม่ถูกเก็บไว้";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "ปลดล็อกครั้งเดียว เพื่อเก็บทุกเพลงที่คุณเล่นนับจากนี้";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "จ่ายครั้งเดียว ไม่มีการสมัครสมาชิก ไม่ต้องมีบัญชี";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "ปลดล็อกในราคา %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "ปลดล็อก";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "กำลังปลดล็อก…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "กู้คืนการซื้อ";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "ไว้ทีหลัง";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "ไม่มีข้อมูลราคา";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "เชื่อมต่อ App Store ไม่ได้ โปรดลองอีกครั้งภายหลัง";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "การซื้อไม่สำเร็จ คุณยังไม่ถูกเรียกเก็บเงิน";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "ไม่พบการซื้อสำหรับบัญชี Apple นี้";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "กำลังรออนุมัติ เพลงของคุณยังอยู่และเล่นได้";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "ตรวจสอบการซื้อไม่ได้ ลองใช้ “กู้คืนการซื้อ”";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "กู้คืนไม่ได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง";

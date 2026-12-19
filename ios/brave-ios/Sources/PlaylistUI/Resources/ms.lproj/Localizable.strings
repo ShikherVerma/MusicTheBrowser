@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Ada kesilapan berlaku";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Muzik";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Semua muzik";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 lagu";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ lagu";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "baki %@ percuma";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Buka kunci";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Semua disimpan dalam iPhone ini";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@ masih disimpan…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@ perlukan internet";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Rawak";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Main semua";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Anda di luar talian. Lagu yang disimpan masih boleh dimainkan.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Lagu pertama anda telah disimpan";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Lagu ini boleh dimainkan di sini walaupun dalam mod pesawat.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Dibuka. Mulai sekarang setiap lagu yang anda mainkan akan disimpan.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Lagi";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Tetapan";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Tutup";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Padam";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Belum ada lagu";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Mainkan lagu di mana-mana laman web dan ia akan sampai di sini.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Cari muzik";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Mainkan lagu contoh percuma";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Cara ia berfungsi";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Anda mainkan lagu di laman web";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Ia disimpan di sini, secara automatik";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Ia dimainkan semula, walaupun di luar talian";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Menyimpan… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Tidak disimpan · Cuba lagi";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Perlukan internet";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Tutup pemain";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ daripada %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Dari %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Dijeda";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Pemasa tidur";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Seterusnya";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Kelajuan main";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Skrin penuh";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Buka halaman";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Kongsi";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Simpan setiap lagu yang anda mainkan";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ daripada %2$@ lagu percuma disimpan";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Tidak disimpan";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "%1$@ lagu anda kekal dan boleh dimainkan di luar talian. %2$@ masih dimainkan di sini, cuma tidak disimpan.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "%@ lagu anda kekal dan boleh dimainkan di luar talian. Lagu ini masih dimainkan di sini, cuma tidak disimpan.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Buka kunci sekali untuk menyimpan setiap lagu yang anda mainkan mulai sekarang.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Satu bayaran. Tiada langganan. Tiada akaun.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Buka kunci dengan %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Buka kunci";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Membuka kunci…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Pulihkan pembelian";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Bukan sekarang";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Harga tidak tersedia";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Tidak dapat menghubungi App Store. Cuba lagi nanti.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Pembelian tidak berjaya. Anda tidak dicaj.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Tiada pembelian ditemui untuk Akaun Apple ini.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Menunggu kelulusan. Lagu anda kekal dan boleh dimainkan.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Pembelian tidak dapat disemak. Cuba “Pulihkan pembelian”.";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Tidak dapat memulihkan sekarang. Cuba lagi nanti.";

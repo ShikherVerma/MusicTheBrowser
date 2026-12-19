@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Quelcom ha anat malament";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Música";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Tota la música";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 cançó";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ cançons";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "en queden %@ gratis";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Desbloqueja";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Tot conservat en aquest iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@ en procés…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Cal internet: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Aleatori";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Reprodueix-ho tot";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "No tens connexió. Les cançons conservades continuen sonant.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "La teva primera cançó està conservada";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Sona aquí fins i tot en mode d’avió.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Desbloquejat. A partir d’ara es conserva cada cançó que reprodueixis.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Més";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Configuració";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Tanca";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Elimina";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Encara no hi ha cançons";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Reprodueix una cançó a qualsevol web i arribarà aquí.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Busca música";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Escolta una cançó de mostra gratis";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Com funciona";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Reprodueixes una cançó en un web";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Es conserva aquí, automàticament";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Torna a sonar, fins i tot sense connexió";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Conservant… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "No conservada · Torna-ho a provar";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Cal internet";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Tanca el reproductor";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ de %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Conservada de %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "En pausa";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Temporitzador";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "A continuació";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Velocitat";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Pantalla completa";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Obre la pàgina";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Comparteix";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Conserva cada cançó que reprodueixis";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ de %2$@ cançons gratis conservades";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "No conservada";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Les teves %1$@ cançons es queden i sonen sense connexió. %2$@ continua sonant aquí, només que no es conserva.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Les teves %@ cançons es queden i sonen sense connexió. Aquesta cançó continua sonant aquí, només que no es conserva.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Desbloqueja una sola vegada per conservar cada cançó que reprodueixis a partir d’ara.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Un sol pagament. Sense subscripció. Sense compte.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Desbloqueja per %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Desbloqueja";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Desbloquejant…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Restaura la compra";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Ara no";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Preu no disponible";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "No es pot connectar amb l’App Store. Torna-ho a provar més tard.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "La compra no s’ha completat. No se t’ha cobrat res.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "No s’ha trobat cap compra per a aquest compte d’Apple.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Esperant l’aprovació. Les teves cançons es queden i sonen.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "No s’ha pogut verificar la compra. Prova «Restaura la compra».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Ara no es pot restaurar. Torna-ho a provar més tard.";

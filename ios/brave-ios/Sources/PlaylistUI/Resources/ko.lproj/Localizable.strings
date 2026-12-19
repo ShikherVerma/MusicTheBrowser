@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "문제가 생겼습니다";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "음악";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "모든 음악";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1곡";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@곡";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "무료 %@곡 남음";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "잠금 해제";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "모두 이 iPhone에 보관됨";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "%@곡 보관 중…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@곡은 인터넷 필요";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "셔플";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "모두 재생";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "오프라인 상태입니다. 보관된 곡은 계속 재생됩니다.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "첫 곡이 보관되었습니다";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "비행기 모드에서도 여기서 재생됩니다.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "잠금 해제되었습니다. 이제부터 재생하는 모든 곡이 보관됩니다.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "더 보기";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "설정";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "닫기";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "삭제";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "아직 곡이 없습니다";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "아무 웹사이트에서나 곡을 재생하면 여기로 옵니다.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "음악 찾기";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "무료 샘플 곡 재생";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "이용 방법";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "웹사이트에서 곡을 재생합니다";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "자동으로 여기에 보관됩니다";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "오프라인에서도 다시 재생됩니다";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "보관 중… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "보관 안 됨 · 다시 시도";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "인터넷 필요";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "플레이어 닫기";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ / %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "출처: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "일시 정지됨";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "취침 타이머";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "다음 곡";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "재생 속도";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "전체 화면";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "페이지 열기";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "공유";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "재생하는 모든 곡을 보관하세요";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "무료 %2$@곡 중 %1$@곡 보관됨";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "보관 안 됨";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "보관된 %1$@곡은 그대로 남아 오프라인에서도 재생됩니다. 이 곡(%2$@)은 여기서 계속 재생되지만 보관되지는 않습니다.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "보관된 %@곡은 그대로 남아 오프라인에서도 재생됩니다. 이 곡은 여기서 계속 재생되지만 보관되지는 않습니다.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "한 번만 잠금 해제하면 이제부터 재생하는 모든 곡이 보관됩니다.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "한 번 결제. 구독 없음. 계정 없음.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "%@에 잠금 해제";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "잠금 해제";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "잠금 해제 중…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "구입 복원";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "나중에";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "가격 정보 없음";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "App Store에 연결할 수 없습니다. 나중에 다시 시도하세요.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "구입이 완료되지 않았습니다. 요금은 청구되지 않았습니다.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "이 Apple 계정으로 구입한 내역이 없습니다.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "승인을 기다리는 중입니다. 곡은 그대로 남아 재생됩니다.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "구입을 확인할 수 없습니다. '구입 복원'을 시도해 보세요.";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "지금은 복원할 수 없습니다. 나중에 다시 시도하세요.";

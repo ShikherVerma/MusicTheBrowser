@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "حدث خطأ ما";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "الموسيقى";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "كل الموسيقى";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "أغنية واحدة";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "الأغاني: %@";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "متبقٍ مجانًا: %@";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "فتح القفل";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "الكل محفوظ على هذا iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "قيد الحفظ: %@…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "تحتاج إلى الإنترنت: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "عشوائي";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "تشغيل الكل";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "أنت غير متصل. الأغاني المحفوظة تعمل كالمعتاد.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "أغنيتك الأولى محفوظة";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "تعمل هنا حتى في وضع الطيران.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "تم فتح القفل. من الآن تُحفظ كل أغنية تشغّلها.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "المزيد";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "الإعدادات";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "إغلاق";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "حذف";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "لا أغاني بعد";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "شغّل أغنية على أي موقع وستظهر هنا.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "ابحث عن موسيقى";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "شغّل أغنية تجريبية مجانية";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "كيف يعمل";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "تشغّل أغنية على موقع";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "تُحفظ هنا تلقائيًا";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "تعمل من جديد، حتى دون اتصال";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "جارٍ الحفظ… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "لم تُحفظ · أعد المحاولة";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "تحتاج إلى الإنترنت";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "إغلاق المشغّل";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ من %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "المصدر: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "متوقف مؤقتًا";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "مؤقت النوم";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "التالي";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "سرعة التشغيل";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "ملء الشاشة";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "فتح الصفحة";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "مشاركة";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "احتفظ بكل أغنية تشغّلها";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "تم حفظ %1$@ من %2$@ أغنية مجانية";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "لم تُحفظ";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "أغانيك (%1$@) باقية وتعمل دون اتصال. %2$@ ما زالت تعمل هنا، لكنها لا تُحفظ.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "أغانيك (%@) باقية وتعمل دون اتصال. هذه الأغنية ما زالت تعمل هنا، لكنها لا تُحفظ.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "افتح القفل مرة واحدة لتحتفظ بكل أغنية تشغّلها من الآن.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "دفعة واحدة. بلا اشتراك. بلا حساب.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "فتح القفل مقابل %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "فتح القفل";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "جارٍ فتح القفل…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "استعادة الشراء";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "ليس الآن";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "السعر غير متاح";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "تعذّر الوصول إلى App Store. حاول لاحقًا.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "لم تكتمل عملية الشراء. لم يتم خصم أي مبلغ.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "لم يتم العثور على عملية شراء لحساب Apple هذا.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "في انتظار الموافقة. أغانيك باقية وتعمل.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "تعذّر التحقق من الشراء. جرّب «استعادة الشراء».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "تعذّرت الاستعادة الآن. حاول لاحقًا.";

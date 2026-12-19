@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "發生錯誤了";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "音樂";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "所有音樂";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 首歌";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ 首歌";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "還剩 %@ 首免費";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "解鎖";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "已全部保存在這部 iPhone 上";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "還有 %@ 首正在保存…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "%@ 首需要連網";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "隨機播放";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "全部播放";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "你已離線。已保存的歌曲照常播放。";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "你的第一首歌已保存";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "即使在飛航模式下，也能在這裡播放。";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "已解鎖。從現在起，你播放的每首歌都會保存。";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "更多";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "設定";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "關閉";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "刪除";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "還沒有歌曲";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "在任何網站播放一首歌，它就會出現在這裡。";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "找音樂";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "播放一首免費範例歌曲";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "運作方式";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "你在網站上播放一首歌";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "它會自動保存在這裡";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "再次播放，離線也可以";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "正在保存… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "未保存 · 重試";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "需要連網";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "關閉播放器";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "第 %1$@ 首，共 %2$@ 首";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "來自 %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "已暫停";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "睡眠計時";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "接下來";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "播放速度";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "全螢幕";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "開啟網頁";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "分享";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "保存你播放的每一首歌";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "已保存 %1$@ / %2$@ 首免費歌曲";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "未保存";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "你的 %1$@ 首歌會一直留著，離線也能播放。%2$@ 仍可在這裡播放，只是不會保存。";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "你的 %@ 首歌會一直留著，離線也能播放。這首歌仍可在這裡播放，只是不會保存。";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "只要解鎖一次，從此你播放的每首歌都會保存。";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "一次付費。沒有訂閱。不需帳號。";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "以 %@ 解鎖";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "解鎖";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "正在解鎖…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "回復購買";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "以後再說";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "無法取得價格";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "無法連線至 App Store。請稍後再試。";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "購買未完成。你沒有被收費。";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "此 Apple 帳號下找不到購買記錄。";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "正在等待核准。你的歌曲會一直留著，照常播放。";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "無法驗證此次購買。請試試「回復購買」。";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "現在無法回復。請稍後再試。";

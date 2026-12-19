@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Un problème est survenu";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Musique";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Toute la musique";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 morceau";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ morceaux";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "encore %@ gratuits";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Débloquer";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Tout est conservé sur cet iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Encore %@ en cours…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Internet requis : %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Aléatoire";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Tout lire";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Vous êtes hors ligne. Les morceaux conservés restent lisibles.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Votre premier morceau est conservé";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Il se lit ici, même en mode Avion.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Débloqué. Chaque morceau que vous écoutez est désormais conservé.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Plus";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Réglages";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Fermer";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Supprimer";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Aucun morceau pour l’instant";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Écoutez un morceau sur n’importe quel site, il arrive ici.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Trouver de la musique";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Écouter un morceau gratuit";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Comment ça marche";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Vous écoutez un morceau sur un site";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Il est conservé ici, automatiquement";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Vous le réécoutez, même hors ligne";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Conservation… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Non conservé · Réessayer";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Internet requis";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Fermer le lecteur";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ sur %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Conservé depuis %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "En pause";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Minuteur";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "À suivre";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Vitesse de lecture";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Plein écran";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Ouvrir la page";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Partager";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Conservez chaque morceau écouté";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ sur %2$@ morceaux gratuits conservés";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Non conservé";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Vos %1$@ morceaux restent et se lisent hors ligne. %2$@ se lit toujours ici, il n’est simplement pas conservé.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Vos %@ morceaux restent et se lisent hors ligne. Ce morceau se lit toujours ici, il n’est simplement pas conservé.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Débloquez une fois pour conserver chaque morceau que vous écoutez à partir de maintenant.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Un seul paiement. Pas d’abonnement. Pas de compte.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Débloquer pour %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Débloquer";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Déblocage…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Restaurer l’achat";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Plus tard";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Prix indisponible";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Impossible de joindre l’App Store. Réessayez plus tard.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "L’achat n’a pas abouti. Vous n’avez pas été débité.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Aucun achat trouvé pour ce compte Apple.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "En attente d’approbation. Vos morceaux restent et se lisent.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "L’achat n’a pas pu être vérifié. Essayez « Restaurer l’achat ».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Restauration impossible pour le moment. Réessayez plus tard.";

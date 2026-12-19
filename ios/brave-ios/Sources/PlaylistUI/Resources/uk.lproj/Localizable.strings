@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Щось пішло не так";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Музика";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Уся музика";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 пісня";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "Пісень: %@";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "ще %@ безплатно";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Розблокувати";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Усе збережено на цьому iPhone";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Ще зберігається: %@…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Потрібен інтернет: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Перемішати";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Слухати всі";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Немає зʼєднання. Збережені пісні й далі грають.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Вашу першу пісню збережено";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Вона грає тут навіть у режимі польоту.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Розблоковано. Відтепер зберігається кожна пісня, яку ви слухаєте.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Більше";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Налаштування";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Закрити";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Видалити";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Поки немає пісень";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Увімкніть пісню на будь-якому сайті, і вона зʼявиться тут.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Знайти музику";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Увімкнути безплатну пісню-приклад";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "Як це працює";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Ви вмикаєте пісню на сайті";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Вона зберігається тут автоматично";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Вона грає знову, навіть без мережі";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Зберігається… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Не збережено · Повторити";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Потрібен інтернет";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Закрити плеєр";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ з %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Джерело: %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Пауза";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Таймер сну";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Далі";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Швидкість";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "На весь екран";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Відкрити сторінку";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Поділитися";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Зберігайте кожну пісню, яку слухаєте";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "Збережено %1$@ з %2$@ безплатних пісень";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Не збережено";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Ваші пісні (%1$@) залишаються й грають без мережі. %2$@ і далі грає тут, просто не зберігається.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Ваші пісні (%@) залишаються й грають без мережі. Ця пісня і далі грає тут, просто не зберігається.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Розблокуйте один раз, щоб зберігати кожну пісню, яку ви слухаєте.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Один платіж. Без підписки. Без облікового запису.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Розблокувати за %@";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Розблокувати";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Розблокування…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Відновити покупку";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Не зараз";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Ціна недоступна";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Не вдається звʼязатися з App Store. Спробуйте пізніше.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Покупка не пройшла. Кошти не списано.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Для цього облікового запису Apple покупок не знайдено.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Очікує схвалення. Ваші пісні залишаються й грають.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Не вдалося перевірити покупку. Спробуйте «Відновити покупку».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Зараз не вдається відновити. Спробуйте пізніше.";

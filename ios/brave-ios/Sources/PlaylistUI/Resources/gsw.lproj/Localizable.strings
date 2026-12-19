@@ -166,3 +166,190 @@
 /* A fallback error message displayed when a video fails to play */
 "playlist.somethingWentWrong" = "Etwas ist schiefgegangen";
 
+/* Fair Music Browser v2 (Music) */
+
+/* Title of the music library screen. */
+"FairMusic.music.title" = "Musik";
+
+/* Name of the list that holds every kept song; also the playlist picker's title. */
+"FairMusic.music.allMusic" = "Alle Musik";
+
+/* Library summary when the list has exactly one song. */
+"FairMusic.music.songs.one" = "1 Song";
+
+/* Library summary. %@ is the formatted number of songs, e.g. 212 songs. */
+"FairMusic.music.songs.other" = "%@ Songs";
+
+/* Appended to the library summary near the free limit. %@ is the number of free songs left, e.g. 52 free left. */
+"FairMusic.music.freeLeft" = "noch %@ gratis";
+
+/* Link beside the library summary near the free limit; opens the unlock sheet. */
+"FairMusic.music.unlock" = "Freischalten";
+
+/* Status line under the library summary when every song plays offline. */
+"FairMusic.music.allKept" = "Alle auf diesem iPhone aufbewahrt";
+
+/* Status line while songs are still being copied. %@ is a number, e.g. 1 still keeping… */
+"FairMusic.music.stillKeeping" = "Noch %@ in Arbeit…";
+
+/* Status line when some songs are not kept yet. %@ is a number, e.g. 2 need internet. */
+"FairMusic.music.needInternet" = "Internet nötig: %@";
+
+/* Button that plays the list in random order. */
+"FairMusic.music.shuffle" = "Zufällig";
+
+/* Button that plays the list from the top. */
+"FairMusic.music.playAll" = "Alle abspielen";
+
+/* Notification above the library when the phone has no connection. */
+"FairMusic.music.offline" = "Du bist offline. Aufbewahrte Songs laufen weiter.";
+
+/* Title of the one-time notification after the first song is kept. */
+"FairMusic.music.first.title" = "Dein erster Song ist aufbewahrt";
+
+/* Body of the one-time notification after the first song is kept. */
+"FairMusic.music.first.body" = "Er läuft hier sogar im Flugmodus.";
+
+/* Notification shown once in the library after the unlock is bought or restored. */
+"FairMusic.music.unlocked" = "Freigeschaltet. Ab jetzt wird jeder Song aufbewahrt, den du spielst.";
+
+/* Accessibility label of the More (…) menu button. */
+"FairMusic.music.more" = "Mehr";
+
+/* More menu item that opens the app's settings. */
+"FairMusic.music.settings" = "Einstellungen";
+
+/* Accessibility label of the × button that closes a notification. */
+"FairMusic.common.close" = "Schliessen";
+
+/* Menu item that deletes the playing song from this phone. */
+"FairMusic.music.delete" = "Löschen";
+
+/* Title of the empty library. */
+"FairMusic.music.empty.title" = "Noch keine Songs";
+
+/* Body of the empty library. */
+"FairMusic.music.empty.body" = "Spiel einen Song auf einer beliebigen Website, und er landet hier.";
+
+/* Primary button of the empty library; switches to Browse with the address field focused. */
+"FairMusic.music.empty.find" = "Musik finden";
+
+/* Link in the empty library that opens a free sample song page and plays it. */
+"FairMusic.music.empty.sample" = "Gratis-Beispielsong abspielen";
+
+/* Heading above three short lines that explain the app. */
+"FairMusic.music.how" = "So funktioniert’s";
+
+/* First line of How it works. */
+"FairMusic.music.how.1" = "Du spielst einen Song auf einer Website";
+
+/* Second line of How it works. */
+"FairMusic.music.how.2" = "Er wird hier aufbewahrt, ganz automatisch";
+
+/* Third line of How it works. */
+"FairMusic.music.how.3" = "Er läuft wieder, auch offline";
+
+/* A song's second line: the artist or composer name, then the duration or state, e.g. Chopin · 2:11. */
+"FairMusic.row.meta" = "%1$@ · %2$@";
+
+/* A song that is being copied for offline play. %@ is a percentage, e.g. Keeping… 64%. */
+"FairMusic.row.keeping" = "Wird aufbewahrt… %@";
+
+/* A song whose copy failed; tapping it tries again. */
+"FairMusic.row.failed" = "Nicht aufbewahrt · Erneut versuchen";
+
+/* A song that isn't kept yet while the phone is offline, so it can't play. */
+"FairMusic.row.needsInternet" = "Braucht Internet";
+
+/* Accessibility label of the chevron that collapses Now Playing back to the library. */
+"FairMusic.player.close" = "Player schliessen";
+
+/* The playing song's place in the list, e.g. 2 of 212. */
+"FairMusic.player.position" = "%1$@ von %2$@";
+
+/* Under the playing song; %@ is the website it came from. Tapping opens the page. */
+"FairMusic.player.keptFrom" = "Aufbewahrt von %@";
+
+/* Mini player state when the song is paused. */
+"FairMusic.player.paused" = "Pausiert";
+
+/* Caption under the sleep timer button. */
+"FairMusic.player.sleep" = "Schlaftimer";
+
+/* Caption under the AirPlay button. Apple's name; keep it as is. */
+"FairMusic.player.airplay" = "AirPlay";
+
+/* Caption under the button that shows the songs that play next. */
+"FairMusic.player.upNext" = "Als Nächstes";
+
+/* More menu item that changes the playback speed. */
+"FairMusic.player.speed" = "Wiedergabetempo";
+
+/* More menu item that shows a video full screen. */
+"FairMusic.player.fullScreen" = "Vollbild";
+
+/* More menu item that opens the song's web page in Browse. */
+"FairMusic.player.openPage" = "Seite öffnen";
+
+/* More menu item that shares the song's web page. */
+"FairMusic.player.share" = "Teilen";
+
+/* Small line above the unlock sheet's title. The app's name. */
+"FairMusic.unlock.overline" = "Fair Music Browser";
+
+/* Title of the unlock sheet. */
+"FairMusic.unlock.title" = "Jeden Song aufbewahren, den du spielst";
+
+/* How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. */
+"FairMusic.unlock.count" = "%1$@ von %2$@ Gratis-Songs aufbewahrt";
+
+/* Label under the empty dashed sleeve when the refused song has no title. */
+"FairMusic.unlock.notKept" = "Nicht aufbewahrt";
+
+/* First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. */
+"FairMusic.unlock.reassure" = "Deine %1$@ Songs bleiben und laufen offline. %2$@ läuft hier weiter, wird nur nicht aufbewahrt.";
+
+/* First line of the unlock sheet when the song has no title. %@ is the number of kept songs. */
+"FairMusic.unlock.reassure.noTitle" = "Deine %@ Songs bleiben und laufen offline. Dieser Song läuft hier weiter, wird nur nicht aufbewahrt.";
+
+/* The offer on the unlock sheet. */
+"FairMusic.unlock.body" = "Einmal freischalten, und ab jetzt wird jeder Song aufbewahrt, den du spielst.";
+
+/* Terms line on the unlock sheet. */
+"FairMusic.unlock.terms" = "Eine Zahlung. Kein Abo. Kein Konto.";
+
+/* Purchase button. %@ is the App Store's localised price, e.g. Unlock for $4.99. */
+"FairMusic.unlock.buy" = "Für %@ freischalten";
+
+/* Purchase button label while the price is loading. */
+"FairMusic.unlock.loading" = "Freischalten";
+
+/* Purchase button label while the purchase runs. */
+"FairMusic.unlock.buying" = "Freischalten…";
+
+/* Link that restores an earlier purchase. */
+"FairMusic.unlock.restore" = "Kauf wiederherstellen";
+
+/* Link that closes the unlock sheet. */
+"FairMusic.unlock.notNow" = "Nicht jetzt";
+
+/* Disabled purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noPrice" = "Preis nicht verfügbar";
+
+/* Helper under the purchase button when the App Store can't be reached. */
+"FairMusic.unlock.noStore" = "Der App Store ist nicht erreichbar. Versuch es später noch mal.";
+
+/* Error under the purchase button. */
+"FairMusic.unlock.failed" = "Der Kauf hat nicht geklappt. Dir wurde nichts berechnet.";
+
+/* Helper after Restore purchase finds nothing. */
+"FairMusic.unlock.nothing" = "Für diesen Apple Account wurde kein Kauf gefunden.";
+
+/* Helper when the purchase waits for approval, e.g. Ask to Buy. */
+"FairMusic.unlock.pending" = "Warten auf Bestätigung. Deine Songs bleiben und laufen.";
+
+/* Error when the App Store's receipt for the purchase can't be verified. */
+"FairMusic.unlock.unverified" = "Der Kauf konnte nicht geprüft werden. Versuch «Kauf wiederherstellen».";
+
+/* Error when Restore purchase can't reach the App Store. */
+"FairMusic.unlock.restoreFailed" = "Wiederherstellen geht gerade nicht. Versuch es später noch mal.";
