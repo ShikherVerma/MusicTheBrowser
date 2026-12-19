@@ -79,11 +79,6 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
       tab.playlistItemState = state
       tab.playlistItem = item
 
-      let shouldShowPlaylistURLBarButton =
-        tab.visibleURL?.isPlaylistSupportedSiteURL == true
-        && tab.playlist?.isPlaylistBlocked(tab.visibleURL) == false
-        && Preferences.Playlist.enablePlaylistURLBarButton.value
-
       let browsers = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
         .compactMap({ $0.browserViewController })
       browsers.forEach { browser in
@@ -93,16 +88,14 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
           itemDetected: state == .newItem
         )
 
-        switch state {
-        case .none:
-          browser.toolbarState.playlistButtonState = .none
-        case .newItem:
-          browser.toolbarState.playlistButtonState =
-            shouldShowPlaylistURLBarButton ? .addToPlaylist : .none
-        case .existingItem:
-          browser.toolbarState.playlistButtonState =
-            shouldShowPlaylistURLBarButton ? .addedToPlaylist(item) : .none
-        }
+        // Fair Music Browser v2: the field shows the page song's Keeping / Kept / Not kept on
+        // every page, not only Brave's list of video sites.
+        browser.toolbarState.playlistButtonState = browser.fairBrowse.urlBarState(
+          for: state,
+          item: item,
+          pageURL: tab.visibleURL
+        )
+        browser.fairBrowse.pageDidChange()
       }
     }
   }
@@ -206,9 +199,13 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
   /// Music Browser: silently add a detected media item and start its
   /// offline download. No onboarding, no popover, no prompt.
   func autoAddToPlaylist(tab: (any TabState)?, item: PlaylistInfo) {
+    // Fair Music Browser v2: "Keeping in Music…", then "Kept in Music" when the copy completes.
+    fairBrowse.willAutoAdd(item)
     addToPlaylist(item: item) { [weak self] didAddItem in
-      guard let self = self, didAddItem else { return }
+      guard let self = self else { return }
       DispatchQueue.main.async {
+        self.fairBrowse.didAutoAdd(item, added: didAddItem)
+        guard didAddItem else { return }
         self.updatePlaylistURLBar(tab: tab, state: .existingItem, item: item)
       }
     }
@@ -250,6 +247,9 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
       initialItem: item,
       initialItemPlaybackOffset: playbackOffset
     )
+
+    // Fair Music Browser v2: opening Music clears the toast and the Music segment's badge.
+    fairBrowse.musicWillOpen()
 
     // Donate Open Playlist Activity for suggestions
     let openPlaylist = ActivityShortcutManager.shared.createShortcutActivity(type: .openPlayList)
@@ -344,10 +344,13 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
         if saves.isPending(id: reservationID) { completion?(false); return }
         guard saves.reserve(id: reservationID, unlocked: FairUnlock.shared.isUnlocked) else {
           updatePlaylistURLBar(tab: tabManager.selectedTab, state: .newItem, item: item)
-          if view.window != nil, UIApplication.shared.applicationState == .active,
-            presentedViewController?.isBeingDismissed != true,
-            FairUnlock.shared.shouldPresentAfterRefusedSave()
-          { presentFairUnlock() }
+          let presentsUnlock =
+            view.window != nil && UIApplication.shared.applicationState == .active
+            && presentedViewController?.isBeingDismissed != true
+            && FairUnlock.shared.shouldPresentAfterRefusedSave()
+          if presentsUnlock { presentFairUnlock(refusedTitle: item.name) }
+          // Fair Music Browser v2: otherwise "Free songs used up", once a session.
+          fairBrowse.didRefuseForLimit(songTitle: item.name, presentedUnlock: presentsUnlock)
           completion?(false)
           return
         }
@@ -405,9 +408,10 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
 
 extension BrowserViewController {
   // Music Browser: explicit About/toolbar access is never rate-limited.
-  func presentFairUnlock() {
+  // Fair Music Browser v2: `refusedTitle` names the song the limit just refused.
+  func presentFairUnlock(refusedTitle: String? = nil) {
     guard !FairUnlock.shared.isUnlocked else { return }
-    let controller = UIHostingController(rootView: FairUnlockView())
+    let controller = FairUnlockView.hostingController(refusedTitle: refusedTitle)
     var presenter: UIViewController = self
     while let presented = presenter.presentedViewController { presenter = presented }
     guard !presenter.isBeingDismissed else { return }

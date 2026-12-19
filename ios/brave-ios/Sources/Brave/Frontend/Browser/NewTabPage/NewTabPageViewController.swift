@@ -109,6 +109,8 @@ protocol NewTabPageDelegate: AnyObject {
   func focusURLBar()
   // Music Browser: recent saves open the existing player on the selected item.
   func openFairMusic(_ item: PlaylistInfo?)
+  // Fair Music Browser v2: Home's "Showing … · Change" opens the Language screen.
+  func openFairLanguage()
   func navigateToInput(_ input: String, inNewTab: Bool, switchingToPrivateMode: Bool)
   func handleTopSiteAction(action: TopSiteAction)
   func brandedImageCalloutActioned(_ state: BrandedImageCalloutState)
@@ -207,9 +209,19 @@ class NewTabPageViewController: UIViewController {
     )
     sections = [
       // Music Browser: Home replaces the old privacy statistics card.
-      FairHomeSectionProvider { [weak self] item in
-        self?.delegate?.openFairMusic(item.map { PlaylistInfo(item: $0) })
-      },
+      FairHomeSectionProvider(
+        actions: .init(
+          openMusic: { [weak self] item in
+            self?.delegate?.openFairMusic(item.map { PlaylistInfo(item: $0) })
+          },
+          navigate: { [weak self] input in
+            self?.delegate?.navigateToInput(input, inNewTab: false, switchingToPrivateMode: false)
+          },
+          openLanguage: { [weak self] in
+            self?.delegate?.openFairLanguage()
+          }
+        )
+      ),
       TopSitesSectionProvider(
         action: { [weak self] action in
           self?.handleTopSiteAction(action: action)

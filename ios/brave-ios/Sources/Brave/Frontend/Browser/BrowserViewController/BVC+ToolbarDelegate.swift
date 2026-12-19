@@ -157,6 +157,12 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
   }
 
   func topToolbarDidPressPlaylistButton(_ urlBar: TopToolbarView) {
+    // Fair Music Browser v2: Kept and Keeping open Music on the song; Not kept explains why.
+    if let tab = tabManager.selectedTab,
+      fairBrowse.handleURLBarTap(tab: tab, state: toolbarState.playlistButtonState)
+    {
+      return
+    }
     guard let tab = tabManager.selectedTab, let playlistItem = tab.playlistItem else { return }
     switch tab.playlistItemState ?? .none {
     case .newItem:

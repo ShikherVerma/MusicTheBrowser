@@ -10,21 +10,34 @@ import DesignSystem
 import Playlist
 import PlaylistUI
 import Shared
+import Strings
 import SwiftUI
 import UIKit
 import os.log
 
 // Music Browser: the introduction is onboarding; recent saves are the first result.
+// Fair Music Browser v2: Home (DESIGN 4.1). First run shows the idea and one thing to tap; once
+// songs are kept it shows them ("Kept lately"). Start tiles run a web search either way.
 final class FairHomeSectionProvider: NSObject, NTPObservableSectionProvider, NSFetchedResultsControllerDelegate {
+  struct Actions {
+    /// Opens Music, playing `item` when there is one.
+    var openMusic: (PlaylistItem?) -> Void
+    /// Runs the default search engine for the words, or opens the URL.
+    var navigate: (String) -> Void
+    /// Opens the Language screen ("Showing … · Change").
+    var openLanguage: () -> Void
+  }
+
   var sectionDidChange: (() -> Void)?
   private let items: NSFetchedResultsController<PlaylistItem>
-  private let openMusic: (PlaylistItem?) -> Void
+  private let actions: Actions
 
-  init(openMusic: @escaping (PlaylistItem?) -> Void) {
-    self.openMusic = openMusic
+  init(actions: Actions) {
+    self.actions = actions
     items = PlaylistItem.frc()
     items.fetchRequest.sortDescriptors = [NSSortDescriptor(key: "dateAdded", ascending: false)]
-    items.fetchRequest.fetchLimit = 5
+    // Four show and the row scrolls to a few more (DESIGN map 8b).
+    items.fetchRequest.fetchLimit = 8
     super.init()
     items.delegate = self
     do {
@@ -46,39 +59,9 @@ final class FairHomeSectionProvider: NSObject, NTPObservableSectionProvider, NSF
 
   func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
     let cell = collectionView.dequeueReusableCell(for: indexPath) as FairHomeCell
-    let recent = Array((items.fetchedObjects ?? []).prefix(5))
+    let recent = Array((items.fetchedObjects ?? []).prefix(8))
     cell.contentConfiguration = UIHostingConfiguration {
-      VStack(alignment: .leading, spacing: 8) {
-        Text("Fair Music Browser")
-          .fairFont(.label01)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
-        Text("Play some music")
-          .fairFont(.heading05)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
-        Text("Search for a song or open any music site. Everything you play is saved to Music, ready to play offline.")
-          .fairFont(.body02)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
-        if !recent.isEmpty {
-          Text("Recently saved")
-            .fairFont(.heading01)
-            .padding(.top, 16)
-          VStack(spacing: 0) {
-            ForEach(recent) { item in
-              Button { self.openMusic(item) } label: {
-                FairRecentSongRow(item: item)
-              }
-              .buttonStyle(.plain)
-              Divider()
-            }
-          }
-          Button("Show all in Music") { self.openMusic(nil) }
-            .fairFont(.bodyCompact02)
-            .frame(minHeight: 48)
-            .foregroundStyle(Color(braveSystemName: .textInteractive))
-        }
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .fixedSize(horizontal: false, vertical: true)
+      FairHomeView(recent: recent, actions: actions)
     }
     .margins(.all, 0)
     return cell
@@ -110,73 +93,269 @@ private final class FairHomeCell: UICollectionViewCell, CollectionViewReusable {
   }
 }
 
-private struct FairRecentSongRow: View {
-  @ObservedObject var item: PlaylistItem
-  @StateObject private var thumbnail = MediaThumbnailLoader()
-  @State private var bytes: Int?
-  @State private var cacheState: PlaylistDownloadManager.CacheState?
-  @State private var progress: Double?
+/// A start tile: a kind of music that runs "<tile> music" on the default search engine. The list
+/// is static so a tile whose results can't be kept is one line to drop (DESIGN 4.1b, Q2).
+private struct FairStartTile: Identifiable {
+  var id: String
+  var title: String
 
-  private var metadata: String {
-    let duration = item.duration.isFinite ? max(0, Int(item.duration)) : 0
-    let time = duration > 0 ? String(format: "%d:%02d · ", duration / 60, duration % 60) : ""
-    switch cacheState {
-    case .cached:
-      return time + (bytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) } ?? "Saved offline")
-    case .inProgress:
-      return time + (progress.map { "Saving… \(Int($0 * 100))%" } ?? "Saving…")
-    default:
-      return time + "Not saved"
+  static let all: [FairStartTile] = [
+    .init(id: "piano", title: Strings.FairBrowse.homeTilePiano),
+    .init(id: "jazz", title: Strings.FairBrowse.homeTileJazz),
+    .init(id: "lofi", title: Strings.FairBrowse.homeTileLofi),
+    .init(id: "classicalGuitar", title: Strings.FairBrowse.homeTileClassicalGuitar),
+    .init(id: "filmScores", title: Strings.FairBrowse.homeTileFilmScores),
+    .init(id: "choir", title: Strings.FairBrowse.homeTileChoir),
+  ]
+
+  var query: String {
+    String(format: Strings.FairBrowse.homeTileQuery, title)
+  }
+}
+
+private struct FairHomeView: View {
+  var recent: [PlaylistItem]
+  var actions: FairHomeSectionProvider.Actions
+
+  @ObservedObject private var language = FairLanguageModel.shared
+  @State private var dismissedShowingCode: String?
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+  private var isFirstRun: Bool { recent.isEmpty }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      showingLine
+      if isFirstRun {
+        FairHomeIllustration()
+          // At AX sizes the drawing narrows to about 80% so the words come sooner.
+          .padding(.trailing, dynamicTypeSize.isAccessibilitySize ? 72 : 0)
+          .padding(.top, 24)
+          .padding(.bottom, 40)
+      } else {
+        keptLately
+          .padding(.bottom, 40)
+      }
+      titleBlock
+      if isFirstRun && FairBrowseController.samplePageLive {
+        sampleButton
+          .padding(.top, 32)
+      }
+      tiles
+        .padding(.top, 32)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
+  }
+
+  // MARK: Language line
+
+  private var showsLanguageLine: Bool {
+    let code = language.shownCode
+    return !code.hasPrefix("en") && language.availableCodes.contains(code)
+      && dismissedShowingCode != code
+      && !UserDefaults.standard.bool(forKey: Self.showingDismissedKey(code))
+  }
+
+  private static func showingDismissedKey(_ code: String) -> String {
+    "fairMusic.showingDismissed.\(code)"
+  }
+
+  /// Kit rule 3: on a non-English phone, say which language shows and offer to change it.
+  @ViewBuilder private var showingLine: some View {
+    if let note = language.relaunchNote {
+      Text(note)
+        .fairFont(.helperText01)
+        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        .padding(.bottom, 16)
+    } else if showsLanguageLine {
+      HStack(spacing: 8) {
+        Button(action: actions.openLanguage) {
+          showingText
+            .fairFont(.bodyCompact01)
+            .frame(minHeight: 44, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        Spacer(minLength: 0)
+        Button {
+          let code = language.shownCode
+          UserDefaults.standard.set(true, forKey: Self.showingDismissedKey(code))
+          dismissedShowingCode = code
+        } label: {
+          Image(systemName: "xmark")
+            .foregroundStyle(Color(braveSystemName: .iconSecondary))
+            .frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Strings.FairBrowse.close)
+      }
     }
   }
 
-  var body: some View {
-    HStack(alignment: .top, spacing: 16) {
-      ZStack {
-        Color(braveSystemName: .containerDisabled)
-        if let image = thumbnail.image {
-          Image(uiImage: image).resizable().scaledToFill()
-        } else {
-          Image(systemName: "music.note")
-            .foregroundStyle(Color(braveSystemName: .textSecondary))
+  /// "Showing Español · Change", with "Change" as the link.
+  private var showingText: Text {
+    let showing = String(
+      format: Strings.FairBrowse.homeShowing,
+      FairLanguageModel.endonym(for: language.shownCode)
+    )
+    let secondary = Color(braveSystemName: .textSecondary)
+    let link = Color(braveSystemName: .textInteractive)
+    return Text(showing).foregroundStyle(secondary)
+      + Text(verbatim: " · ").foregroundStyle(secondary)
+      + Text(Strings.FairBrowse.homeShowingChange).foregroundStyle(link)
+  }
+
+  // MARK: Kept lately
+
+  private var keptLately: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(Strings.FairBrowse.homeKept)
+          .fairFont(.heading02)
+          .foregroundStyle(Color(braveSystemName: .textPrimary))
+          .accessibilityAddTraits(.isHeader)
+        Spacer(minLength: 8)
+        Button {
+          actions.openMusic(nil)
+        } label: {
+          HStack(spacing: 4) {
+            Text(Strings.FairBrowse.homeAllMusic)
+            Image(systemName: "chevron.forward")
+              .font(.system(.footnote, weight: .semibold))
+              .accessibilityHidden(true)
+          }
+          .fairFont(.bodyCompact02)
+          .foregroundStyle(Color(braveSystemName: .textInteractive))
+          .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+      }
+      ScrollView(.horizontal, showsIndicators: false) {
+        LazyHStack(alignment: .top, spacing: 16) {
+          ForEach(recent) { item in
+            FairKeptLatelyTile(item: item) { actions.openMusic(item) }
+          }
         }
       }
-      .frame(width: 48, height: 48)
-      .clipped()
-      .overlay { Rectangle().strokeBorder(Color(braveSystemName: .dividerSubtle), lineWidth: 1) }
-      .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 4) {
-        Text(item.name).fairFont(.bodyCompact02).lineLimit(2)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
-        Text(metadata).fairFont(.code02)
+    }
+  }
+
+  // MARK: Title
+
+  private var titleBlock: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(Strings.FairBrowse.homeOverline)
+        .fairFont(.label01)
+        .foregroundStyle(Color(braveSystemName: .textSecondary))
+      Text(Strings.FairBrowse.homeTitle)
+        .fairFont(.heading05)
+        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .accessibilityAddTraits(.isHeader)
+        // Page titles cap at 1.6x (DESIGN 3.6).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility4)
+      if isFirstRun {
+        Text(Strings.FairBrowse.homeBody)
+          .fairFont(.body02)
           .foregroundStyle(Color(braveSystemName: .textSecondary))
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding(.vertical, 8)
-    .contentShape(.rect)
-    .task(id: item.id) {
-      if let uuid = item.uuid { cacheState = await PlaylistManager.shared.cacheState(for: uuid) }
-      if let assetURL = URL(string: item.mediaSrc), let pageURL = URL(string: item.pageSrc) {
-        try? await thumbnail.loadThumbnail(assetURL: assetURL, pageURL: pageURL)
+  }
+
+  // MARK: Sample song
+
+  /// First run's one blue: plays our CC0 sample so "Kept in Music" shows within seconds.
+  private var sampleButton: some View {
+    Button {
+      actions.navigate(FairBrowseController.samplePageURL.absoluteString)
+    } label: {
+      HStack(spacing: 32) {
+        Text(Strings.FairBrowse.homeSample)
+          .fairFont(.bodyCompact02)
+        Image(systemName: "play.fill")
+          .accessibilityHidden(true)
       }
+      .padding(.horizontal, 16)
+      .frame(minHeight: 48)
+      .foregroundStyle(Color.white)
+      .background(Color(braveSystemName: .buttonBackground))
+      .contentShape(.rect)
     }
-    .task(id: item.cachedData) {
-      guard let data = item.cachedData, let url = await PlaylistItem.resolvingCachedData(data) else { return }
-      if let values = try? url.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey]) {
-        if values.isDirectory == true {
-          let size = try? await AsyncFileManager.default.sizeOfDirectory(at: url)
-          bytes = size.map { Int($0) }
-        } else {
-          bytes = values.fileSize
+    .buttonStyle(.plain)
+    // Button labels cap at 2x (DESIGN 3.6).
+    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+  }
+
+  // MARK: Start tiles
+
+  private var tiles: some View {
+    let columns =
+      dynamicTypeSize.isAccessibilitySize
+      ? [GridItem(.flexible())]
+      : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
+    return VStack(alignment: .leading, spacing: 12) {
+      Text(isFirstRun ? Strings.FairBrowse.homeStartFirstRun : Strings.FairBrowse.homeStartReturning)
+        .fairFont(.heading01)
+        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .accessibilityAddTraits(.isHeader)
+      LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
+        ForEach(FairStartTile.all) { tile in
+          Button {
+            actions.navigate(tile.query)
+          } label: {
+            HStack(spacing: 12) {
+              Text(tile.title)
+                .fairFont(.bodyCompact02)
+                .foregroundStyle(Color(braveSystemName: .textPrimary))
+                .frame(maxWidth: .infinity, alignment: .leading)
+              Image(systemName: "magnifyingglass")
+                .foregroundStyle(Color(braveSystemName: .iconDefault))
+                .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Color(braveSystemName: .containerBackground))
+            .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          .accessibilityHint(Strings.FairBrowse.homeTileA11yHint)
         }
       }
     }
-    .onReceive(PlaylistManager.shared.downloadStateChanged) { output in
-      if output.id == item.uuid { cacheState = output.state }
+  }
+}
+
+/// A "Kept lately" sleeve: 112 pt, the title on two lines and the name under it (DESIGN 3.4).
+private struct FairKeptLatelyTile: View {
+  @ObservedObject var item: PlaylistItem
+  var onTap: () -> Void
+
+  var body: some View {
+    let parts = FairTitle.split(item.name)
+    Button(action: onTap) {
+      VStack(alignment: .leading, spacing: 4) {
+        FairItemSleeve(
+          title: parts.title,
+          assetURL: URL(string: item.mediaSrc),
+          pageURL: URL(string: item.pageSrc)
+        )
+        .frame(width: 112, height: 112)
+        .padding(.bottom, 8)
+        Text(parts.title)
+          .fairFont(.bodyCompact02)
+          .foregroundStyle(Color(braveSystemName: .textPrimary))
+          .lineLimit(2)
+          .truncationMode(.tail)
+        if let name = parts.name {
+          Text(name)
+            .fairFont(.bodyCompact02)
+            .foregroundStyle(Color(braveSystemName: .textSecondary))
+            .lineLimit(1)
+        }
+      }
+      .frame(width: 112, alignment: .leading)
+      .contentShape(.rect)
     }
-    .onReceive(PlaylistManager.shared.downloadProgressUpdated) { output in
-      if output.id == item.uuid { progress = output.percentComplete / 100.0 }
-    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .combine)
   }
 }

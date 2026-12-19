@@ -9,6 +9,7 @@ import Combine
 import Data
 import DesignSystem
 import OrderedCollections
+import Playlist
 import Preferences
 import Shared
 import SnapKit
@@ -526,6 +527,10 @@ class TopToolbarView: UIView, ToolbarProtocol {
       locationView.walletButton.buttonState = walletButtonState
     }
     updateURLBarButtonsVisibility()
+    // Fair Music Browser v2: first-run Home without the sample song: the field takes the blue.
+    locationContainer.isPrimaryEmphasis =
+      toolbarState.isNewTabPage && !FairBrowseController.samplePageLive
+      && FairSaveCount.shared.count == 0
   }
 
   @available(iOS, introduced: 18, obsoleted: 26, message: "Use updateProperties directly")

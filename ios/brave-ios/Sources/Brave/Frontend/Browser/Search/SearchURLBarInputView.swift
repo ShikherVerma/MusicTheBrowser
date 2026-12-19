@@ -288,7 +288,8 @@ class SearchURLBarInputView: UIView {
 
   private func makePlaceholder(colors: some BrowserColors) -> NSAttributedString {
     NSAttributedString(
-      string: Strings.tabToolbarSearchAddressPlaceholderText,
+      // Fair Music Browser v2: "Search for a song or artist".
+      string: Strings.FairBrowse.addressPlaceholder,
       attributes: [.foregroundColor: colors.textTertiary]
     )
   }

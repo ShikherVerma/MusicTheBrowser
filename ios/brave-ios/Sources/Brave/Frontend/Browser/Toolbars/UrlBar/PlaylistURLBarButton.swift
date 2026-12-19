@@ -14,6 +14,9 @@ class PlaylistURLBarButton: UIButton {
   enum State: Equatable {
     case addToPlaylist
     case addedToPlaylist(PlaylistInfo?)
+    // Fair Music Browser v2: the page song is being copied into Music, or wasn't kept.
+    case keeping(PlaylistInfo?)
+    case notKept(FairNotKeptReason)
     case none
   }
 
@@ -25,6 +28,8 @@ class PlaylistURLBarButton: UIButton {
   }
 
   var menuActionHandler: ((MenuAction) -> Void)?
+  // Fair Music Browser v2: "Keeping" / "Kept" / "Not kept" in words, not a Playlist glyph.
+  private let fairStatus = FairKeptStatusLabel()
 
   private func menuSwappingAction(
     title: String,
@@ -161,14 +166,17 @@ class PlaylistURLBarButton: UIButton {
         } else {
           menu = nil
         }
-      case .addedToPlaylist(let item):
-        accessibilityLabel = Strings.tabToolbarPlaylistButtonAccessibilityLabel
-        setImage(UIImage(sharedNamed: "leo.playlist.bold.added"), for: .normal)
-        showsMenuAsPrimaryAction = true
-        menu = defaultMenu(for: item)
+      case .addedToPlaylist, .keeping, .notKept:
+        // Fair Music Browser v2: a tap opens Music on the song or explains "Not kept".
+        setImage(nil, for: .normal)
+        showsMenuAsPrimaryAction = false
+        menu = nil
       case .none:
         setImage(nil, for: .normal)
       }
+      fairStatus.status = FairKeptStatusLabel.Status(buttonState)
+      accessibilityLabel = fairStatus.status?.title ?? accessibilityLabel
+      invalidateIntrinsicContentSize()
       updateForTraitCollection()
     }
   }
@@ -178,6 +186,13 @@ class PlaylistURLBarButton: UIButton {
 
     imageView?.contentMode = .scaleAspectFit
     imageView?.adjustsImageSizeForAccessibilityContentSizeCategory = true
+    fairStatus.translatesAutoresizingMaskIntoConstraints = false
+    addSubview(fairStatus)
+    NSLayoutConstraint.activate([
+      fairStatus.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+      fairStatus.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+      fairStatus.centerYAnchor.constraint(equalTo: centerYAnchor),
+    ])
 
     updateForTraitCollection()
 
@@ -188,6 +203,12 @@ class PlaylistURLBarButton: UIButton {
 
   required init?(coder: NSCoder) {
     fatalError("init(coder:) has not been implemented")
+  }
+
+  override var intrinsicContentSize: CGSize {
+    guard fairStatus.status != nil else { return super.intrinsicContentSize }
+    let size = fairStatus.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+    return CGSize(width: size.width + 12, height: max(size.height, 44))
   }
 
   private func updateForTraitCollection() {

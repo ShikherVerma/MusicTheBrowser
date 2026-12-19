@@ -186,16 +186,17 @@ extension BrowserViewController {
     actions.append(contentsOf: pageActivities)
     actions.append(contentsOf: remainingPageActivities)
     // Music Browser: a music app's menu, not a full browser menu.
-    let musicBrowserActions: Set<Action.Identifier> = [.history, .share, .toggleNightMode]
+    // Fair Music Browser v2: History, Share, Find on page, then Settings (DESIGN 4.2).
+    let musicBrowserActions: Set<Action.Identifier> = [.history, .share, .findInPage]
     actions = actions.filter { musicBrowserActions.contains($0.id) }
     let browserMenu = BrowserMenuController(
       actions: actions,
       handlePresentation: { [unowned self] action in
         switch action {
         case .settings:
-          let vc = self.settingsController
+          // Fair Music Browser v2: our Settings sheet replaces Brave's settings tree.
           self.dismiss(animated: true) {
-            self.presentSettingsNavigation(with: vc)
+            self.presentFairSettings()
           }
         case .vpnRegionPicker:
           let vc = UIHostingController(

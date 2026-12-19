@@ -15,6 +15,16 @@ class LocationContainerView: UIView {
     didSet { updateBorder() }
   }
 
+  /// Fair Music Browser v2: on first-run Home without the sample song, the empty field is the
+  /// next step, so it takes the screen's blue as a 2 pt bottom line (DESIGN 4.1).
+  var isPrimaryEmphasis = false {
+    didSet {
+      guard isPrimaryEmphasis != oldValue else { return }
+      updateBorder()
+      setNeedsLayout()
+    }
+  }
+
   override init(frame: CGRect) {
     super.init(frame: frame)
     backgroundColor = .clear
@@ -34,13 +44,21 @@ class LocationContainerView: UIView {
   private func updateBorder() {
     contentView.layer.borderWidth = isFieldFocused ? 2 : 0
     contentView.layer.borderColor = UIColor(braveSystemName: .textInteractive).cgColor
-    bottomRule.backgroundColor = UIColor(braveSystemName: .dividerStrong)
+    bottomRule.backgroundColor = UIColor(
+      braveSystemName: isPrimaryEmphasis ? .textInteractive : .dividerStrong
+    )
     bottomRule.isHidden = isFieldFocused
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
     contentView.frame = bounds
-    bottomRule.frame = CGRect(x: 0, y: bounds.height - 1, width: bounds.width, height: 1)
+    let ruleHeight: CGFloat = isPrimaryEmphasis ? 2 : 1
+    bottomRule.frame = CGRect(
+      x: 0,
+      y: bounds.height - ruleHeight,
+      width: bounds.width,
+      height: ruleHeight
+    )
   }
 }

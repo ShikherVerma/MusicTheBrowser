@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "updated": "2026-12-17",
+  "apps": [
+    {
+      "slug": "fairscanner",
+      "name": "Fair Scanner",
+      "tagline": "Scan paper documents to clean PDFs.",
+      "app_store": "https://apps.apple.com/app/id6821083529"
+    },
+    {
+      "slug": "fairinvoice",
+      "name": "Fair Invoice",
+      "tagline": "Make estimates and invoices and send them as PDFs.",
+      "app_store": "https://apps.apple.com/app/id6821482920"
+    },
+    {
+      "slug": "fairremote",
+      "name": "Fair Remote",
+      "tagline": "Control your smart TV over Wi-Fi.",
+      "app_store": "https://apps.apple.com/app/id6821601261"
+    },
+    {
+      "slug": "fairalarm",
+      "name": "Fair Alarm Clock",
+      "tagline": "An alarm clock with wake-up missions.",
+      "app_store": "https://apps.apple.com/app/id6821776194"
+    },
+    {
+      "slug": "fairwidgets",
+      "name": "Fair Widgets",
+      "tagline": "Photo, countdown and clock widgets for your home screen.",
+      "app_store": "https://apps.apple.com/app/id6825181960"
+    },
+    {
+      "slug": "fairpermittest",
+      "name": "Fair USA Permit Test",
+      "tagline": "Practice for the DMV permit test in every US state.",
+      "app_store": "https://apps.apple.com/app/id6825224135"
+    },
+    {
+      "slug": "fairtimer",
+      "name": "Fair Workout Timer",
+      "tagline": "An interval timer for workouts.",
+      "app_store": "https://apps.apple.com/app/id6825884999"
+    }
+  ],
+  "games": []
+}

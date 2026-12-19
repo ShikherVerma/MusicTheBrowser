@@ -47,6 +47,9 @@ public class BrowserViewController: UIViewController {
   /// The state displayed by all toolbars
   private(set) lazy var toolbarState = BrowserToolbarState(tabManager: tabManager)
 
+  // Fair Music Browser v2: the kept toast, the search hint and the mini player above the field.
+  private(set) lazy var fairBrowse = FairBrowseController()
+
   private(set) lazy var topToolbar: TopToolbarView = {
     // Setup the URL bar, wrapped in a view to get transparency effect
     let topToolbar = TopToolbarView(
@@ -1114,6 +1117,8 @@ public class BrowserViewController: UIViewController {
       view.addSubview(bottomBarKeyboardBackground)
     }
     view.addSubview(footer)
+    // Fair Music Browser v2: above the page and Home, below the address field.
+    fairBrowse.install(in: self, above: footer)
     view.addSubview(statusBarOverlay)
     view.addSubview(header)
 
@@ -1812,6 +1817,9 @@ public class BrowserViewController: UIViewController {
     toolbar?.snp.remakeConstraints { make in
       make.edges.equalTo(self.footer)
     }
+
+    // Fair Music Browser v2: dock the kept toast and the hint directly above the address field.
+    fairBrowse.layoutDock(bottomAnchor: isUsingBottomBar ? header.topAnchor : footer.topAnchor)
 
     super.updateViewConstraints()
   }
@@ -2980,6 +2988,13 @@ extension BrowserViewController: NewTabPageDelegate {
     openPlaylist(tab: nil, item: item)
   }
 
+  // Fair Music Browser v2: the Language screen as its own sheet, from Home.
+  func openFairLanguage() {
+    let controller = UIHostingController(rootView: NavigationStack { FairLanguageView() })
+    controller.modalPresentationStyle = .pageSheet
+    present(controller, animated: true)
+  }
+
   func navigateToInput(_ input: String, inNewTab: Bool, switchingToPrivateMode: Bool) {
     handleURLInput(
       input,
@@ -3250,6 +3265,8 @@ extension BrowserViewController {
   }
 
   public func submitSearchText(_ text: String, isBraveSearchPromotion: Bool = false) {
+    // Fair Music Browser v2: "Open a result and press play" until the first song is kept.
+    fairBrowse.searchSubmitted()
     if FeatureList.kUseChromiumSearchEngines.enabled {
       if let searchURL = templateURLSearchURL(
         for: text,

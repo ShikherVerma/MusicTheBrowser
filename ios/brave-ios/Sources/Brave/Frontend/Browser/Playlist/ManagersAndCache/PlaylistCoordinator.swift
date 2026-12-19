@@ -33,7 +33,8 @@ public class PlaylistCoordinator: NSObject {
   var currentPlaylistItem: PlaylistInfo?
   var isPlaylistControllerPresented = false
 
-  private var playerModel: PlayerModel?
+  // Fair Music Browser v2: Browse hosts the mini player on this model (map 6c).
+  private(set) var playerModel: PlayerModel?
   private var isPiPStarting: Bool = false
 
   // There can only ever be one instance of this class
@@ -157,6 +158,15 @@ public class PlaylistCoordinator: NSObject {
             self.destroyPlayerModelIfUnused()
           }
           isPiPStarting = false
+          // Fair Music Browser v2: the mini player in Browse follows the surviving model.
+          self.browserController?.fairMusicDidClose()
+        },
+        // Fair Music Browser v2: Music's "Find music" and More > Settings.
+        onFindMusic: { [weak browserController] in
+          browserController?.fairFindMusic()
+        },
+        onOpenSettings: { [weak browserController] in
+          browserController?.presentFairSettings()
         }
       )
     )
@@ -209,7 +219,10 @@ public class PlaylistCoordinator: NSObject {
     // - Playlist UI is visible
     // - Picture in picture is active
     // - CarPlay is connected
-    if !isPlaylistControllerPresented, !playerModel.isPictureInPictureActive,
+    // Fair Music Browser v2: a library that is playing, or paused mid-song, keeps playing in
+    // Browse under the mini player (DESIGN 3.2).
+    let showsMiniPlayer = MainActor.assumeIsolated { playerModel.fairShowsMiniPlayer }
+    if !isPlaylistControllerPresented, !playerModel.isPictureInPictureActive, !showsMiniPlayer,
       !isCarPlayAvailable || !isPlaylistAvailable
     {
       playerModel.stop()

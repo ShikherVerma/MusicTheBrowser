@@ -1241,7 +1241,7 @@ class SettingsViewController: TableViewController {
   // Music Browser: App Review can reach the purchase without filling the free tier.
   private func showFairUnlock() {
     guard !FairUnlock.shared.isUnlocked, presentedViewController == nil else { return }
-    present(UIHostingController(rootView: FairUnlockView()), animated: true)
+    present(FairUnlockView.hostingController(), animated: true)
   }
 
   private var aboutSection: Static.Section {

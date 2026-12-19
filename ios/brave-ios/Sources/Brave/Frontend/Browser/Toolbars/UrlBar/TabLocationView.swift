@@ -277,7 +277,8 @@ class TabLocationView: UIView {
   private let privateBrowsingManager: PrivateBrowsingManager
 
   private let placeholderLabel = UILabel().then {
-    $0.text = Strings.tabToolbarSearchAddressPlaceholderText
+    // Fair Music Browser v2: "Search for a song or artist".
+    $0.text = Strings.FairBrowse.addressPlaceholder
     $0.setContentHuggingPriority(.defaultHigh, for: .horizontal)
     // Prevent placeholder from compressing toolbar buttons in locales with long text.
     $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -590,6 +591,22 @@ class TabLocationView: UIView {
     placeholderLabel.isHidden = url != nil
     urlDisplayLabel.isHidden = url == nil
     leadingItemStackView.isHidden = url == nil
+
+    // Fair Music Browser v2: at AX3+ the search hint takes the host's place in the field.
+    placeholderLabel.text = fairHintText ?? Strings.FairBrowse.addressPlaceholder
+    if fairHintText != nil, url != nil {
+      placeholderLabel.isHidden = false
+      urlDisplayLabel.isHidden = true
+    }
+  }
+
+  /// Fair Music Browser v2: "Open a result and press play" in place of the host at AX3+ sizes,
+  /// where the hint strip would stack too high (UX r2 #7). `nil` shows the page as usual.
+  var fairHintText: String? {
+    didSet {
+      guard fairHintText != oldValue else { return }
+      updateURLBarWithText()
+    }
   }
 
   // MARK: Tap Actions
