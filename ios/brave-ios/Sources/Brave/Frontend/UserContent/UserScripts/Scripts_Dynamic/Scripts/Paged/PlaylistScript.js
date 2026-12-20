@@ -560,21 +560,36 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
     // Shields handles requests. If a player still enters an ad break, prefer
     // its own skip control and only seek the ad inside the marked player.
+    const skipSelector = [
+      '.ytp-skip-ad-button', '.ytp-ad-skip-button-modern', '.ytp-ad-skip-button',
+      '.ytp-ad-skip-button-container button', 'ytm-skip-ad-button-renderer button',
+      '.ytp-ad-player-overlay button[aria-label="Skip" i]',
+      'ytm-player-ads-renderer button[aria-label="Skip" i]',
+      'button[aria-label="Skip ad" i]', '.ad-skip-button',
+    ].join(',');
+    let skipTimer;
     function skipAd() {
+      clearTimeout(skipTimer);
       const player = document.querySelector('.html5-video-player.ad-showing, .html5-video-player.ad-interrupting, #movie_player.ad-showing, #movie_player.ad-interrupting');
-      const skip = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, .ytp-ad-skip-button-container button, ytm-skip-ad-button-renderer button, button[aria-label="Skip ad" i]');
-      if (skip && !skip.disabled && skip.getClientRects().length) {
-        skip.click();
-        return;
+      for (const skip of document.querySelectorAll(skipSelector)) {
+        if (!skip.disabled && skip.getClientRects().length) {
+          skip.click();
+          return;
+        }
       }
       if (!player) return;
+      // A mobile break can stop before `playing`, or leave a static end card
+      // with no further timeupdates. Keep looking while the break is marked.
+      skipTimer = setTimeout(skipAd, 350);
       const ad = player.querySelector('video');
       if (ad && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
         ad.currentTime = ad.duration;
       }
     }
-    document.addEventListener('playing', skipAd, true);
-    document.addEventListener('timeupdate', skipAd, true);
+    for (const event of ['durationchange', 'loadedmetadata', 'playing', 'timeupdate', 'ended']) {
+      document.addEventListener(event, skipAd, true);
+    }
+
     // On a failed mobile Mix switch the URL advances but the player stays
     // cued on the previous ID with no media. Retry only that empty transition;
     // a paused or buffering track with a source must be left alone.
