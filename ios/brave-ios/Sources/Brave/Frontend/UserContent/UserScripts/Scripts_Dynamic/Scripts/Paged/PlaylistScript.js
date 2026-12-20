@@ -538,7 +538,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
       try {
         const player = value?.playerResponse ?? value;
         if (!player?.videoDetails?.videoId || !player.playabilityStatus) return value;
-        const keys = ['adPlacements', 'adSlots', 'playerAds'].filter(key => Array.isArray(player[key]));
+        const keys = ['adPlacements', 'adSlots', 'playerAds', 'adBreaks', 'adBreakHeartbeatParams']
+          .filter(key => Object.hasOwn(player, key));
         if (!keys.length) return value;
         const content = { ...player };
         for (const key of keys) delete content[key];
