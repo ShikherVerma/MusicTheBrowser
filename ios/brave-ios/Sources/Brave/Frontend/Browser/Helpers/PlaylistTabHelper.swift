@@ -216,8 +216,17 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
       return
     }
     guard pagePlayedAudibly else {
-      // Fair Music Browser: nothing has been heard on this page yet; check again later.
-      scheduleAutoAddDeadline()
+      // Fair Music Browser: nothing reported as heard since this URL loaded. Players that change
+      // the URL per track (?track=N) play on without a new 'playing' event, so ask the page.
+      Self.evaluateAudiblePlayback(in: tab) { [weak self] isAudible in
+        guard let self, self.pendingAutoAddWork == nil, self.pendingAutoAddItem != nil else { return }
+        if isAudible {
+          self.pagePlayedAudibly = true
+          self.resolveAutoAddDeadline()
+        } else {
+          self.scheduleAutoAddDeadline()
+        }
+      }
       return
     }
     let candidate = PlaylistAutoAddGate.Candidate(src: item.src, pageSrc: item.pageSrc)
@@ -265,6 +274,25 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
 
   private func evaluateAdState(completion: @escaping (Bool) -> Void) {
     PlaylistTabHelper.evaluateAdState(in: tab, completion: completion)
+  }
+
+  /// Fair Music Browser: whether any media in the page's main frame is playing with sound now.
+  static func evaluateAudiblePlayback(in tab: (any TabState)?, completion: @escaping (Bool) -> Void) {
+    guard let tab else {
+      completion(false)
+      return
+    }
+    tab.evaluateJavaScript(
+      functionName:
+        "[...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted && m.volume > 0)",
+      contentWorld: .defaultClient,
+      asFunction: false
+    ) { value, _ in
+      let isAudible = (value as? Bool) ?? false
+      DispatchQueue.main.async {
+        completion(isAudible)
+      }
+    }
   }
 
   /// Music Browser: whether `tab`'s player is showing an ad. The DOM is shared
