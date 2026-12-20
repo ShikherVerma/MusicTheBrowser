@@ -26,6 +26,12 @@ void RegisterComponentsForUpdate(
     component_updater::ComponentUpdateService* cus) {
   // Fair Music Browser: no Wallet data files, Safety Tips or zxcvbn data.
   // Ad-block lists register through AdblockService (brave_core_main.mm).
+  // The component updater is switched off in this app (no downloads, App Review
+  // 2.5.19), so registering would only ask a disabled on-demand updater.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+          "disable-component-update")) {
+    return;
+  }
   brave_user_agent::RegisterBraveUserAgentComponent(cus);
   playlist::MaybeRegisterPlaylistExclusionsComponent(cus);
   component_updater::RegisterQueryFilterComponent(cus);
