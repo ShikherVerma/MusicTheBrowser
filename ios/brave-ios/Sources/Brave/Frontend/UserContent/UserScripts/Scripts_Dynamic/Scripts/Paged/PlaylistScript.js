@@ -378,6 +378,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // audible, "played" once after 10 s of audible playback outside a player ad, "ended" when
   // such a song ends. Elements are watched from their first "play" (or `play()` call, which
   // also covers detached and shadow-DOM media).
+  const watchHost = window === window.top &&
+    /^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname);
+
+  function watchID() {
+    return watchHost && location.pathname === '/watch'
+      ? new URLSearchParams(location.search).get('v') : null;
+  }
+
   function setupPlaybackReporter() {
     const playedReportSeconds = 10;
     const watched = new WeakMap();
@@ -388,14 +396,6 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
     function isAdShowing() {
       return !!document.querySelector('.ad-showing, .ad-interrupting, .ytp-ad-player-overlay, .ytm-ad-player-overlay, ytm-player-ads-renderer .ad-showing');
-    }
-
-    const watchHost = window === window.top &&
-      /^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname);
-
-    function watchID() {
-      return watchHost && location.pathname === '/watch'
-        ? new URLSearchParams(location.search).get('v') : null;
     }
 
     // Read metadata when the song has played, not when a SPA preloads its URL.
@@ -531,7 +531,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // MARK: -----------------------------
 
   function setupWatchPage() {
-    if (window !== window.top || !/^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname)) return;
+    if (!watchHost) return;
     const style = document.createElement('style');
     style.textContent = `
       ytm-open-app-button-renderer, ytm-app-promo-renderer, ytm-promoted-sparkles-web-renderer,
@@ -575,6 +575,33 @@ window.__firefox__.includeOnce("Playlist", function($) {
     }
     document.addEventListener('playing', skipAd, true);
     document.addEventListener('timeupdate', skipAd, true);
+    // On a failed mobile Mix switch the URL advances but the player stays
+    // cued on the previous ID with no media. Retry only that empty transition;
+    // a paused or buffering track with a source must be left alone.
+    let lastPlayingID;
+    let recoveryTimer;
+    document.addEventListener('playing', event => {
+      const player = document.getElementById('movie_player');
+      if (!player?.contains(event.target) || player.classList.contains('ad-showing')) return;
+      lastPlayingID = player.getVideoData?.()?.video_id || watchID();
+    }, true);
+    function checkTransition() {
+      if (!lastPlayingID) return;
+      clearTimeout(recoveryTimer);
+      recoveryTimer = setTimeout(() => {
+        const id = watchID();
+        const player = document.getElementById('movie_player');
+        const video = player?.querySelector('video');
+        if (!id || id === lastPlayingID || !video?.paused || video.readyState !== 0 ||
+            player.getPlayerState?.() !== 5 || player.getVideoData?.()?.video_id !== lastPlayingID ||
+            player.classList.contains('ad-showing')) return;
+        lastPlayingID = null;
+        player.loadVideoById?.(id);
+      }, 2500);
+    }
+    document.addEventListener('emptied', checkTransition, true);
+    document.addEventListener('yt-navigate-finish', checkTransition);
+
     document.addEventListener('click', event => {
       const link = event.target.closest?.('a[href]');
       if (link && /^(?:youtube|vnd.youtube|youtubemusic|intent):$/i.test(link.protocol)) {
