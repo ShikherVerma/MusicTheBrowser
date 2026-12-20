@@ -386,6 +386,24 @@ window.__firefox__.includeOnce("Playlist", function($) {
       ? new URLSearchParams(location.search).get('v') : null;
   }
 
+  // Optional page hints only. Playback, Media Session and saving must still
+  // work with a plain media element and no recognizable player or ad markup.
+  function watchHints(media, readMetadata = false) {
+    if (!watchHost) return {};
+    const hints = {};
+    try {
+      for (let parent = media.parentElement; parent; parent = parent.parentElement) {
+        if (/\bad[-_](?:showing|interrupting|playing)\b/i.test(parent.className)) hints.ad = parent;
+        if (typeof parent.getVideoData === 'function') {
+          hints.player = parent;
+          if (readMetadata) hints.data = parent.getVideoData();
+          break;
+        }
+      }
+    } catch { /* Page APIs may change independently of WebKit. */ }
+    return hints;
+  }
+
   function setupPlaybackReporter() {
     const playedReportSeconds = 10;
     const watched = new WeakMap();
@@ -394,20 +412,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
       return !node.muted && node.volume > 0;
     }
 
-    function isAdShowing() {
-      return !!document.querySelector('.ad-showing, .ad-interrupting, .ytp-ad-player-overlay, .ytm-ad-player-overlay, ytm-player-ads-renderer .ad-showing');
-    }
-
     // Read metadata when the song has played, not when a SPA preloads its URL.
     function watchInfo(node, id) {
-      const player = document.getElementById('movie_player');
-      if (player && !player.contains(node)) return null;
-      const data = player?.getVideoData?.();
+      const { data } = watchHints(node, true);
       if (data?.video_id && data.video_id !== id) return null;
       const session = navigator.mediaSession?.metadata;
-      const title = (data?.title || session?.title || document.title)
+      const title = String(session?.title || data?.title || document.title || '')
         .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
-      const artist = (data?.author || session?.artist || '').replace(/ - Topic$/, '').trim();
+      const artist = String(session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
       if (!title || /^YouTube(?: Music)?$/i.test(title)) return null;
       tagNode(node);
       return {
@@ -473,13 +485,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
         let now = node.currentTime;
         const id = watchID();
         const source = node.currentSrc || node.src;
-        if (id !== state.id || source !== state.source || isAdShowing()) {
+        const inAd = id && watchHints(node).ad;
+        if (id !== state.id || source !== state.source || inAd) {
           state.id = id;
           state.source = source;
           state.seconds = 0;
           state.lastTime = null;
           state.reported = false;
-          if (isAdShowing()) return;
+          if (inAd) return;
         }
         if (node.paused || node.seeking || !isAudible(node)) {
           state.lastTime = now;
@@ -533,13 +546,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // Discard only ad schedules on a recognized player response. By the first
   // media event WebKit may already have published the ad as Now Playing.
   function setupPlayerAdFilter() {
-    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(location.hostname)) return;
     function filter(value) {
       try {
         const player = value?.playerResponse ?? value;
         if (!player?.videoDetails?.videoId || !player.playabilityStatus) return value;
-        const keys = ['adPlacements', 'adSlots', 'playerAds', 'adBreaks', 'adBreakHeartbeatParams']
-          .filter(key => Object.hasOwn(player, key));
+        const keys = Object.keys(player).filter(key =>
+          /^(?:playerAds?|ad(?:Placements?|Slots?|Breaks?|BreakHeartbeatParams?))$/i.test(key));
         if (!keys.length) return value;
         const content = { ...player };
         for (const key of keys) delete content[key];
@@ -559,7 +571,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     const json = Response.prototype.json;
     Response.prototype.json = function() {
       const result = json.apply(this, arguments);
-      return this.url.startsWith(location.origin + '/youtubei/v1/player') ? result.then(filter) : result;
+      return this.url?.startsWith(location.origin + '/youtubei/') ? result.then(filter) : result;
     };
 
     // The first watch page may use an inline assignment instead of a request.
@@ -579,8 +591,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // new URL. Keep its original promise alive for one read-only transport retry.
   let watchRequest;
   function setupWatchRetry() {
-    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(location.hostname)) return;
     const fetch = window.fetch;
+    if (typeof fetch !== 'function' || typeof Request !== 'function') return;
     window.fetch = function(input, options) {
       let url, retry;
       try {
@@ -616,186 +628,140 @@ window.__firefox__.includeOnce("Playlist", function($) {
     };
   }
 
-  function setupWatchPage() {
-    if (!watchHost) return;
-    setupPlayerAdFilter();
-    setupWatchRetry();
-    const style = document.createElement('style');
-    style.textContent = `
-      ytm-open-app-button-renderer, ytm-app-promo-renderer, ytm-promoted-sparkles-web-renderer,
-      ytm-ad-slot-renderer, ytd-ad-slot-renderer, ytm-companion-ad-renderer,
-      ytm-promoted-video-renderer, ytm-mealbar-promo-renderer, ytmusic-mealbar-promo-renderer,
-      .mobile-topbar-header .open-app-button, .ytmOpenAppButtonHost,
-      ytm-topbar-menu-button-renderer:has([aria-label="Open App" i]),
-      [aria-label="Open App" i], [aria-label="Open in app" i], ytm-open-app-button,
-      .mobile-topbar-header a[href^="vnd.youtube:"], ytm-app-promo-box-renderer,
-      .ytp-ad-overlay-container, .ytp-ad-image-overlay, #masthead-ad {display:none!important}`;
-    function installStyle() { (document.head || document.documentElement).appendChild(style); }
-    if (document.documentElement) installStyle();
-    else document.addEventListener('DOMContentLoaded', installStyle, {once: true});
-
-    // The mobile header also renders the promotion as an unlabelled button.
-    function hideAppPrompt() {
-      for (const button of document.querySelectorAll('header button, header a, ytm-mobile-topbar-renderer button, ytm-mobile-topbar-renderer a, .mobile-topbar-header button')) {
-        if (/^open (?:in )?app$/i.test(button.textContent.trim())) {
-          button.style.setProperty('display', 'none', 'important');
-        }
+  // Cosmetic and ad fallbacks are optional. Confine them to explicitly marked
+  // promotions and the active media's own ad break, never a page-wide Skip.
+  function setupWatchPromotions() {
+    const external = /^(?:youtube|vnd.youtube|youtubemusic|intent):$/i;
+    document.addEventListener('click', event => {
+      if (external.test(event.target.closest?.('a[href]')?.protocol)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
       }
+    }, true);
+    const promotion = /(?:^|[-_\s])(?:open[-_]?app|app[-_]?promo|promoted[-_](?:video|sparkles)|(?:companion[-_])?ad[-_](?:slot|overlay|renderer)|mealbar[-_]promo)/i;
+    function hide(node) {
+      if ((promotion.test(node.localName) || promotion.test(node.className) || external.test(node.protocol)) &&
+          !node.querySelector('video,audio')) node.style.setProperty('display', 'none', 'important');
     }
-    document.addEventListener('DOMContentLoaded', hideAppPrompt, {once: true});
-    document.addEventListener('playing', hideAppPrompt, true);
-    document.addEventListener('yt-navigate-finish', hideAppPrompt);
-
-    // Shields handles requests. If a player still enters an ad break, prefer
-    // its own skip control and only seek the ad inside the marked player.
-    const skipSelector = [
-      '.ytp-skip-ad-button', '.ytp-ad-skip-button-modern', '.ytp-ad-skip-button',
-      '.ytp-ad-skip-button-container button', 'ytm-skip-ad-button-renderer button',
-      '.ytp-ad-player-overlay button[aria-label="Skip" i]',
-      'ytm-player-ads-renderer button[aria-label="Skip" i]',
-      'button[aria-label="Skip ad" i]', '.ad-skip-button',
-    ].join(',');
-    let skipTimer;
-    let mutedAd;
-    function skipAd() {
-      clearTimeout(skipTimer);
-      const player = document.querySelector('.html5-video-player.ad-showing, .html5-video-player.ad-interrupting, #movie_player.ad-showing, #movie_player.ad-interrupting');
-      if (!player && mutedAd) {
-        mutedAd.muted = false;
-        mutedAd = null;
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          hide(node);
+          node.querySelectorAll('*').forEach(hide);
+        }
+      }).observe(document, {childList: true, subtree: true});
+    }
+    const breaks = new WeakMap();
+    function skip(media) {
+      const { ad } = watchHints(media);
+      const state = breaks.get(media);
+      if (!ad) {
+        if (!state) return;
+        state.observer?.disconnect();
+        if (!state.muted) media.muted = false;
+        breaks.delete(media);
+        return;
       }
-      const ad = player?.querySelector('video');
-      if (ad && !ad.muted) {
-        mutedAd = ad;
-        ad.muted = true;
+      if (!state) {
+        const observer = typeof MutationObserver === 'function' ? new MutationObserver(() => skip(media)) : null;
+        observer?.observe(ad, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
+        breaks.set(media, { muted: media.muted, observer });
+        media.muted = true;
       }
-      for (const skip of document.querySelectorAll(skipSelector)) {
-        if (!skip.disabled && skip.getClientRects().length) {
-          skip.click();
+      for (const button of ad.querySelectorAll('button,[role="button"]')) {
+        if (/\b(?:skip[-_]ad|ad[-_]skip)\b/i.test(button.className) && !button.disabled && button.getClientRects().length) {
+          button.click();
           return;
         }
       }
-      if (!player) return;
-      // A mobile break can stop before `playing`, or leave a static end card
-      // with no further timeupdates. Keep looking while the break is marked.
-      skipTimer = setTimeout(skipAd, 350);
-      if (ad?.readyState > 0 && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
-        ad.currentTime = ad.duration;
+      if (media.readyState > 0 && !media.seeking && !media.ended &&
+          Number.isFinite(media.duration) && media.currentTime < media.duration) {
+        media.currentTime = media.duration;
       }
     }
-    for (const event of ['durationchange', 'loadedmetadata', 'playing', 'timeupdate', 'ended']) {
-      document.addEventListener(event, skipAd, true);
+    for (const event of ['loadedmetadata', 'playing', 'durationchange', 'ended']) {
+      document.addEventListener(event, ({target}) => { if (target instanceof HTMLMediaElement) skip(target); }, true);
     }
+  }
 
-    // WebKit owns Now Playing for web audio. Route system controls to the
-    // current watch player, not an AVPlayer or a video from a previous SPA page.
-    function installWatchControls() {
-      const session = navigator.mediaSession;
-      if (!session?.setActionHandler || !watchID()) return;
-      const actions = {
-        play: (_, video) => video.play()?.catch(() => {}),
-        pause: (_, video) => video.pause(),
-        nexttrack: player => player.nextVideo?.(),
-        previoustrack: player => player.previousVideo?.(),
-      };
-      for (const [name, perform] of Object.entries(actions)) {
-        try {
-          session.setActionHandler(name, () => {
-            const player = document.getElementById('movie_player');
-            const video = player?.querySelector('video');
-            if (video && watchID() && !player.classList.contains('ad-showing')) perform(player, video);
-          });
-        } catch (error) {
-          if (error.name !== 'NotSupportedError') throw error;
-        }
-      }
-    }
-
-    // On a failed mobile Mix switch the URL advances but the player stays
-    // cued on the previous ID with no media. Retry only that empty transition;
-    // an ordinary pause or a track with decoded metadata is not a failure.
-    let lastPlayingID;
-    let wasAudible = false;
-    let recoveryTimer;
-    // Restore sound only on the immediate retry of a previously audible Mix.
-    // Keep the marker on this one history entry and remove it before page code runs.
+  function setupWatchPage() {
+    let active, playingID, audible, timer;
     let resume = history.state?.fairRetry;
     if (resume) {
       const { fairRetry, ...state } = history.state;
       history.replaceState(state, '');
     }
-    document.addEventListener('playing', event => {
-      const player = document.getElementById('movie_player');
-      if (!player?.contains(event.target) || player.classList.contains('ad-showing')) return;
-      lastPlayingID = player.getVideoData?.()?.video_id || watchID();
-      installWatchControls();
-      if (resume?.id === lastPlayingID && resume?.until > Date.now()) {
-        resume = null;
-        player.unMute?.();
-        event.target.muted = false;
-      }
-      wasAudible = !event.target.muted && event.target.volume > 0;
-    }, true);
-    document.addEventListener('volumechange', event => {
-      const player = document.getElementById('movie_player');
-      const video = event.target;
-      if (!player?.contains(video) || video.paused || video.readyState < 2 ||
-          player.classList.contains('ad-showing') || watchID() !== lastPlayingID) return;
-      wasAudible = !video.muted && video.volume > 0;
-    }, true);
-    function retryEmptyTransition(previous, allowBufferRetry) {
-      // Don't race an in-flight get_watch or undo a cancellation/HTTP error
-      // by reloading that URL. A later navigation may still use the fallback.
-      if (lastPlayingID !== previous || watchRequest?.route === location.href) return;
-      const id = watchID();
-      const player = document.getElementById('movie_player');
-      const video = player?.querySelector('video');
-      if (!id || id === previous || !video || video.readyState !== 0 || video.currentTime > 0 ||
-          player.classList.contains('ad-showing')) return;
-      const state = player.getPlayerState?.();
-      const current = player.getVideoData?.()?.video_id;
-      const staleCue = state === 5 && current === previous && video.paused;
-      // A new ID can also be stuck buffering at zero without metadata. Give
-      // it a longer grace period; never restart an already playing stream.
-      if (state === 3 && current === id) {
-        if (!allowBufferRetry) {
-          // The first check already waited 500 ms. Keep the longer grace on
-          // silent starts; an audible switch has already interrupted a song.
-          const delay = wasAudible && !video.muted && video.volume > 0 ? 1000 : 3000;
-          recoveryTimer = setTimeout(() => retryEmptyTransition(previous, true), delay);
-          return;
-        }
-      } else if (!staleCue) return;
-      lastPlayingID = null;
-      // A same-URL row tap is ignored and loadVideoById leaves the mobile
-      // controls detached. Reload the selected URL, retaining its list/index.
-      if (wasAudible && !video.muted && video.volume > 0) {
-        history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
-      }
-      location.reload();
-    }
-    function checkTransition() {
-      const previous = lastPlayingID;
-      if (!previous) return;
-      clearTimeout(recoveryTimer);
-      recoveryTimer = setTimeout(() => retryEmptyTransition(previous, false), 500);
-    }
-    document.addEventListener('emptied', checkTransition, true);
-    document.addEventListener('waiting', checkTransition, true);
-    document.addEventListener('yt-navigate-finish', checkTransition);
 
-    document.addEventListener('click', event => {
-      const link = event.target.closest?.('a[href]');
-      if (link && /^(?:youtube|vnd.youtube|youtubemusic|intent):$/i.test(link.protocol)) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+    // Use the media that actually played, not a selector, queue item or preview.
+    // Leave the site's own track commands alone if no queue API is available.
+    function controls(video) {
+      const session = navigator.mediaSession;
+      if (!session?.setActionHandler) return;
+      const actions = { play: () => video.play()?.catch(() => {}), pause: () => video.pause() };
+      const { player } = watchHints(video);
+      if (typeof player?.nextVideo === 'function') actions.nexttrack = () => player.nextVideo();
+      if (typeof player?.previousVideo === 'function') actions.previoustrack = () => player.previousVideo();
+      for (const [name, perform] of Object.entries(actions)) {
+        try {
+          session.setActionHandler(name, () => {
+            if (active === video && playingID && watchID() === playingID && !watchHints(video).ad) perform();
+          });
+        } catch { /* WebKit may not expose all transport actions. */ }
+      }
+    }
+    document.addEventListener('playing', ({target: media}) => {
+      if (!(media instanceof HTMLMediaElement) || !watchID() || watchHints(media).ad) return;
+      clearTimeout(timer);
+      active = media;
+      playingID = watchID();
+      if (resume?.id === playingID && resume.until > Date.now()) {
+        resume = null;
+        media.muted = false;
+      }
+      audible = !media.muted && media.volume > 0;
+      controls(media);
+    }, true);
+    document.addEventListener('volumechange', ({target: media}) => {
+      if (media === active && !media.paused && media.readyState >= 2 && !watchHints(media).ad) {
+        audible = !media.muted && media.volume > 0;
       }
     }, true);
+
+    // A switch can lose the media connection even after the watch response
+    // succeeds. Never restart a pause, seek, loaded track or a pending request.
+    function checkTransition({target: media}) {
+      if (!playingID || media !== active) return;
+      clearTimeout(timer);
+      const previous = playingID;
+      function recover() {
+        const id = watchID();
+        if (!id || id === previous || previous !== playingID || active !== media || media.isConnected === false ||
+            watchRequest?.route === location.href || media.readyState !== 0 || media.currentTime > 0 ||
+            media.paused || media.seeking || media.error || watchHints(media).ad) return;
+        playingID = null;
+        if (audible && !media.muted && media.volume > 0) {
+          history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
+        }
+        location.reload();
+      }
+      timer = setTimeout(recover, audible ? 1500 : 3500);
+    }
+    document.addEventListener('waiting', checkTransition, true);
+    document.addEventListener('emptied', checkTransition, true);
   }
 
-  setupWatchPage();
   setupLongPress();
   setupDetector();
   setupTagNode();
   setupPlaybackReporter();
+  if (watchHost) {
+    // Run the standards-based reporter first. A read-only page hook or missing
+    // API must not disable playback, saving or the other optional features.
+    const features = [setupWatchPage, setupWatchPromotions];
+    if (location.hostname !== 'www.youtube.com') features.push(setupPlayerAdFilter, setupWatchRetry);
+    for (const setup of features) {
+      try { setup(); } catch { /* Keep the page's native behavior. */ }
+    }
+  }
 });
