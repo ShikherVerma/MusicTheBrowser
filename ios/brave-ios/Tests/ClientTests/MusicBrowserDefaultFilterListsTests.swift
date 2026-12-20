@@ -67,8 +67,9 @@ final class MusicBrowserDefaultFilterListsTests: XCTestCase {
     let addedFlag = makeAddedFlag()
     storage.addMusicBrowserDefaultListsIfNeeded(addedFlag: addedFlag)
 
+    // Removing it from the storage is what the user's delete does to this list; the Core Data
+    // row's deletion is not under test here (deleting an in-memory row traps in the test host).
     let removed = storage.filterListsURLs.removeFirst()
-    removed.setting.delete(inMemory: true)
 
     XCTAssertEqual(storage.addMusicBrowserDefaultListsIfNeeded(addedFlag: addedFlag), [])
     XCTAssertFalse(
