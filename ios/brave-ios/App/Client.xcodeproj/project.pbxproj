@@ -91,7 +91,6 @@
 		CA0391F9271E143F000EB13C /* FavoritesWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0391F4271E143F000EB13C /* FavoritesWidget.swift */; };
 		CA0391FB271E143F000EB13C /* StatsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0391F6271E143F000EB13C /* StatsWidget.swift */; };
 		CA0391FC271E143F000EB13C /* SingleStatWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA0391F7271E143F000EB13C /* SingleStatWidget.swift */; };
-		CA8B4AF0276A8339002120F7 /* BraveWidgetsExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = CA0391B2271E1023000EB13C /* BraveWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CA986FB2298C1249000C6DD8 /* BraveWidgetsModels in Frameworks */ = {isa = PBXBuildFile; productRef = CA986FB1298C1249000C6DD8 /* BraveWidgetsModels */; };
 		CA986FB4298C1254000C6DD8 /* BraveWidgetsModels in Frameworks */ = {isa = PBXBuildFile; productRef = CA986FB3298C1254000C6DD8 /* BraveWidgetsModels */; };
 		CAADEFE026E2707F0020DC4C /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAADEFDF26E2707F0020DC4C /* SceneDelegate.swift */; };
@@ -132,13 +131,6 @@
 			remoteGlobalIDString = 2FE7D51A2B509DA40039FBA4;
 			remoteInfo = ActionExtension;
 		};
-		CA8B4AE3276A830F002120F7 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = F84B21B61A090F8100AAB793 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = CA0391B1271E1023000EB13C;
-			remoteInfo = BraveWidgetsExtension;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -158,7 +150,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				CA8B4AF0276A8339002120F7 /* BraveWidgetsExtension.appex in Embed App Extensions */,
 				27F4439F2135E11200296C58 /* ShareExtension.appex in Embed App Extensions */,
 				2714EE762AF2D4CD002090A9 /* AutoFillProvider.appex in Embed App Extensions */,
 				2FE7D5292B509DA50039FBA4 /* ActionExtension.appex in Embed App Extensions */,
@@ -1071,7 +1062,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				CA8B4AE4276A830F002120F7 /* PBXTargetDependency */,
 				27F4439E2135E11200296C58 /* PBXTargetDependency */,
 				2F6931BA260CFB3700ECEB38 /* PBXTargetDependency */,
 				2FE7D5282B509DA50039FBA4 /* PBXTargetDependency */,
@@ -1435,11 +1425,6 @@
 			isa = PBXTargetDependency;
 			target = 2FE7D51A2B509DA40039FBA4 /* ActionExtension */;
 			targetProxy = 2FE7D5272B509DA50039FBA4 /* PBXContainerItemProxy */;
-		};
-		CA8B4AE4276A830F002120F7 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = CA0391B1271E1023000EB13C /* BraveWidgetsExtension */;
-			targetProxy = CA8B4AE3276A830F002120F7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
