@@ -670,7 +670,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
     // On a failed mobile Mix switch the URL advances but the player stays
     // cued on the previous ID with no media. Retry only that empty transition;
-    // a paused or buffering track with a source must be left alone.
+    // an ordinary pause or a track with decoded metadata is not a failure.
     let lastPlayingID;
     let recoveryTimer;
     // Restore sound only on the immediate retry of a previously audible Mix.
@@ -691,26 +691,40 @@ window.__firefox__.includeOnce("Playlist", function($) {
         event.target.muted = false;
       }
     }, true);
-    function checkTransition() {
-      if (!lastPlayingID) return;
-      clearTimeout(recoveryTimer);
-      recoveryTimer = setTimeout(() => {
-        const id = watchID();
-        const player = document.getElementById('movie_player');
-        const video = player?.querySelector('video');
-        if (!id || id === lastPlayingID || !video?.paused || video.readyState !== 0 ||
-            player.getPlayerState?.() !== 5 || player.getVideoData?.()?.video_id !== lastPlayingID ||
-            player.classList.contains('ad-showing')) return;
-        lastPlayingID = null;
-        // A same-URL row tap is ignored and loadVideoById leaves the mobile
-        // controls detached. Reload the selected URL, retaining its list/index.
-        if (!video.muted && video.volume > 0) {
-          history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
+    function retryEmptyTransition(previous, allowBufferRetry) {
+      if (lastPlayingID !== previous) return;
+      const id = watchID();
+      const player = document.getElementById('movie_player');
+      const video = player?.querySelector('video');
+      if (!id || id === previous || !video || video.readyState !== 0 || video.currentTime > 0 ||
+          player.classList.contains('ad-showing')) return;
+      const state = player.getPlayerState?.();
+      const current = player.getVideoData?.()?.video_id;
+      const staleCue = state === 5 && current === previous && video.paused;
+      // A new ID can also be stuck buffering at zero without metadata. Give
+      // it a longer grace period; never restart an already playing stream.
+      if (state === 3 && current === id) {
+        if (!allowBufferRetry) {
+          recoveryTimer = setTimeout(() => retryEmptyTransition(previous, true), 3000);
+          return;
         }
-        location.reload();
-      }, 2500);
+      } else if (!staleCue) return;
+      lastPlayingID = null;
+      // A same-URL row tap is ignored and loadVideoById leaves the mobile
+      // controls detached. Reload the selected URL, retaining its list/index.
+      if (!video.muted && video.volume > 0) {
+        history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
+      }
+      location.reload();
+    }
+    function checkTransition() {
+      const previous = lastPlayingID;
+      if (!previous) return;
+      clearTimeout(recoveryTimer);
+      recoveryTimer = setTimeout(() => retryEmptyTransition(previous, false), 500);
     }
     document.addEventListener('emptied', checkTransition, true);
+    document.addEventListener('waiting', checkTransition, true);
     document.addEventListener('yt-navigate-finish', checkTransition);
 
     document.addEventListener('click', event => {
