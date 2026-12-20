@@ -63,7 +63,8 @@ struct CustomModelForm: View {
       case .invalidContextSize:
         return Strings.AIChat.customModelFormInvalidContextSizeErrorMessage
       case .urlValidAsPrivateEndpoint:
-        return Strings.AIChat.customModelFormPrivateEndpointErrorMessage
+        // Fair Music Browser: 2.5.19. No "enable it in brave://flags" instructions.
+        return Strings.AIChat.customModelFormInvalidUrlErrorMessage
       }
     }
 

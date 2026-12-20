@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Etiqueta";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "L'adreça que heu introduït sembla ser d'una xarxa privada, com el vostre encaminador o un servidor local. Brave bloqueja aquestes automàticament per mantenir-vos segur, però podeu habilitar-les si confieu que és segur.\n\nPer continuar, visiteu brave://flags/, busqueu \"brave-ai-chat-allow-private-ips,\" i habiliteu la funció. Una vegada habilitada, podeu utilitzar adreces de xarxa privada als paràmetres de Leo.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "El nom del model tal com hauria d'aparèixer a la sol·licitud a l'entorn del servidor, p. ex., phi-3 (tingueu en compte que si aquest nom no coincideix exactament amb el que espera l'entorn del servidor, la integració no funcionarà).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Canvia a Premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Actualment, Leo està desactivat mitjançant les marques de funció. Per tornar a activar Leo, visita brave://flags i activa'l.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo desactivat";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Actualment, Leo no està disponible per al mode de navegació privada. Per utilitzar Leo, surt del mode de navegació privada i torna-ho a provar.";

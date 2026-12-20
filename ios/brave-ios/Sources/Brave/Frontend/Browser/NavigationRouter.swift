@@ -104,7 +104,8 @@ public enum NavigationPath: Equatable {
     case .vpnCrossPlatformPromo:
       bvc.presentVPNInAppEventCallout()
     case .braveLeo:
-      bvc.presentBraveLeoDeepLink()
+      // Fair Music Browser: 2.5.19. Leo is not part of this app; the deep link does nothing.
+      break
     case .playlist:
       let helper = BrowserNavigationHelper(bvc)
       helper.openPlaylist()
@@ -234,7 +235,8 @@ public enum NavigationPath: Equatable {
     case .playlist:
       bvc.navigationHelper.openPlaylist()
     case .wallet:
-      bvc.navigationHelper.openWallet()
+      // Fair Music Browser: 2.5.19. Brave Wallet is not part of this app.
+      break
     case .scanQRCode:
       bvc.scanQRCode()
     case .braveNews:
@@ -245,13 +247,9 @@ public enum NavigationPath: Equatable {
         return
       }
       newTabPageController.scrollToBraveNews()
-    case .braveLeo:
-      bvc.popToBVC()
-      bvc.openBraveLeo()
-    case .braveLeoVoiceInput:
-      bvc.popToBVC {
-        bvc.presentLeoVoiceInput()
-      }
+    case .braveLeo, .braveLeoVoiceInput:
+      // Fair Music Browser: 2.5.19. Leo is not part of this app.
+      break
     case .askBrave:
       guard let url = URL(string: "https://search.brave.com/ask") else { return }
       bvc.popToBVC()

@@ -184,12 +184,6 @@
 /* The default title displayed above a code block when the language of the code is not known. */
 "aichat.leoCodeExampleDefaultTitle" = "Contoh kode";
 
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo saat ini dinonaktifkan melalui bendera fitur. Untuk mengaktifkan kembali Leo, silakan kunjungi brave://flags dan aktifkan.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Dinonaktifkan";
-
 /* The text displayed on the loading screen when searching for a user query */
 "aichat.leoImprovedAnswerBraveSearch" = "Pencarian jawaban yang lebih baik untuk";
 

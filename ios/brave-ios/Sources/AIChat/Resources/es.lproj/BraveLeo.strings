@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Etiqueta";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "La dirección que ingresaste parece ser de una red privada, como tu router o un servidor local. Brave la bloquea automáticamente para mantenerte seguro, pero puedes habilitarlas si estás seguro de que es segura.\n\nPara continuar, visita brave://flags/, busca \"brave-ai-chat-allow-private-ips\" y habilita la función. Una vez habilitada, puedes usar direcciones de red privada en la configuración de Leo.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "El nombre del modelo tal como debe aparecer en la solicitud al marco de servicio, por ejemplo, phi-3 (ten en cuenta que si este nombre no coincide exactamente con lo que espera el marco de servicio, la integración no funcionará).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Hazte Premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "La función Leo está actualmente desactivada a través de las banderas de características. Para volver a activar Leo, visita brave://flags y actívalo.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Desactivada";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "En este momento, Leo no está disponible en el modo de navegación privada. Para utilizar Leo, sal del modo de navegación privada e inténtalo de nuevo.";

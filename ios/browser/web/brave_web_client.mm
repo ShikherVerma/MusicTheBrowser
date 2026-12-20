@@ -213,14 +213,8 @@ std::vector<web::JavaScriptFeature*> BraveWebClient::GetJavaScriptFeatures(
       features.push_back(LoginsJavaScriptFeature::GetInstance());
     }
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-    features.push_back(
-        brave_wallet::EthereumProviderJavaScriptFeature::FromBrowserState(
-            browser_state));
-    features.push_back(
-        brave_wallet::CardanoProviderJavaScriptFeature::FromBrowserState(
-            browser_state));
-#endif
+    // Fair Music Browser: 2.5.19. No Brave Wallet provider (Ethereum,
+    // Cardano) JavaScript feature is ever registered.
 
     // Some privacy related features need to be injected in a specific order
     // as they may override similar JavaScript APIs

@@ -297,11 +297,10 @@ extension BrowserViewController: TabPolicyDecider {
 
     if requestURL.scheme?.contains("brave") == true || requestURL.scheme?.contains("chrome") == true
     {
-      // brave://account should not be treated as a regular WebUI page.
-      // It is part of the Settings UI and is intended to be opened only
-      // from within Settings – much like you cannot open a new tab
-      // and directly navigate to a settings screen (e.g. for Page Zoom).
-      return requestURL.host == "account" ? .cancel : .allow
+      // Fair Music Browser: 2.5.19. The only internal page is the open-source licences page
+      // (brave://credits, opened from Settings). Every other brave://, chrome:// and
+      // chrome-untrusted:// page (flags, version, wallet, leo-ai, internals) is unreachable.
+      return BrowserViewController.isFairMusicAllowedInternalPage(requestURL) ? .allow : .cancel
     }
 
     return .allow
@@ -486,5 +485,18 @@ extension URLRequest {
     var modifiedRequest = self
     modifiedRequest.url = strippedURL
     return modifiedRequest
+  }
+}
+
+// Fair Music Browser: 2.5.19. App Review must not reach hidden features or flags pages.
+extension BrowserViewController {
+  /// Whether `url` (a brave://, chrome:// or chrome-untrusted:// URL) is an internal page this
+  /// app opens: only the open-source licences page (brave://credits). Must match
+  /// `kFairMusicAllowedWebUIHosts` in ios/browser/ui/webui/brave_web_ui_controller_factory.mm.
+  static func isFairMusicAllowedInternalPage(_ url: URL) -> Bool {
+    guard let scheme = url.scheme?.lowercased(), scheme == "brave" || scheme == "chrome" else {
+      return false
+    }
+    return url.host?.lowercased() == "credits"
   }
 }

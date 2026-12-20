@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Label";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "Alamat yang anda masukkan kelihatan berasal dari rangkaian persendirian—seperti penolak anda atau pelayan tempatan. Brave menyekat ini secara automatik untuk menjaga keselamatan anda, tetapi anda boleh mengaktifkannya jika anda yakin ia selamat.\n\nUntuk meneruskan, lawati brave://flags/, cari \"brave-ai-chat-allow-private-ips,\" dan aktifkan ciri ini. Setelah diaktifkan, anda boleh menggunakan alamat rangkaian persendirian dalam tetapan Leo.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "Nama model sebagaimana yang sepatutnya dipaparkan dalam permintaan kepada rangka kerja penyediaan, contohnya, phi-3 (harap maklum bahawa jika nama ini tidak betul-betul sepadan dengan nama yang dijangkakan oleh rangka kerja penyediaan, penyepaduan tidak akan berfungsi).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Sertai Premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo is currently disabled via feature flags. To re-enable Leo, please visit brave://flags and enable it.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Disabled";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Leo tidak tersedia dalam Mod Pelayaran Peribadi buat masa ini. Untuk menggunakan Leo, sila keluar dari Mod Pelayaran Peribadi dan cuba semula.";

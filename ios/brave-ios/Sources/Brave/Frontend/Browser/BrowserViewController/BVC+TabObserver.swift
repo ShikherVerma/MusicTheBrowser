@@ -266,7 +266,7 @@ extension BrowserViewController {
       URLPartinessScriptHandler(),
       FaviconScriptHandler(),
       YoutubeQualityScriptHandler(),
-      BraveLeoScriptHandler(),
+      // Fair Music Browser: 2.5.19. No Leo page script handler.
       RequestBlockingContentScriptHandler(shieldStats: shieldStats),
     ]
 
@@ -284,26 +284,16 @@ extension BrowserViewController {
       injectedScripts.append(BraveTalkScriptHandler())
     }
 
-    if profileController.braveWalletAPI.isAllowed {
-      injectedScripts.append(Web3NameServiceScriptHandler())
-    }
+    // Fair Music Browser: 2.5.19. No Web3 name service or Brave Wallet provider
+    // (Ethereum, Solana, Cardano) script handlers.
 
-    // Only add the logins handler, wallet provider and skus if the tab is NOT a private tab
+    // Only add the logins handler and skus if the tab is NOT a private tab
     if !tab.isPrivate {
       injectedScripts += [
         LoginsScriptHandler(passwordAPI: profileController.passwordAPI),
         BraveSearchResultAdScriptHandler(),
         BraveSkusScriptHandler(),
       ]
-      if profileController.braveWalletAPI.isAllowed {
-        injectedScripts += [
-          EthereumProviderScriptHandler(),
-          SolanaProviderScriptHandler(),
-        ]
-      }
-      if WalletConstants.isCardanoDAppSupportEnabled {
-        injectedScripts.append(CardanoProviderScriptHandler())
-      }
     }
 
     if FeatureList.kBraveTranslateEnabled.enabled {

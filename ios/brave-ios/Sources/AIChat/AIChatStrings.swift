@@ -341,24 +341,8 @@ extension Strings {
       value: "Premium",
       comment: "The title of the badge where a model which can be used limited"
     )
-    public static let leoDisabledMessageTitle = NSLocalizedString(
-      "aichat.leoDisabledMessageTitle",
-      tableName: "BraveLeo",
-      bundle: .module,
-      value:
-        "Leo Disabled",
-      comment:
-        "The title that shows in an alert when the Leo/AI-Chat feature is disabled."
-    )
-    public static let leoDisabledMessageDescription = NSLocalizedString(
-      "aichat.leoDisabledMessageDescription",
-      tableName: "BraveLeo",
-      bundle: .module,
-      value:
-        "Leo is currently disabled via feature flags. To re-enable Leo, please visit brave://flags and enable it.",
-      comment:
-        "The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature."
-    )
+    // Fair Music Browser: 2.5.19. leoDisabledMessageTitle/Description ("re-enable Leo via
+    // brave://flags") removed from the app and every .lproj.
     public static let leoDisabledPrivateBrowsingMessageTitle = NSLocalizedString(
       "aichat.leoDisabledPrivateBrowsingMessageTitle",
       tableName: "BraveLeo",
@@ -581,18 +565,8 @@ extension Strings {
       value: "Invalid context size",
       comment: "The error message shown when the context size is invalid"
     )
-    public static let customModelFormPrivateEndpointErrorMessage = NSLocalizedString(
-      "aichat.customModelFormPrivateEndpointErrorMessage",
-      tableName: "BraveLeo",
-      bundle: .module,
-      value: """
-        The address you entered appears to be from a private network—like your router or a local server. Brave blocks these automatically to keep you safe, but you can enable them if you're confident it's secure.
-
-        To proceed, visit brave://flags/, search for "brave-ai-chat-allow-private-ips," and enable the feature. Once enabled, you can use private network addresses in Leo settings.
-        """,
-      comment:
-        "The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it"
-    )
+    // Fair Music Browser: 2.5.19. customModelFormPrivateEndpointErrorMessage ("visit
+    // brave://flags") removed from the app and every .lproj.
     public static let byomSectionHeaderTitle = NSLocalizedString(
       "aichat.byomSectionHeaderTitle",
       tableName: "BraveLeo",

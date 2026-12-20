@@ -43,64 +43,8 @@ extension BrowserViewController: TabManagerDelegate {
     tab.shareableDocumentHelper = .init(tab: tab)
     tab.externalAppURLHelper = .init(tab: tab, browserViewController: self)
     tab.forcePaste = .init(tab: tab)
-    tab.aiChatWebUIHelper = .init(
-      tab: tab,
-      webDelegate: tab.leoTabHelper,
-      braveTalkJavascript: braveTalkJitsiCoordinator,
-      profileController: profileController
-    )
-    tab.aiChatWebUIHelper?.attachPrivacySensitiveTabHelpers = { [weak self] detachedTab, _ in
-      guard let self else { return }
-      detachedTab.detachedPrivacyHelper = .init(
-        tab: detachedTab,
-        shieldStats: self.shieldStats
-      )
-    }
-    tab.aiChatWebUIHelper?.handler = { [weak self] tab, action in
-      self?.handleAIChatWebUIPageAction(tab, action: action)
-    }
-    tab.aiChatWebUIHelper?.tabsForPrivateMode = { [weak self] isPrivate in
-      // Technically we will never get a private tab here since AI Chat WebUI is not supported there
-      // but in case its called incorrectly, avoid returning any private tabs
-      guard let self, !isPrivate else { return [] }
-      return tabManager.allTabs.filter { !$0.isPrivate }
-    }
-    tab.aiChatWebUIHelper?.webDelegateForTab = { detachedTab in
-      /// If AIChat created a hidden tab for history or bookmarks, we need to
-      /// use it's `AIChatWebDelegate` to fetch content from.
-      detachedTab.leoTabHelper
-    }
-    tab.wallet = .init(tab: tab, braveWalletAPI: profileController.braveWalletAPI)
-    tab.wallet?.delegate = self
-    tab.walletWebUIHelper = .init(
-      tab: tab,
-      showApprovePanelUIHandler: { [weak self] tab in
-        self?.showApprovePanelUI(tab: tab)
-      },
-      showWalletBackUpHandler: { [weak self] in
-        self?.showWalletBackupUI()
-      },
-      unlockWalletHandler: { [weak self] in
-        self?.unlockWalletUI()
-      },
-      showOnboardingHandler: { [weak self] isNewWallet in
-        self?.showOnboarding(isNewWallet)
-      },
-      openWalletHomeHandler: { [weak self] in
-        self?.openWalletHome()
-      },
-      scanAddressQRCodeHandler: { [weak self] completion in
-        self?.scanAddressQRCode(completion: completion)
-      },
-      openTabHandler: { [weak self] url in
-        guard let self else { return }
-        self.tabManager.addTabAndSelect(
-          URLRequest(url: url),
-          afterTab: self.tabManager.selectedTab,
-          isPrivate: false  // wallet webui only in regular tab
-        )
-      }
-    )
+    // Fair Music Browser: 2.5.19. No Leo (AI Chat WebUI) or Brave Wallet tab helpers: neither
+    // feature runs in this app.
     let braveShieldsHelper: BraveShieldsTabHelper = .init(
       tab: tab,
       braveShieldsSettings: BraveShieldsSettingsServiceFactory.get(profile: tab.profile)
@@ -408,7 +352,7 @@ extension BrowserViewController: TabManagerDelegate {
 
     SnackBarTabHelper.from(tab: tab)?.delegate = self
 
-    tab.wallet?.walletKeyringService = BraveWallet.KeyringServiceFactory.get(profile: tab.profile)
+    // Fair Music Browser: 2.5.19. No Brave Wallet keyring service per tab.
     updateTabsBarVisibility()
   }
 

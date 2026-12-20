@@ -44,22 +44,7 @@
 
 #define EXPAND_FEATURE_ENTRIES(...) __VA_ARGS__,
 
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-const flags_ui::FeatureEntry::FeatureParam
-    kZCashShieldedTransactionsDisabled[] = {
-        {"zcash_shielded_transactions_enabled", "false"}};
-const flags_ui::FeatureEntry::FeatureParam kZCashShieldedTransactionsEnabled[] =
-    {{"zcash_shielded_transactions_enabled", "true"}};
-const flags_ui::FeatureEntry::FeatureParam kZCashIronwoodEnabled[] = {
-    {"zcash_ironwood_enabled", "true"},
-    {"zcash_shielded_transactions_enabled", "true"}};
-const flags_ui::FeatureEntry::FeatureVariation kZCashFeatureVariations[] = {
-    {"- Shielded support disabled", kZCashShieldedTransactionsDisabled,
-     nullptr},
-    {"- Shielded support enabled (WebUI Only)",
-     kZCashShieldedTransactionsEnabled, nullptr},
-    {"- Ironwood support enabled", kZCashIronwoodEnabled, nullptr}};
-#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
+// Fair Music Browser: 2.5.19. No Brave Wallet (ZCash) flag variations.
 
 const flags_ui::FeatureEntry::FeatureParam kBraveIOSUserAgentVersion[] = {
     {"default_user_agent", "1"}};
@@ -83,51 +68,9 @@ const flags_ui::FeatureEntry::FeatureVariation
   })
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
-#define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES                                   \
-  EXPAND_FEATURE_ENTRIES(                                                     \
-      {                                                                       \
-          "brave-wallet-zcash",                                               \
-          "Enable BraveWallet ZCash support by option",                       \
-          "Zcash support for Brave Wallet",                                   \
-          flags_ui::kOsIos,                                                   \
-          FEATURE_WITH_PARAMS_VALUE_TYPE(                                     \
-              brave_wallet::features::kBraveWalletZCashFeature,               \
-              kZCashFeatureVariations, "BraveWalletZCash"),                   \
-      },                                                                      \
-      {                                                                       \
-          "brave-wallet-bitcoin",                                             \
-          "Enable Brave Wallet Bitcoin support",                              \
-          "Bitcoin support for native Brave Wallet",                          \
-          flags_ui::kOsIos,                                                   \
-          FEATURE_VALUE_TYPE(                                                 \
-              brave_wallet::features::kBraveWalletBitcoinFeature),            \
-      },                                                                      \
-      {                                                                       \
-          "brave-wallet-enable-ankr-balances",                                \
-          "Enable Ankr balances",                                             \
-          "Enable usage of Ankr Advanced API for fetching balances in Brave " \
-          "Wallet",                                                           \
-          flags_ui::kOsIos,                                                   \
-          FEATURE_VALUE_TYPE(                                                 \
-              brave_wallet::features::kBraveWalletAnkrBalancesFeature),       \
-      },                                                                      \
-      {                                                                       \
-          "brave-wallet-enable-transaction-simulations",                      \
-          "Enable transaction simulations",                                   \
-          "Enable usage of Blowfish API for running transaction simulations " \
-          "in Brave Wallet",                                                  \
-          flags_ui::kOsIos,                                                   \
-          FEATURE_VALUE_TYPE(brave_wallet::features::                         \
-                                 kBraveWalletTransactionSimulationsFeature),  \
-      },                                                                      \
-      {                                                                       \
-          "brave-wallet-enable-cardano",                                      \
-          "Enable Brave Wallet(WebUI) Cardano support",                       \
-          "Cardano support for Brave Wallet(WebUI)",                          \
-          flags_ui::kOsIos,                                                   \
-          FEATURE_VALUE_TYPE(                                                 \
-              brave_wallet::features::kBraveWalletCardanoFeature),            \
-      })
+// Fair Music Browser: 2.5.19. No Brave Wallet or Leo (AI Chat) flags: neither
+// feature can be re-enabled in this app.
+#define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES
 
 #define BRAVE_SHIELDS_FEATURE_ENTRIES                                          \
   EXPAND_FEATURE_ENTRIES(                                                      \
@@ -221,55 +164,8 @@ const flags_ui::FeatureEntry::FeatureVariation
               brave_shields::features::kTransitionToUpstreamHttpsUpgrades),    \
       })
 
-#define BRAVE_AI_CHAT_FEATURE_ENTRIES                                       \
-  EXPAND_FEATURE_ENTRIES(                                                   \
-      {                                                                     \
-          "brave-ai-chat",                                                  \
-          "Brave AI Chat",                                                  \
-          "Summarize articles and engage in conversation with AI",          \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChat),                   \
-      },                                                                    \
-      {                                                                     \
-          "brave-ai-chat-history",                                          \
-          "Brave AI Chat History",                                          \
-          "Enables AI Chat History persistence and management",             \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatHistory),            \
-      },                                                                    \
-      {                                                                     \
-          "brave-ai-chat-allow-private-ips",                                \
-          "Private IP Addresses for Custom Model Endpoints",                \
-          "Permits the use of private IP addresses as model endpoint URLs", \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kAllowPrivateIPs),          \
-      },                                                                    \
-      {                                                                     \
-          "brave-ai-chat-rich-search-widgets",                              \
-          "Brave AI Chat Rich Search Widgets",                              \
-          "Enables AI Chat Rich Search Widgets",                            \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kRichSearchWidgets),        \
-      },                                                                    \
-      {                                                                     \
-          "brave-ai-chat-user-choice-tool",                                 \
-          "Brave AI Chat User Choice Tool",                                 \
-          "AI can offer a multiple choice question to the user during a "   \
-          "conversation.",                                                  \
-          flags_ui::kOsIos,                                                 \
-          FEATURE_VALUE_TYPE(ai_chat::features::kAIChatUserChoiceTool),     \
-      })
-
-#define BRAVE_WALLET_FEATURE_ENTRIES                                      \
-  EXPAND_FEATURE_ENTRIES(                                                 \
-      {                                                                   \
-          "brave-wallet-cardano-dapp-support-ios",                        \
-          "Enable Cardano dApp Support for Brave Wallet(WebUI) iOS",      \
-          "Enables Cardano dApp Support for Brave Wallet(WebUI)",         \
-          flags_ui::kOsIos,                                               \
-          FEATURE_VALUE_TYPE(                                             \
-              brave_wallet::features::kBraveWalletCardanoDAppSupportIOS), \
-      })
+#define BRAVE_AI_CHAT_FEATURE_ENTRIES
+#define BRAVE_WALLET_FEATURE_ENTRIES
 #else
 #define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES
 #define BRAVE_WALLET_FEATURE_ENTRIES

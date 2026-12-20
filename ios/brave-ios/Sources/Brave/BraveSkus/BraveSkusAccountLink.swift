@@ -52,11 +52,7 @@ class BraveSkusAccountLink {
       await BraveSkusAccountLink.injectLocalStorage(tab: tab, product: product)
     }
 
-    if let aiChatSubscriptionProductId = Preferences.AIChat.subscriptionProductId.value,
-      let product = BraveStoreProduct(rawValue: aiChatSubscriptionProductId)
-    {
-      await BraveSkusAccountLink.injectLocalStorage(tab: tab, product: product)
-    }
+    // Fair Music Browser: 2.5.19. No Leo subscription receipt is ever injected.
 
     if let originSubscriptionProductId = Preferences.BraveOrigin.purchaseProductId.value,
       let product = BraveStoreProduct(rawValue: originSubscriptionProductId)
@@ -105,14 +101,7 @@ class BraveSkusAccountLink {
         contentWorld: .defaultClient
       )
 
-      // Brave-Leo requires Order-ID to be injected into LocalStorage.
-      if let orderId = Preferences.AIChat.subscriptionOrderId.value {
-        try await tab.evaluateJavaScript(
-          functionName: "localStorage.setItem",
-          args: ["braveLeo.orderId", orderId],
-          contentWorld: .defaultClient
-        )
-      }
+      // Fair Music Browser: 2.5.19. No Leo order ID is ever injected.
 
       if let orderId = Preferences.BraveOrigin.purchaseOrderId.value {
         try await tab.evaluateJavaScript(

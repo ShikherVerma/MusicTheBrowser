@@ -498,7 +498,7 @@ public class BrowserViewController: UIViewController {
   fileprivate func didInit() {
     updateApplicationShortcuts()
     tabManager.addDelegate(self)
-    UserScriptManager.shared.fetchWalletScripts(from: profileController.braveWalletAPI)
+    // Fair Music Browser: 2.5.19. No Brave Wallet provider scripts are fetched.
     downloadQueue.delegate = self
 
     // Observe some user preferences
@@ -549,32 +549,7 @@ public class BrowserViewController: UIViewController {
         tabManager.reloadSelectedTab()
       }
     }
-    prefsChangeRegistrar.addObserver(forPath: kDefaultEthereumWallet) { [weak self] _ in
-      self?.defaultWalletChanged(for: .eth)
-    }
-    prefsChangeRegistrar.addObserver(forPath: kDefaultSolanaWallet) { [weak self] _ in
-      self?.defaultWalletChanged(for: .sol)
-    }
-    prefsChangeRegistrar.addObserver(forPath: kDefaultCardanoWallet) { [weak self] _ in
-      self?.defaultWalletChanged(for: .ada)
-    }
-    // Creating or resetting a wallet flips whether the providers are injected,
-    // so the scripts have to be refreshed the same way a default wallet change
-    // refreshes them. The keyrings pref is also written on every account add,
-    // rename and removal, so only react when the created state actually
-    // changed — refreshing discards every web view.
-    isWalletCreated = !profileController.profile.prefs.dictionary(
-      forPath: kBraveWalletKeyrings
-    ).isEmpty
-    prefsChangeRegistrar.addObserver(forPath: kBraveWalletKeyrings) { [weak self] _ in
-      guard let self else { return }
-      let isWalletCreated = !self.profileController.profile.prefs.dictionary(
-        forPath: kBraveWalletKeyrings
-      ).isEmpty
-      guard isWalletCreated != self.isWalletCreated else { return }
-      self.isWalletCreated = isWalletCreated
-      self.defaultWalletChanged(for: .eth)
-    }
+    // Fair Music Browser: 2.5.19. No Brave Wallet pref observers: the wallet never runs.
 
     disconnectVPNIfDisabledByPolicy()
 
@@ -3502,15 +3477,8 @@ extension BrowserViewController {
 
 extension BrowserViewController {
   func openBraveLeo(with query: String? = nil) {
+    // Fair Music Browser: 2.5.19. Leo is not part of this app: no alert, no page, nothing.
     if !AIChatUtils.isAIChatEnabled(for: profileController.profile.prefs) {
-      let alert = UIAlertController(
-        title: Strings.AIChat.leoDisabledMessageTitle,
-        message: Strings.AIChat.leoDisabledMessageDescription,
-        preferredStyle: .alert
-      )
-      let action = UIAlertAction(title: Strings.OBErrorOkay, style: .default)
-      alert.addAction(action)
-      present(alert, animated: true)
       return
     }
 

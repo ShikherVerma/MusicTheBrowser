@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Nom";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "L'adresse que vous avez saisie semble provenir d'un réseau privé, comme votre routeur ou un serveur local. Brave bloque ces adresses automatiquement pour votre sécurité, mais vous pouvez les activer si vous êtes certain que c'est sécurisé.\n\nPour continuer, visitez brave://flags/, recherchez « brave-ai-chat-allow-private-ips » et activez la fonctionnalité. Une fois activée, vous pouvez utiliser des adresses de réseau privé dans les paramètres de Leo.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "Le nom du modèle tel qu'il doit apparaître dans la demande adressée au serveur, par exemple phi-3 (si ce nom ne correspond pas exactement à ce qui est attendu par le serveur, l'intégration ne fonctionnera pas).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Passer à la version premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo a été désactivé à l’aide d’un indicateur de fonctionnalité. Pour le réactiver, consultez brave://flags et activez la fonctionnalité correspondante.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo est désactivé";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Leo n’est actuellement pas disponible en mode de navigation privée. Pour utiliser Leo, veuillez quitter le mode de navigation privée et réessayer.";

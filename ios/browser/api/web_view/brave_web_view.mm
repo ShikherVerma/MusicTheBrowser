@@ -405,12 +405,7 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   [super attachSecurityInterstitialHelpersToWebStateIfNecessary];
   AttachTabHelpers(self.webState);
 
-  ai_chat::UIHandlerBridgeHolder::CreateForWebState(self.webState);
-  ai_chat::UIHandlerBridgeHolder::FromWebState(self.webState)
-      ->SetBridge(self.aiChatUIHandler);
-  ai_chat::AIChatTabHelper::CreateForWebState(self.webState);
-  ai_chat::AIChatTabHelper::FromWebState(self.webState)
-      ->SetPageFetcher(self.aiChatUIHandler);
+  // Fair Music Browser: 2.5.19. No Leo (AI Chat) tab helpers on any page.
 
   brave_account::BraveAccountDialogModeHolder::CreateForWebState(self.webState);
   brave_account::BraveAccountDialogModeHolder::FromWebState(self.webState)
@@ -423,9 +418,7 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
       self.webState)
       ->SetBridge(self.braveAccountScreenOpener);
 
-  brave_wallet::PageHandlerBridgeHolder::CreateForWebState(self.webState);
-  brave_wallet::PageHandlerBridgeHolder::FromWebState(self.webState)
-      ->SetBridge(self.walletPageHandler);
+  // Fair Music Browser: 2.5.19. No Brave Wallet page handler bridge.
 
   ProfileIOS* profile =
       ProfileIOS::FromBrowserState(self.webState->GetBrowserState());
@@ -463,18 +456,8 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   brave_shields::ProtectionStatsTabHelper::FromWebState(self.webState)
       ->SetBridge(self.protectionStatsHelper);
 
-  brave_wallet::EthereumProviderTabHelper::MaybeCreateForWebState(
-      self.webState);
-  if (auto* tabHelper = brave_wallet::EthereumProviderTabHelper::FromWebState(
-          self.webState)) {
-    tabHelper->SetBridge(self.walletProviderDelegate);
-  }
-
-  brave_wallet::CardanoProviderTabHelper::MaybeCreateForWebState(self.webState);
-  if (auto* tabHelper =
-          brave_wallet::CardanoProviderTabHelper::FromWebState(self.webState)) {
-    tabHelper->SetBridge(self.walletProviderDelegate);
-  }
+  // Fair Music Browser: 2.5.19. No Brave Wallet provider (Ethereum, Cardano)
+  // tab helpers.
 
   LoginsTabHelper::MaybeCreateForWebState(self.webState, _loginsHelper);
 

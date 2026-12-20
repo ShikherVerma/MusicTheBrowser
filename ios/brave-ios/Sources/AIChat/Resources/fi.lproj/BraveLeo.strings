@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Merkintä";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "Osoite, jonka olet syöttänyt, näyttää olevan yksityisestä verkosta – kuten reitittimestä tai paikallisesta palvelimesta. Brave estää nämä automaattisesti turvallisuutesi vuoksi, mutta voit ottaa ne käyttöön, jos olet varma, että ne ovat turvallisia.\n\nJatkaaksesi käy osoitteessa brave://flags/, etsi \"brave-ai-chat-allow-private-ips\" ja ota ominaisuus käyttöön. Kun se on otettu käyttöön, voit käyttää yksityisiä verkon osoitteita Leon asetuksissa.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "Mallin nimi sellaisena kuin sen pitäisi näkyä palveluntarjoajan viitekehykselle osoitetussa pyynnössä, esim. phi-3. (Huomaa, että jos tämä nimi ei vastaa täysin palveluntarjoajan viitekehyksen odottamaa nimeä, integraatio ei toimi.)";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Siirry Premiumiin";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo on tällä hetkellä poistettu käytöstä ominaisuuslippujen avulla. Jos haluat ottaa Leon uudelleen käyttöön, käy osoitteessa brave://flags ja ota se käyttöön.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Disabled";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Leo ei ole tällä hetkellä käytettävissä yksityisessä selaustilassa. Jos haluat käyttää Leoa, poistu yksityisestä selaustilasta ja yritä uudelleen.";

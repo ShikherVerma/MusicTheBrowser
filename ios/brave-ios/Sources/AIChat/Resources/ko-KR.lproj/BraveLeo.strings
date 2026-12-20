@@ -184,12 +184,6 @@
 /* The default title displayed above a code block when the language of the code is not known. */
 "aichat.leoCodeExampleDefaultTitle" = "코드 예제";
 
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "기능 플래그를 통해 현재 Leo가 비활성화되었습니다. Leo를 재활성화하려면 brave://flags를 방문하여 재활성화하세요.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo 비활성화됨";
-
 /* The text displayed on the loading screen when searching for a user query */
 "aichat.leoImprovedAnswerBraveSearch" = "높은 수준의 답변 검색";
 

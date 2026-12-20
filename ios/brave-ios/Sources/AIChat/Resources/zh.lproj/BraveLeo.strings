@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "标签";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "您输入的地址似乎来自私有网络（如您的路由器或本地服务器）。Brave 会自动阻止这些以保护您的安全，但如果您确信它是安全的，可以启用它们。\n\n要继续，请访问 brave://flags/，搜索";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "模型的名称应该出现在服务框架请求中，例如 phi-3（请注意，如果此名称与服务框架期望的名称不完全匹配，集成将不会正常工作）。";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "订阅 Premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo 当前已通过功能开关禁用。如要重启 Leo, 请访问 brave://flags 并启用 Leo。";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo 已禁用";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Leo 当前在无痕浏览模式中不可用。如要使用 Leo，请退出无痕浏览模式并重试。";

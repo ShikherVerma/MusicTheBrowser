@@ -173,12 +173,28 @@ WebUIIOSFactoryFunction GetWebUIIOSFactoryFunction(const GURL& url) {
   return nullptr;
 }
 
+// Fair Music Browser: 2.5.19. The app opens exactly one internal page, the
+// open-source licences (brave://credits). Every other chrome://, brave:// and
+// chrome-untrusted:// page (flags, version, internals, wallet, leo-ai) is
+// unsupported, so hidden features can't be reached or re-enabled. Must match
+// BrowserViewController.isFairMusicAllowedInternalPage (Swift).
+bool IsFairMusicAllowedWebUIURL(const GURL& url) {
+  static constexpr char kFairMusicAllowedWebUIHost[] = "credits";
+  return url.SchemeIs(kChromeUIScheme) &&
+         url.host() == kFairMusicAllowedWebUIHost;
+}
+
 }  // namespace brave
 
 NSInteger BraveWebUIControllerFactory::GetErrorCodeForWebUIURL(
     const GURL& url) const {
   if (url.host() == kChromeUIDinoHost) {
     return NSURLErrorNotConnectedToInternet;
+  }
+
+  // Fair Music Browser: 2.5.19.
+  if (!brave::IsFairMusicAllowedWebUIURL(url)) {
+    return NSURLErrorUnsupportedURL;
   }
 
   if (brave::GetWebUIIOSFactoryFunction(url)) {
@@ -192,6 +208,11 @@ std::unique_ptr<WebUIIOSController>
 BraveWebUIControllerFactory::CreateWebUIIOSControllerForURL(
     WebUIIOS* web_ui,
     const GURL& url) const {
+  // Fair Music Browser: 2.5.19.
+  if (!brave::IsFairMusicAllowedWebUIURL(url)) {
+    return nullptr;
+  }
+
   brave::WebUIIOSFactoryFunction function =
       brave::GetWebUIIOSFactoryFunction(url);
   if (!function) {

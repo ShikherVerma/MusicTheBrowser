@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Ярлык";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "Введённый адрес, похоже, относится к приватной сети — например, вашему маршрутизатору или локальному серверу. Brave блокирует их автоматически для вашей безопасности, но вы можете их включить, если уверены в их надёжности.\n\nДля продолжения перейдите в brave://flags/, найдите «brave-ai-chat-allow-private-ips» и включите эту функцию. После включения вы сможете использовать приватные адреса сети в настройках Лео.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "Название модели, как оно должно появляться в запросе к обслуживающему фреймворку, например phi-3 (обратите внимание, что если это название не совпадает точно с тем, что ожидает обслуживающий фреймворк, интеграция не будет работать).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Премиум-подписка";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "В настоящее время Leo отключен через флаги функций. Чтобы снова включить Leo, перейдите по адресу brave://flags и включите его.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo отключен";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "В настоящее время Leo не доступен в режиме приватного просмотра. Для использования Leo, пожалуйста, выйдите из режима приватного просмотра и повторите попытку.";

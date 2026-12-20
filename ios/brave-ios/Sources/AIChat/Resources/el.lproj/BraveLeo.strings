@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Ετικέτα";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "Η διεύθυνση που εισαγάγατε φαίνεται να προέρχεται από ένα ιδιωτικό δίκτυο—όπως ο δρομολογητής ή ένας τοπικός διακομιστής. Το Brave τα μπλοκάρει αυτόματα για να σας διατηρήσει ασφαλείς, αλλά μπορείτε να τα ενεργοποιήσετε εάν είστε σίγουροι ότι είναι ασφαλή.\n\nΓια να συνεχίσετε, επισκεφθείτε το brave://flags/, αναζητήστε το \"brave-ai-chat-allow-private-ips,\" και ενεργοποιήστε τη δυνατότητα. Μόλις ενεργοποιηθεί, μπορείτε να χρησιμοποιήσετε ιδιωτικές διευθύνσεις δικτύου στις ρυθμίσεις του Leo.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "Το όνομα του μοντέλου όπως θα πρέπει να εμφανίζεται στο αίτημα για το πλαίσιο εξυπηρέτησης, π.χ. phi-3 (λάβετε υπόψη ότι αν αυτό το όνομα δεν ταιριάζει ακριβώς με αυτό που αναμένεται από το πλαίσιο εξυπηρέτησης, η  ενσωμάτωση δεν θα λειτουργήσει).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Επιλέξτε το Premium";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Ο Leo είναι προς το παρόν απενεργοποιημένος μέσω των σημαιών χαρακτηριστικών. Για να ενεργοποιήσετε ξανά το Leo, επισκεφθείτε το brave://flags και ενεργοποιήστε το.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Disabled";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Ο Leo δεν είναι προς το παρόν διαθέσιμος σε λειτουργία ιδιωτικής περιήγησης. Για να χρησιμοποιήσετε τον Leo, βγείτε από τη λειτουργία ιδιωτικής περιήγησης και δοκιμάστε ξανά.";

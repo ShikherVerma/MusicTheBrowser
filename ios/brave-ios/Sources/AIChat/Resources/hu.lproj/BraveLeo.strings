@@ -91,9 +91,6 @@
 /* The label for the custom model name field in the custom model form */
 "aichat.customModelFormLabelFieldTitle" = "Címke";
 
-/* The error message shown when trying to use a private network address, explaining why it's blocked and how to enable it */
-"aichat.customModelFormPrivateEndpointErrorMessage" = "A megadott cím úgy tűnik, hogy egy privát hálózatról származik – például az Ön routeréről vagy egy helyi szerverről. A Brave automatikusan blokkolja ezeket az Ön biztonsága érdekében, de engedélyezheti őket, ha biztos abban, hogy biztonságos.\n\nA folytatáshoz látogasson el a brave://flags/ oldalra, keressen rá a \"brave-ai-chat-allow-private-ips\" kifejezésre, és engedélyezze a funkciót. Az engedélyezés után privát hálózati címeket használhat a Leo beállításaiban.";
-
 /* The footer text explaining what the model request name is used for and providing an example */
 "aichat.customModelFormRequestNameFieldFooter" = "A modell neve abban a formában, ahogyan a kiszolgáló keretrendszerhez küldött kérésben meg kell jelennie, pl. phi-3 (vegye figyelembe, hogy ha ez a név nem egyezik meg pontosan azzal, amit a kiszolgáló keretrendszer elvár, az integráció nem fog működni).";
 
@@ -138,12 +135,6 @@
 
 /* The button title for opening paywall screen */
 "aichat.goPremiumButtonTitle" = "Prémium előfizetés";
-
-/* The message that shows in an alert, to let the user know the 'Leo' feature is disabled, and explains how to re-enable the feature. */
-"aichat.leoDisabledMessageDescription" = "Leo jelenleg le van tiltva a funkciójelzőkkel. A Leo újbóli engedélyezéséhez kérjük, látogasson el a brave://flags oldalra, és engedélyezze.";
-
-/* The title that shows in an alert when the Leo/AI-Chat feature is disabled. */
-"aichat.leoDisabledMessageTitle" = "Leo Disabled";
 
 /* The message that shows in an alert, to let the user know the 'Leo' feature is disabled in private browsing mode. */
 "aichat.leoDisabledPrivateBrowsingMessageDescription" = "Leo jelenleg nem érhető el a Privát böngészés módban. A Leo használatához kérjük, lépjen ki a Privát böngészési módból, és próbálja meg újra.";
