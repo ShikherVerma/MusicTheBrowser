@@ -200,6 +200,12 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
   /// offline download. No onboarding, no popover, no prompt.
   func autoAddToPlaylist(tab: (any TabState)?, item: PlaylistInfo) {
     // Fair Music Browser v2: "Keeping in Music…", then "Kept in Music" when the copy completes.
+    var item = item
+    // Fair Music Browser: a page that keeps one media element for many songs reuses its tag;
+    // each kept song needs its own id (downloads and the player key on it).
+    if PlaylistItem.itemExists(uuid: item.tagId) {
+      item.tagId = UUID().uuidString
+    }
     fairBrowse.willAutoAdd(item)
     addToPlaylist(item: item) { [weak self] didAddItem in
       guard let self = self else { return }

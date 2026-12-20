@@ -143,7 +143,14 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
             let delegate = self.delegate
           else { return }
 
-          if PlaylistItem.itemExists(pageSrc: item.pageSrc) {
+          // Fair Music Browser: one page can play many songs (album pages, players that keep one
+          // <audio>). A saved page only means "this song" when the media is a stream (blob/data,
+          // resolved from the page later) or the same media URL; another real media URL on the
+          // same page is a new song.
+          if PlaylistItem.itemExists(pageSrc: item.pageSrc)
+            && (!delegate.confirmsAutoAdd || Self.isPageResolvedMedia(item.src)
+              || PlaylistItem.itemExists(mediaSrc: item.src))
+          {
             // Item already exists, so just update the database with new token or URL.
             // Music Browser: never write a player ad's media over a saved item.
             self.evaluateAdState { [weak self] isAdShowing in
@@ -223,7 +230,8 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
         currentPageSrc: tab.visibleURL?.absoluteString,
         isAdShowing: isAdShowing,
         existsByMediaSrc: PlaylistItem.itemExists(mediaSrc: item.src),
-        existsByPageSrc: PlaylistItem.itemExists(pageSrc: item.pageSrc)
+        existsByPageSrc: Self.isPageResolvedMedia(item.src)
+          && PlaylistItem.itemExists(pageSrc: item.pageSrc)
       )
       // Fair Music Browser v2: a saved or already-saved song is kept for this page.
       self.pageMediaTracker.gateResolved(action, pageSrc: candidate.pageSrc)
@@ -240,6 +248,12 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
         self.delegate?.autoAddToPlaylist(tab: tab, item: item)
       }
     }
+  }
+
+  /// Fair Music Browser: media that is re-resolved from its page (MSE/blob streams such as video
+  /// sites), so the page URL identifies the song.
+  static func isPageResolvedMedia(_ src: String) -> Bool {
+    src.hasPrefix("blob:") || src.hasPrefix("data:") || src.hasPrefix("mediasource:")
   }
 
   private func cancelPendingAutoAdd() {
