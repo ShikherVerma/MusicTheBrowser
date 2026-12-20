@@ -9,6 +9,7 @@ import BraveShared
 import BraveStrings
 import Combine
 import Data
+import DesignSystem
 import Foundation
 import MediaPlayer
 import OrderedCollections
@@ -42,12 +43,10 @@ public final class PlayerModel: ObservableObject {
     setupPlayerKeyPathObservation()
     setupPlayerNotifications()
     setupPictureInPictureKeyPathObservation()
-    setupRemoteCommandCenterHandlers()
     setupPlaylistManagerObservation()
 
     Task { @MainActor in
       await updateSystemPlayer()
-      UIApplication.shared.beginReceivingRemoteControlEvents()
     }
 
     // FIXME: Maybe only set this before first playback
@@ -66,9 +65,11 @@ public final class PlayerModel: ObservableObject {
     DispatchQueue.global().async {
       try? AVAudioSession.sharedInstance().setActive(false)
     }
-    MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-    Task { @MainActor in
-      UIApplication.shared.endReceivingRemoteControlEvents()
+    if ownsNowPlaying {
+      MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+      Task { @MainActor in
+        UIApplication.shared.endReceivingRemoteControlEvents()
+      }
     }
   }
 
@@ -150,6 +151,26 @@ public final class PlayerModel: ObservableObject {
 
   // MARK: - Player Controls
 
+  // The web player and the library share Control Center. A paused library must not
+  // publish delayed KVO/artwork updates or consume commands meant for the page.
+  private var ownsNowPlaying = false
+  private var remoteTargets: Set<AnyCancellable> = []
+  private var resumeAfterInterruption = false
+  @MainActor private var preparationID = UUID()
+
+  @MainActor public func yieldToPage() {
+    preparationID = UUID()
+    isLoadingStreamingURL = false
+    resumeAfterInterruption = false
+    player.pause()  // Also cancels an AVPlayer waiting to buffer.
+    guard ownsNowPlaying else { return }
+    ownsNowPlaying = false
+    systemPlayerArtworkFetchTask?.cancel()
+    remoteTargets.removeAll()
+    MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    UIApplication.shared.endReceivingRemoteControlEvents()
+  }
+
   func play() {
     if isPlaying {
       return
@@ -169,6 +190,15 @@ public final class PlayerModel: ObservableObject {
     }
     if let uuid = selectedItemUUID {
       PlaylistItem.updateLastPlayedDate(uuid: uuid, date: .now)
+    }
+    if !ownsNowPlaying {
+      ownsNowPlaying = true
+      setupRemoteCommandCenterHandlers()
+      Task { @MainActor [weak self] in
+        guard let self, ownsNowPlaying else { return }
+        UIApplication.shared.beginReceivingRemoteControlEvents()
+        await updateSystemPlayer(loadArtwork: true)
+      }
     }
     player.play()
   }
@@ -222,9 +252,11 @@ public final class PlayerModel: ObservableObject {
   ) {
     switch type {
     case .began:
+      resumeAfterInterruption = ownsNowPlaying && player.rate > 0
       pause()
     case .ended:
-      if let options, options.contains(.shouldResume) {
+      defer { resumeAfterInterruption = false }
+      if resumeAfterInterruption, let options, options.contains(.shouldResume) {
         play()
       }
     @unknown default:
@@ -620,6 +652,9 @@ public final class PlayerModel: ObservableObject {
     playImmediately: Bool
   ) async {
     guard let item = selectedItem else { return }
+    let request = UUID()
+    preparationID = request
+    isLoadingStreamingURL = false
     duration = .unknown
     var playerItemToReplace: AVPlayerItem?
     if let cachedData = item.cachedData {
@@ -629,6 +664,7 @@ public final class PlayerModel: ObservableObject {
         }.value
       }
     }
+    guard request == preparationID, item.id == selectedItemID else { return }
     if playerItemToReplace == nil,
       Reachability.shared.status.connectionType == .offline
     {
@@ -655,6 +691,7 @@ public final class PlayerModel: ObservableObject {
         // in pip, since setting the item to nil during pip will cause it to close.
         await updateCurrentItem(nil)
       }
+      guard request == preparationID else { return }
       isLoadingStreamingURL = true
       do {
         let newItem = try await mediaStreamer.loadMediaStreamingAsset(.init(item: item))
@@ -664,6 +701,7 @@ public final class PlayerModel: ObservableObject {
           }.value
         }
       } catch {
+        guard request == preparationID else { return }
         if isPictureInPictureActive {
           // Can't show any error in PiP, so skip to the next item
           await playNextItem()
@@ -684,11 +722,13 @@ public final class PlayerModel: ObservableObject {
           )
         }
       }
+      guard request == preparationID else { return }
       isLoadingStreamingURL = false
     }
     let resumeFromLastTimePlayed = Preferences.Playlist.playbackLeftOff.value
     if let playerItem = playerItemToReplace {
       if let (_, _, duration) = try? await playerItem.asset.load(.isPlayable, .tracks, .duration) {
+        guard request == preparationID else { return }
         self.duration = itemDurationForAssetDuration(duration)
         // Update the PlaylistItem's duration if its missing
         if item.duration.isZero, case .seconds(let timeInterval) = self.duration, timeInterval > 0 {
@@ -696,16 +736,18 @@ public final class PlayerModel: ObservableObject {
           PlaylistItem.updateItem(.init(item: item))
         }
       }
+      guard request == preparationID, item.id == selectedItemID else { return }
       if playImmediately {
         pause()
       }
       await updateCurrentItem(playerItem)
+      guard request == preparationID else { return }
       if let initialOffset {
         await seek(to: initialOffset, accurately: true)
       } else if resumeFromLastTimePlayed {
         await seek(to: item.lastPlayedOffset, accurately: true)
       }
-      if playImmediately {
+      if playImmediately, request == preparationID {
         play()
       }
     }
@@ -751,8 +793,9 @@ public final class PlayerModel: ObservableObject {
       forName: AVPlayerItem.didPlayToEndTimeNotification,
       object: nil,
       queue: .main
-    ) { [weak self] _ in
-      guard let self else { return }
+    ) { [weak self] notification in
+      guard let self, ownsNowPlaying, let ended = notification.object as? AVPlayerItem,
+        ended === currentItem else { return }
       MainActor.assumeIsolated {
         if self.selectedItem != nil {
           // Reset the play time of the item that just finished
@@ -958,6 +1001,7 @@ extension AVPlayer {
 
 extension PlayerModel {
   @MainActor private func updateSystemPlayer(loadArtwork: Bool = false) async {
+    guard ownsNowPlaying else { return }
     guard let selectedItem else {
       MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
       return
@@ -965,14 +1009,16 @@ extension PlayerModel {
 
     let mediaType: MPNowPlayingInfoMediaType =
       await currentItem?.isVideoTrackAvailable == true ? .video : .audio
+    guard ownsNowPlaying, selectedItem.id == selectedItemID else { return }
+    let parts = FairTitle.split(selectedItem.name)
     let nowPlayingInfo: [String: Any] = [
       MPNowPlayingInfoPropertyAssetURL: selectedItem.pageSrc.asURL as Any,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
       MPNowPlayingInfoPropertyMediaType: mediaType.rawValue,
-      MPNowPlayingInfoPropertyPlaybackRate: playbackSpeed.rate,
-      MPMediaItemPropertyArtist: selectedItem.pageSrc.asURL?.baseDomain ?? selectedItem.pageSrc,
+      MPNowPlayingInfoPropertyPlaybackRate: player.rate,
+      MPMediaItemPropertyArtist: parts.name ?? selectedItem.pageSrc.asURL?.baseDomain ?? "",
       MPMediaItemPropertyPlaybackDuration: duration.seconds ?? 0,
-      MPMediaItemPropertyTitle: selectedItem.name,
+      MPMediaItemPropertyTitle: parts.title,
     ]
 
     MPRemoteCommandCenter.shared().do {
@@ -1038,7 +1084,7 @@ extension PlayerModel {
       center.changePlaybackRateCommand,
       center.changePlaybackPositionCommand,
     ]
-    cancellables.formUnion(
+    remoteTargets.formUnion(
       commands.map {
         $0.addCancellableTarget { [weak self] event in
           self?.handleControlCenterCommand(event) ?? .noSuchContent
@@ -1050,6 +1096,7 @@ extension PlayerModel {
   private func handleControlCenterCommand(
     _ event: MPRemoteCommandEvent
   ) -> MPRemoteCommandHandlerStatus {
+    guard ownsNowPlaying else { return .noSuchContent }
     let center: MPRemoteCommandCenter = .shared()
     switch event.command {
     case center.pauseCommand:

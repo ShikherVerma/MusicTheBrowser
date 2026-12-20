@@ -363,7 +363,7 @@ final class FairBrowseController {
     miniPlayerModel = model
     guard let model else { return }
     let host = UIHostingController(
-      rootView: FairMiniPlayer(playerModel: model) { [weak self] in
+      rootView: FairMiniPlayer(playerModel: model, inBrowse: true) { [weak self] in
         FairMusicLaunch.opensNowPlaying = true
         self?.openMusic(nil)
       }
@@ -387,7 +387,7 @@ final class FairBrowseController {
   /// hides the mini player. The library never resumes by itself; the mini player returns when
   /// Music is next opened and closed.
   func pageMediaDidStartPlaying() {
-    PlaylistCoordinator.shared.pauseAllPlayback()
+    PlaylistCoordinator.shared.playerModel?.yieldToPage()
     guard !isMiniPlayerYieldedToPage else { return }
     isMiniPlayerYieldedToPage = true
     refreshMiniPlayer()

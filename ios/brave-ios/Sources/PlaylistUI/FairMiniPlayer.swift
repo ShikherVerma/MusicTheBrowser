@@ -29,14 +29,16 @@ extension PlayerModel {
 /// A tap on its body calls `onOpen` (Now Playing).
 public struct FairMiniPlayer: View {
   @ObservedObject var playerModel: PlayerModel
+  private let inBrowse: Bool
   var onOpen: () -> Void
 
   @ObservedObject private var session = FairPlaybackSession.shared
   @State private var currentTime: TimeInterval = 0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-  public init(playerModel: PlayerModel, onOpen: @escaping () -> Void) {
+  public init(playerModel: PlayerModel, inBrowse: Bool = false, onOpen: @escaping () -> Void) {
     self.playerModel = playerModel
+    self.inBrowse = inBrowse
     self.onOpen = onOpen
   }
 
@@ -46,7 +48,7 @@ public struct FairMiniPlayer: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      if playerModel.fairShowsMiniPlayer, let selectedItem {
+      if playerModel.fairShowsMiniPlayer, !inBrowse || playerModel.isPlaying, let selectedItem {
         bar(for: selectedItem)
       }
     }
