@@ -68,6 +68,9 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   private var pendingAutoAddWork: DispatchWorkItem?
   // Fair Music Browser v2: what the gate kept, for the page-media lane.
   private var pageMediaTracker = PlaylistPageMediaTracker()
+  /// Fair Music Browser: only media the user actually listened to is kept. Media that is merely
+  /// on the page (preload, muted autoplay) waits until the page plays audibly.
+  private var pagePlayedAudibly = false
 
   init(tab: some TabState, delegate: PlaylistTabHelperDelegate?) {
     self.tab = tab
@@ -203,6 +206,11 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     pendingAutoAddWork = nil
     guard tab != nil, let item = pendingAutoAddItem else {
       cancelPendingAutoAdd()
+      return
+    }
+    guard pagePlayedAudibly else {
+      // Fair Music Browser: nothing has been heard on this page yet; check again later.
+      scheduleAutoAddDeadline()
       return
     }
     let candidate = PlaylistAutoAddGate.Candidate(src: item.src, pageSrc: item.pageSrc)
@@ -358,6 +366,7 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     let pageSrc = tab.visibleURL?.absoluteString
     switch event.kind {
     case .playing:
+      pagePlayedAudibly = true
       delegate.pageMediaDidStartPlaying(tab: tab)
     case .played:
       guard
@@ -387,11 +396,16 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   }
 
   func tabDidUpdateURL(_ tab: some TabState) {
+    // Fair Music Browser: a fragment-only change is the same page; keep what was heard.
+    let samePage = url?.withoutFragment == tab.visibleURL?.withoutFragment
     url = tab.visibleURL
     if autoAddGate.pageDidChange(to: tab.visibleURL?.absoluteString) {
       cancelPendingAutoAdd()
     }
     pageMediaTracker.pageDidChange(to: tab.visibleURL?.absoluteString)
+    if !samePage {
+      pagePlayedAudibly = false
+    }
     delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
   }
 
