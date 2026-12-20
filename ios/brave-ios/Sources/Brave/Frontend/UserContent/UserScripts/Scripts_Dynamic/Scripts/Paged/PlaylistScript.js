@@ -530,8 +530,53 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
   // MARK: -----------------------------
 
+  // Discard only ad schedules on a recognized player response. By the first
+  // media event WebKit may already have published the ad as Now Playing.
+  function setupPlayerAdFilter() {
+    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(location.hostname)) return;
+    function filter(value) {
+      try {
+        const player = value?.playerResponse ?? value;
+        if (!player?.videoDetails?.videoId || !player.playabilityStatus) return value;
+        const keys = ['adPlacements', 'adSlots', 'playerAds'].filter(key => Array.isArray(player[key]));
+        if (!keys.length) return value;
+        const content = { ...player };
+        for (const key of keys) delete content[key];
+        return player === value ? content : { ...value, playerResponse: content };
+      } catch {
+        return value;
+      }
+    }
+
+    // Mobile navigation parses player data from text as well as Response.json.
+    // Let the original decoder own parsing, exceptions and body consumption.
+    const parse = JSON.parse;
+    JSON.parse = function(text, reviver) {
+      const value = parse.apply(this, arguments);
+      return !reviver && typeof text === 'string' && text.includes('"videoDetails"') ? filter(value) : value;
+    };
+    const json = Response.prototype.json;
+    Response.prototype.json = function() {
+      const result = json.apply(this, arguments);
+      return this.url.startsWith(location.origin + '/youtubei/v1/player') ? result.then(filter) : result;
+    };
+
+    // The first watch page may use an inline assignment instead of a request.
+    if (!Object.getOwnPropertyDescriptor(window, 'ytInitialPlayerResponse')) {
+      Object.defineProperty(window, 'ytInitialPlayerResponse', {
+        configurable: true,
+        set(value) {
+          Object.defineProperty(window, 'ytInitialPlayerResponse', {
+            value: filter(value), writable: true, enumerable: true, configurable: true,
+          });
+        },
+      });
+    }
+  }
+
   function setupWatchPage() {
     if (!watchHost) return;
+    setupPlayerAdFilter();
     const style = document.createElement('style');
     style.textContent = `
       ytm-open-app-button-renderer, ytm-app-promo-renderer, ytm-promoted-sparkles-web-renderer,
@@ -568,9 +613,19 @@ window.__firefox__.includeOnce("Playlist", function($) {
       'button[aria-label="Skip ad" i]', '.ad-skip-button',
     ].join(',');
     let skipTimer;
+    let mutedAd;
     function skipAd() {
       clearTimeout(skipTimer);
       const player = document.querySelector('.html5-video-player.ad-showing, .html5-video-player.ad-interrupting, #movie_player.ad-showing, #movie_player.ad-interrupting');
+      if (!player && mutedAd) {
+        mutedAd.muted = false;
+        mutedAd = null;
+      }
+      const ad = player?.querySelector('video');
+      if (ad && !ad.muted) {
+        mutedAd = ad;
+        ad.muted = true;
+      }
       for (const skip of document.querySelectorAll(skipSelector)) {
         if (!skip.disabled && skip.getClientRects().length) {
           skip.click();
@@ -581,8 +636,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       // A mobile break can stop before `playing`, or leave a static end card
       // with no further timeupdates. Keep looking while the break is marked.
       skipTimer = setTimeout(skipAd, 350);
-      const ad = player.querySelector('video');
-      if (ad && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
+      if (ad?.readyState > 0 && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
         ad.currentTime = ad.duration;
       }
     }
