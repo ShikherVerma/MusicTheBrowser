@@ -1240,13 +1240,6 @@ public class BrowserViewController: UIViewController {
       braveCore.localState.set(false, forPath: kMetricsReportingEnabled)
     }
 
-    // Schedule Default Browser Local Notification
-    // If notification is not already scheduled or
-    // an external URL opened in Brave (which indicates Brave is set as default)
-    if !Preferences.DefaultBrowserIntro.defaultBrowserNotificationScheduled.value {
-      scheduleDefaultBrowserNotification()
-    }
-
     privateModeCancellable = privateBrowsingManager
       .$isPrivateBrowsing
       .removeDuplicates()
@@ -1325,67 +1318,6 @@ public class BrowserViewController: UIViewController {
   }
 
   public static let defaultBrowserNotificationId = "defaultBrowserNotification"
-
-  private func scheduleDefaultBrowserNotification() {
-    // Music Browser: no notification permission prompts or reminders.
-    Self.cancelScheduleDefaultBrowserNotification()
-    if true { return }
-    if BraveOriginServiceFactory.get(profile: profileController.profile)?.isPurchased() == true {
-      Self.cancelScheduleDefaultBrowserNotification()
-      return
-    }
-
-    let center = UNUserNotificationCenter.current()
-
-    center.requestAuthorization(options: [.provisional, .alert, .sound, .badge]) { granted, error in
-      if let error = error {
-        Logger.module.error(
-          "Failed to request notifications permissions: \(error.localizedDescription, privacy: .public)"
-        )
-        return
-      }
-
-      if !granted {
-        Logger.module.info("Not authorized to schedule a notification")
-        return
-      }
-
-      center.getPendingNotificationRequests { requests in
-        if requests.contains(where: { $0.identifier == Self.defaultBrowserNotificationId }) {
-          // Already has one scheduled no need to schedule again.
-          return
-        }
-
-        let content = UNMutableNotificationContent().then {
-          $0.title = Strings.DefaultBrowserCallout.notificationTitle
-          $0.body = Strings.DefaultBrowserCallout.notificationBody
-        }
-
-        let timeToShow = AppConstants.isOfficialBuild ? 2.hours : 2.minutes
-        let timeTrigger = UNTimeIntervalNotificationTrigger(
-          timeInterval: timeToShow,
-          repeats: false
-        )
-
-        let request = UNNotificationRequest(
-          identifier: Self.defaultBrowserNotificationId,
-          content: content,
-          trigger: timeTrigger
-        )
-
-        center.add(request) { error in
-          if let error = error {
-            Logger.module.error(
-              "Failed to add notification: \(error.localizedDescription, privacy: .public)"
-            )
-            return
-          }
-
-          Preferences.DefaultBrowserIntro.defaultBrowserNotificationScheduled.value = true
-        }
-      }
-    }
-  }
 
   static func cancelScheduleDefaultBrowserNotification() {
     let center = UNUserNotificationCenter.current()
