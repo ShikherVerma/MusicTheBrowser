@@ -17,6 +17,14 @@ public enum FairTitle {
   /// whole). Trailing "(Official Video)", "(Lyrics)", "(4K Remaster)"… are dropped for display.
   public static func split(_ rawTitle: String) -> (title: String, name: String?) {
     var trimmed = rawTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+    // Some labels put the performer after a video credit, not before the song.
+    // Do not reverse ordinary artist-first titles that contain a hyphen.
+    if let credit = trimmed.range(of: #"\s+[\(\[](?i:official|lyrical|music video|lyrics)[^\)\]]*[\)\]] - "#, options: .regularExpression) {
+      let song = trimmed[..<credit.lowerBound].trimmingCharacters(in: .whitespaces)
+      let credits = trimmed[credit.upperBound...].components(separatedBy: " | ")
+      let performer = credits.first == "Unplugged" ? credits.dropFirst().first : credits.first
+      if let performer, !performer.isEmpty, !song.isEmpty { return (song, performer) }
+    }
     while let range = trimmed.range(
       of: suffixPattern,
       options: [.regularExpression, .caseInsensitive]

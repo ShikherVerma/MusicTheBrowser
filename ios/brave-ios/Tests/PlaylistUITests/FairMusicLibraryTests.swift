@@ -28,6 +28,13 @@ final class FairMusicLibraryTests: XCTestCase {
     XCTAssertEqual(FairTitle.split("A - B - C").name, nil)
   }
 
+  func testVideoCreditBeforePerformer() {
+    let parts = FairTitle.split("Dooron Dooron (Official Video) - Paresh Pahuja | Shiv")
+    XCTAssertEqual(parts.title, "Dooron Dooron")
+    XCTAssertEqual(parts.name, "Paresh Pahuja")
+    XCTAssertEqual(FairTitle.split("Dooron Dooron (Lyrical Video) - Unplugged | Paresh Pahuja | Shiv").name, "Paresh Pahuja")
+  }
+
   func testTitleWithoutASplitHasNoName() {
     for raw in ["Gymnopédie No. 1", "Op. 28 - No. 4", "– Chopin", "Nocturne – ", ""] {
       let parts = FairTitle.split(raw)

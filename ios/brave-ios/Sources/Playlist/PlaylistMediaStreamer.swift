@@ -124,6 +124,13 @@ public class PlaylistMediaStreamer {
         throw PlaybackError.cannotLoadMedia
       }
 
+      // Re-resolution finds a fresh stream, not metadata: the hidden player may
+      // still have duration 0 or the previous page title when its source arrives.
+      if PlaylistInfo.watchPage(url) != nil {
+        newItem.name = item.name
+        newItem.pageTitle = item.pageTitle
+        if item.duration > 0 { newItem.duration = item.duration }
+      }
       newItem.pageSrc = item.pageSrc
       newItem.dateAdded = item.dateAdded
       newItem.tagId = item.tagId
