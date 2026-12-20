@@ -212,7 +212,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     AppState.shared.uptimeMonitor.beginMonitoring()
 
     appDelegate.receivedURLs = nil
-    UNUserNotificationCenter.current().setBadgeCount(0)
 
     if let browserViewController = scene.browserViewController {
       Preferences.AppState.backgroundedCleanly.value = false
@@ -462,17 +461,8 @@ extension SceneDelegate {
       object: nil
     )
 
-    let originService = BraveOriginServiceFactory.get(profile: profileState.profile)
-    Task {
-      // This is early enough in the app lifetime that we need to explicitly call
-      // `checkPurchaseState` rather than simply read `isPurchased` as it wont yet be cached.
-      let isOriginPurchased = await originService?.checkPurchaseState() ?? false
-      if isOriginPurchased {
-        PrivacyReportsManager.cancelNotification()
-      } else {
-        PrivacyReportsManager.scheduleNotification(debugMode: !AppConstants.isOfficialBuild)
-      }
-    }
+    // Music Browser doesn't schedule weekly reports or badges. Notification
+    // service IPC can otherwise block the main actor during scene connection.
     PrivacyReportsManager.consolidateData()
     PrivacyReportsManager.scheduleProcessingBlockedRequests(
       isPrivateBrowsing: browserViewController.privateBrowsingManager.isPrivateBrowsing
