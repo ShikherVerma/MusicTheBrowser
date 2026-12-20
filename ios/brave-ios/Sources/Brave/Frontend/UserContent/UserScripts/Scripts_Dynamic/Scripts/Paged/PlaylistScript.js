@@ -596,6 +596,15 @@ window.__firefox__.includeOnce("Playlist", function($) {
             player.getPlayerState?.() !== 5 || player.getVideoData?.()?.video_id !== lastPlayingID ||
             player.classList.contains('ad-showing')) return;
         lastPlayingID = null;
+        // Re-enter via the actual playlist row so the mobile site restores its
+        // controls and queue as well as the video element.
+        for (const link of document.querySelectorAll('ytm-playlist-panel-video-renderer a[href]')) {
+          const url = new URL(link.href);
+          if (url.origin === location.origin && url.pathname === '/watch' && url.searchParams.get('v') === id) {
+            link.click();
+            return;
+          }
+        }
         player.loadVideoById?.(id);
       }, 2500);
     }
