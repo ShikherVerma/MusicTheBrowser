@@ -715,6 +715,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // cued on the previous ID with no media. Retry only that empty transition;
     // an ordinary pause or a track with decoded metadata is not a failure.
     let lastPlayingID;
+    let wasAudible = false;
     let recoveryTimer;
     // Restore sound only on the immediate retry of a previously audible Mix.
     // Keep the marker on this one history entry and remove it before page code runs.
@@ -733,6 +734,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
         player.unMute?.();
         event.target.muted = false;
       }
+      wasAudible = !event.target.muted && event.target.volume > 0;
+    }, true);
+    document.addEventListener('volumechange', event => {
+      const player = document.getElementById('movie_player');
+      const video = event.target;
+      if (!player?.contains(video) || video.paused || video.readyState < 2 ||
+          player.classList.contains('ad-showing') || watchID() !== lastPlayingID) return;
+      wasAudible = !video.muted && video.volume > 0;
     }, true);
     function retryEmptyTransition(previous, allowBufferRetry) {
       // Don't race an in-flight get_watch or undo a cancellation/HTTP error
@@ -750,14 +759,17 @@ window.__firefox__.includeOnce("Playlist", function($) {
       // it a longer grace period; never restart an already playing stream.
       if (state === 3 && current === id) {
         if (!allowBufferRetry) {
-          recoveryTimer = setTimeout(() => retryEmptyTransition(previous, true), 3000);
+          // The first check already waited 500 ms. Keep the longer grace on
+          // silent starts; an audible switch has already interrupted a song.
+          const delay = wasAudible && !video.muted && video.volume > 0 ? 1000 : 3000;
+          recoveryTimer = setTimeout(() => retryEmptyTransition(previous, true), delay);
           return;
         }
       } else if (!staleCue) return;
       lastPlayingID = null;
       // A same-URL row tap is ignored and loadVideoById leaves the mobile
       // controls detached. Reload the selected URL, retaining its list/index.
-      if (!video.muted && video.volume > 0) {
+      if (wasAudible && !video.muted && video.volume > 0) {
         history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
       }
       location.reload();
