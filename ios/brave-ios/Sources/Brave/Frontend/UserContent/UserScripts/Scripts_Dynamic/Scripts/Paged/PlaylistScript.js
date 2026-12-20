@@ -421,9 +421,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
         .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
       const artist = String(session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
       if (!title || /^YouTube(?: Music)?$/i.test(title)) return null;
+      // A hyphen alone doesn't say which side is the artist. Preserve the
+      // published credit and only remove an exact duplicate from the title.
+      let song = title;
+      if (artist && title.startsWith(artist + ' - ')) song = title.slice(artist.length + 3);
+      else if (artist && title.endsWith(' - ' + artist)) song = title.slice(0, -artist.length - 3);
       tagNode(node);
       return {
-        name: artist && !title.includes(' - ') ? `${title} – ${artist}` : title,
+        name: artist ? `${song} – ${artist}` : title,
         src: node.currentSrc || node.src, pageSrc: location.href, pageTitle: title,
         duration: clamp_duration(node.duration), mimeType: isVideoNode(node) ? 'video' : 'audio',
         detected: true, tagId: node.$<tagUUID>, invisible: false

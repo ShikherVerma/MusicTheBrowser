@@ -17,13 +17,14 @@ public enum FairTitle {
   /// whole). Trailing "(Official Video)", "(Lyrics)", "(4K Remaster)"… are dropped for display.
   public static func split(_ rawTitle: String) -> (title: String, name: String?) {
     var trimmed = rawTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-    // Some labels put the performer after a video credit, not before the song.
-    // Do not reverse ordinary artist-first titles that contain a hyphen.
-    if let credit = trimmed.range(of: #"\s+[\(\[](?i:official|lyrical|music video|lyrics)[^\)\]]*[\)\]] - "#, options: .regularExpression) {
-      let song = trimmed[..<credit.lowerBound].trimmingCharacters(in: .whitespaces)
-      let credits = trimmed[credit.upperBound...].components(separatedBy: " | ")
-      let performer = credits.first == "Unplugged" ? credits.dropFirst().first : credits.first
-      if let performer, !performer.isEmpty, !song.isEmpty { return (song, performer) }
+    // The explicit page credit wins over guesses based on punctuation.
+    var credit: String?
+    if let range = trimmed.range(of: separator, options: .backwards) {
+      let title = trimmed[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
+      let name = trimmed[range.upperBound...].trimmingCharacters(in: .whitespaces)
+      guard !title.isEmpty, !name.isEmpty else { return (trimmed, nil) }
+      trimmed = title
+      credit = name
     }
     while let range = trimmed.range(
       of: suffixPattern,
@@ -31,18 +32,19 @@ public enum FairTitle {
     ), range.lowerBound != trimmed.startIndex {
       trimmed = String(trimmed[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
     }
-    if let range = trimmed.range(of: separator, options: .backwards) {
-      let title = trimmed[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
-      let name = trimmed[range.upperBound...].trimmingCharacters(in: .whitespaces)
-      guard !title.isEmpty, !name.isEmpty else { return (trimmed, nil) }
-      return (title, name)
-    }
+    if let credit { return (trimmed, credit) }
     let hyphen = " - "
     if let range = trimmed.range(of: hyphen),
       trimmed.range(of: hyphen, range: range.upperBound..<trimmed.endIndex) == nil
     {
       let name = trimmed[..<range.lowerBound].trimmingCharacters(in: .whitespaces)
       let title = trimmed[range.upperBound...].trimmingCharacters(in: .whitespaces)
+      // Older saves may have only a title and a trailing credit line.
+      if let suffix = name.range(of: suffixPattern, options: [.regularExpression, .caseInsensitive]),
+        suffix.lowerBound != name.startIndex, !title.isEmpty
+      {
+        return (String(name[..<suffix.lowerBound]), title)
+      }
       if !name.isEmpty, !title.isEmpty, name.rangeOfCharacter(from: .decimalDigits) == nil {
         return (title, name)
       }
