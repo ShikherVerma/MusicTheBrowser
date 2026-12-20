@@ -33,9 +33,9 @@ enum FairNotKeptReason: Equatable {
 final class FairBrowseController {
   /// The free sample song page (DESIGN Q1). Until it is live the first-run button is hidden and
   /// the empty address field takes the blue instead.
-  static let samplePageLive = false
+  static let samplePageLive = true
   static let samplePageURL = URL(
-    string: "https://shikherverma.com/fairapps/fairmusicbrowser/sample"
+    string: "https://shikherverma.com/fairapps/fairmusicbrowser/listen/"
   )!
 
   let dock: FairBrowseDock

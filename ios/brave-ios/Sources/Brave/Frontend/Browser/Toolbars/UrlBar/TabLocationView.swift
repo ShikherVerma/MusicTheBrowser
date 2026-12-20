@@ -123,10 +123,11 @@ class TabLocationView: UIView {
     if !secureContentState.shouldDisplayWarning {
       // Consider reader mode
       secureContentStateButton.configuration = secureContentStateButtonConfiguration
-      readerModeButton.isHidden = readerModeState == .unavailable
+      // Fair Music Browser: the field shows only the lock, the host and the kept status (UX gate 2).
+      readerModeButton.isHidden = true
 
       // Consider brave translate
-      translateButton.isHidden = translationState == .unavailable
+      translateButton.isHidden = true
       return
     }
 

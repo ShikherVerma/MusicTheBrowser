@@ -6,8 +6,8 @@ import SwiftUI
 /// Fair Music Browser v2: the free sample page (DESIGN Q1). Its links stay hidden until the
 /// page is live on the site.
 enum FairMusicSample {
-  static let isLive = false
-  static let url = URL(string: "https://shikherverma.com/fairapps/fairmusicbrowser/sample")!
+  static let isLive = true
+  static let url = URL(string: "https://shikherverma.com/fairapps/fairmusicbrowser/listen/")!
 }
 
 /// Fair Music Browser v2: Browse-side actions Music can trigger, from `PlaylistRootView.Delegate`.

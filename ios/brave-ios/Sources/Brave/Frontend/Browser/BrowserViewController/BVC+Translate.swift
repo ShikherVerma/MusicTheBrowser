@@ -20,6 +20,8 @@ extension BrowserViewController: BraveTranslateScriptHandlerDelegate {
   }
 
   func canShowTranslateOnboarding(tab: some TabState) -> Bool {
+    // Fair Music Browser: no feature onboarding popovers (UX gate 2).
+    if true { return false }
     guard let selectedTab = tabManager.selectedTab, tab === selectedTab else {
       return false
     }

@@ -17,6 +17,17 @@ final class FairMusicLibraryTests: XCTestCase {
     XCTAssertEqual(nested.name, "Bach")
   }
 
+  func testVideoSiteTitlesPutTheArtistInTheNameLine() {
+    let parts = FairTitle.split(
+      "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)"
+    )
+    XCTAssertEqual(parts.title, "Never Gonna Give You Up")
+    XCTAssertEqual(parts.name, "Rick Astley")
+    XCTAssertEqual(FairTitle.split("Carefree (Lyrics)").title, "Carefree")
+    XCTAssertNil(FairTitle.split("Carefree (Lyrics)").name)
+    XCTAssertEqual(FairTitle.split("A - B - C").name, nil)
+  }
+
   func testTitleWithoutASplitHasNoName() {
     for raw in ["Gymnopédie No. 1", "Op. 28 - No. 4", "– Chopin", "Nocturne – ", ""] {
       let parts = FairTitle.split(raw)
