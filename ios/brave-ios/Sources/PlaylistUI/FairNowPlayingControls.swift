@@ -59,9 +59,12 @@ struct FairNowPlayingView<Artwork: View>: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
+          // Keep the transport in place when the next title wraps to two lines.
+          Spacer(minLength: 0)
           controls
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { controlsHeight = $0 }
         }
+        .frame(minHeight: proxy.size.height)
         .padding(.horizontal, 16)
       }
       .scrollBounceBehavior(.basedOnSize)
