@@ -595,10 +595,22 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // a paused or buffering track with a source must be left alone.
     let lastPlayingID;
     let recoveryTimer;
+    // Restore sound only on the immediate retry of a previously audible Mix.
+    // Keep the marker on this one history entry and remove it before page code runs.
+    let resume = history.state?.fairRetry;
+    if (resume) {
+      const { fairRetry, ...state } = history.state;
+      history.replaceState(state, '');
+    }
     document.addEventListener('playing', event => {
       const player = document.getElementById('movie_player');
       if (!player?.contains(event.target) || player.classList.contains('ad-showing')) return;
       lastPlayingID = player.getVideoData?.()?.video_id || watchID();
+      if (resume?.id === lastPlayingID && resume?.until > Date.now()) {
+        resume = null;
+        player.unMute?.();
+        event.target.muted = false;
+      }
     }, true);
     function checkTransition() {
       if (!lastPlayingID) return;
@@ -611,16 +623,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
             player.getPlayerState?.() !== 5 || player.getVideoData?.()?.video_id !== lastPlayingID ||
             player.classList.contains('ad-showing')) return;
         lastPlayingID = null;
-        // Re-enter via the actual playlist row so the mobile site restores its
-        // controls and queue as well as the video element.
-        for (const link of document.querySelectorAll('ytm-playlist-panel-video-renderer a[href]')) {
-          const url = new URL(link.href);
-          if (url.origin === location.origin && url.pathname === '/watch' && url.searchParams.get('v') === id) {
-            link.click();
-            return;
-          }
+        // A same-URL row tap is ignored and loadVideoById leaves the mobile
+        // controls detached. Reload the selected URL, retaining its list/index.
+        if (!video.muted && video.volume > 0) {
+          history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
         }
-        player.loadVideoById?.(id);
+        location.reload();
       }, 2500);
     }
     document.addEventListener('emptied', checkTransition, true);
