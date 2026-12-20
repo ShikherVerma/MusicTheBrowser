@@ -1,7 +1,7 @@
 diff --git a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm b/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
 --- a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
 +++ b/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.mm
-@@ -3,6 +3,34 @@
+@@ -3,6 +3,31 @@
  // found in the LICENSE file.
  
  #import "ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetcher.h"
@@ -9,9 +9,6 @@ diff --git a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetc
 +#include "build/build_config.h"
 +
 +#if BUILDFLAG(IS_IOS)
-+
-+BASE_FEATURE(kVariationsExperimentalCorpus, base::FEATURE_DISABLED_BY_DEFAULT);
-+BASE_FEATURE(kVariationsRestrictDogfood, base::FEATURE_DISABLED_BY_DEFAULT);
 +
 +@implementation IOSChromeVariationsSeedFetcher
 +
@@ -36,7 +33,7 @@ diff --git a/ios/chrome/browser/variations/model/ios_chrome_variations_seed_fetc
  
  #import <string>
  #import <string_view>
-@@ -333,3 +361,5 @@
+@@ -333,3 +358,5 @@
  }
  
  @end
