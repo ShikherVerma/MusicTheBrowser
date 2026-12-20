@@ -349,7 +349,12 @@ public class Migration {
       }
       // Default url bar location for new users is bottom
       Preferences.General.isUsingBottomBar.value = true
-      Preferences.Playlist.firstLoadAutoPlay.value = true
+    }
+
+    // Music opens the library, not the last played song. Undo Brave’s first-run
+    // override on existing installs as well as leaving new installs opted out.
+    if Preferences.Playlist.firstLoadAutoPlay.value {
+      Preferences.Playlist.firstLoadAutoPlay.value = false
     }
   }
 
