@@ -395,7 +395,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
         if (/\bad[-_](?:showing|interrupting|playing)\b/i.test(parent.className)) hints.ad = parent;
         if (watchHost && typeof parent.getVideoData === 'function') {
           hints.player = parent;
-          if (readMetadata) hints.data = parent.getVideoData();
+          if (readMetadata) {
+            const { video_id, title, author } = parent.getVideoData() ?? {};
+            if (typeof video_id === 'string' && typeof title === 'string') {
+              hints.data = { video_id, title, author: typeof author === 'string' ? author : '' };
+            }
+          }
           break;
         }
       }
