@@ -370,9 +370,9 @@ extension BrowserViewController: TabDelegate {
     _ tab: some TabState,
     shouldBlockUniversalLinksForRequest request: URLRequest
   ) -> Bool {
-    let isYouTubeLoad = request.mainDocumentURL?.isYouTubeURL ?? false
+    let isYouTubeLoad = request.url?.isYouTubeURL == true || request.mainDocumentURL?.isYouTubeURL == true
     if tab.isPrivate || !Preferences.General.followUniversalLinks.value
-      || (Preferences.General.keepYouTubeInBrave.value && isYouTubeLoad)
+      || isYouTubeLoad
     {
       return true
     }

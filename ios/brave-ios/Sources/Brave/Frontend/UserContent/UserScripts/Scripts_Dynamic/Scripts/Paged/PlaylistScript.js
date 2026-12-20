@@ -530,6 +530,46 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
   // MARK: -----------------------------
 
+  function setupWatchPage() {
+    if (window !== window.top || !/^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname)) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      ytm-open-app-button-renderer, ytm-app-promo-renderer, ytm-promoted-sparkles-web-renderer,
+      ytm-ad-slot-renderer, ytd-ad-slot-renderer, ytm-companion-ad-renderer,
+      ytm-promoted-video-renderer, ytm-mealbar-promo-renderer, ytmusic-mealbar-promo-renderer,
+      .mobile-topbar-header .open-app-button, .ytmOpenAppButtonHost,
+      .ytp-ad-overlay-container, .ytp-ad-image-overlay, #masthead-ad {display:none!important}`;
+    function installStyle() { (document.head || document.documentElement).appendChild(style); }
+    if (document.documentElement) installStyle();
+    else document.addEventListener('DOMContentLoaded', installStyle, {once: true});
+
+    // Shields handles requests. If a player still enters an ad break, prefer
+    // its own skip control and only seek the ad inside the marked player.
+    function skipAd() {
+      const player = document.querySelector('#movie_player.ad-showing, #movie_player.ad-interrupting');
+      if (!player) return;
+      const skip = player.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button');
+      if (skip && !skip.disabled && skip.getClientRects().length) {
+        skip.click();
+        return;
+      }
+      const ad = player.querySelector('video');
+      if (ad && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
+        ad.currentTime = ad.duration;
+      }
+    }
+    document.addEventListener('playing', skipAd, true);
+    document.addEventListener('timeupdate', skipAd, true);
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[href]');
+      if (link && /^(?:youtube|vnd.youtube|youtubemusic|intent):$/i.test(link.protocol)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  }
+
+  setupWatchPage();
   setupLongPress();
   setupDetector();
   setupTagNode();
