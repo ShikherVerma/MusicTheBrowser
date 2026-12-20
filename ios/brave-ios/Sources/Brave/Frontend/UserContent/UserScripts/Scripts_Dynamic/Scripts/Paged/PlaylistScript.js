@@ -387,7 +387,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     }
 
     function isAdShowing() {
-      return !!document.querySelector('.ad-showing, .ad-interrupting');
+      return !!document.querySelector('.ad-showing, .ad-interrupting, .ytp-ad-player-overlay, .ytm-ad-player-overlay, ytm-player-ads-renderer .ad-showing');
     }
 
     const watchHost = window === window.top &&
@@ -538,21 +538,36 @@ window.__firefox__.includeOnce("Playlist", function($) {
       ytm-ad-slot-renderer, ytd-ad-slot-renderer, ytm-companion-ad-renderer,
       ytm-promoted-video-renderer, ytm-mealbar-promo-renderer, ytmusic-mealbar-promo-renderer,
       .mobile-topbar-header .open-app-button, .ytmOpenAppButtonHost,
+      ytm-topbar-menu-button-renderer:has([aria-label="Open App" i]),
+      [aria-label="Open App" i], [aria-label="Open in app" i], ytm-open-app-button,
+      .mobile-topbar-header a[href^="vnd.youtube:"], ytm-app-promo-box-renderer,
       .ytp-ad-overlay-container, .ytp-ad-image-overlay, #masthead-ad {display:none!important}`;
     function installStyle() { (document.head || document.documentElement).appendChild(style); }
     if (document.documentElement) installStyle();
     else document.addEventListener('DOMContentLoaded', installStyle, {once: true});
 
+    // The mobile header also renders the promotion as an unlabelled button.
+    function hideAppPrompt() {
+      for (const button of document.querySelectorAll('header button, header a, ytm-mobile-topbar-renderer button, ytm-mobile-topbar-renderer a, .mobile-topbar-header button')) {
+        if (/^open (?:in )?app$/i.test(button.textContent.trim())) {
+          button.style.setProperty('display', 'none', 'important');
+        }
+      }
+    }
+    document.addEventListener('DOMContentLoaded', hideAppPrompt, {once: true});
+    document.addEventListener('playing', hideAppPrompt, true);
+    document.addEventListener('yt-navigate-finish', hideAppPrompt);
+
     // Shields handles requests. If a player still enters an ad break, prefer
     // its own skip control and only seek the ad inside the marked player.
     function skipAd() {
-      const player = document.querySelector('#movie_player.ad-showing, #movie_player.ad-interrupting');
-      if (!player) return;
-      const skip = player.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button');
+      const player = document.querySelector('.html5-video-player.ad-showing, .html5-video-player.ad-interrupting, #movie_player.ad-showing, #movie_player.ad-interrupting');
+      const skip = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, .ytp-ad-skip-button-container button, ytm-skip-ad-button-renderer button, button[aria-label="Skip ad" i]');
       if (skip && !skip.disabled && skip.getClientRects().length) {
         skip.click();
         return;
       }
+      if (!player) return;
       const ad = player.querySelector('video');
       if (ad && !ad.seeking && Number.isFinite(ad.duration) && ad.duration > 0 && !ad.ended) {
         ad.currentTime = ad.duration;
