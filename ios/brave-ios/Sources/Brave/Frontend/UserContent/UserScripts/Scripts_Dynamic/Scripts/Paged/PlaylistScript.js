@@ -607,15 +607,20 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // WebKit can lose the connection while the mobile site has already cued a
   // new URL. Keep its original promise alive for one read-only transport retry.
   function setupWatchRetry() {
-    let generation = 0;
+    // Music requests player and queue data in parallel. Only a newer read of
+    // the same kind supersedes the outstanding one.
+    const latest = new Map();
     const fetch = window.fetch;
     if (typeof fetch !== 'function' || typeof Request !== 'function') return;
     window.fetch = function(input, options) {
-      let retry;
+      let retry, endpoint;
       try {
         const url = new URL(input instanceof Request ? input.url : input, location.href);
         const method = (options?.method || input?.method || 'GET').toUpperCase();
-        if (url.origin === location.origin && method === 'POST' && url.pathname === '/youtubei/v1/get_watch' &&
+        endpoint = url.pathname;
+        const allowed = endpoint === '/youtubei/v1/get_watch' || (location.hostname === 'music.youtube.com' &&
+          (endpoint === '/youtubei/v1/next' || endpoint === '/youtubei/v1/player'));
+        if (url.origin === location.origin && method === 'POST' && allowed &&
             !(options?.body instanceof ReadableStream)) {
           // Snapshot the exact URL, method, headers, body and abort signal.
           // Reusing a mutable options object could replay a different request.
@@ -625,11 +630,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
         return fetch.apply(this, arguments);
       }
       if (!retry) return fetch.apply(this, arguments);
-      const current = ++generation;
+      const current = Symbol();
+      latest.set(endpoint, current);
       // The site commits history in the same turn as the request.
       let route;
       queueMicrotask(() => { route = location.href; });
-      const active = () => current === generation && !retry.signal.aborted && location.href === route;
+      const active = () => latest.get(endpoint) === current && !retry.signal.aborted && location.href === route;
       return fetch.apply(this, arguments).catch(async error => {
         if (!active() || error?.name !== 'TypeError' || error.message !== 'Load failed') throw error;
         await new Promise(resolve => setTimeout(resolve, 400));
