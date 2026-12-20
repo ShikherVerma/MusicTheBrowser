@@ -388,13 +388,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
   // Optional page hints only. Playback, Media Session and saving must still
   // work with a plain media element and no recognizable player or ad markup.
-  function watchHints(media, readMetadata = false) {
-    if (!watchHost) return {};
+  function mediaHints(media, readMetadata = false) {
     const hints = {};
     try {
       for (let parent = media.parentElement; parent; parent = parent.parentElement) {
         if (/\bad[-_](?:showing|interrupting|playing)\b/i.test(parent.className)) hints.ad = parent;
-        if (typeof parent.getVideoData === 'function') {
+        if (watchHost && typeof parent.getVideoData === 'function') {
           hints.player = parent;
           if (readMetadata) hints.data = parent.getVideoData();
           break;
@@ -414,7 +413,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
     // Read metadata when the song has played, not when a SPA preloads its URL.
     function watchInfo(node, id) {
-      const { data } = watchHints(node, true);
+      const { data } = mediaHints(node, true);
       if (data?.video_id && data.video_id !== id) return null;
       const session = navigator.mediaSession?.metadata;
       const title = String(session?.title || data?.title || document.title || '')
@@ -490,7 +489,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
         let now = node.currentTime;
         const id = watchID();
         const source = node.currentSrc || node.src;
-        const inAd = id && watchHints(node).ad;
+        const inAd = mediaHints(node).ad;
         if (id !== state.id || source !== state.source || inAd) {
           state.id = id;
           state.source = source;
@@ -653,7 +652,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     }
     const breaks = new WeakMap();
     function skip(media) {
-      const { ad } = watchHints(media);
+      const { ad } = mediaHints(media);
       const state = breaks.get(media);
       if (!ad) {
         if (!state) return;
@@ -690,18 +689,18 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // Leave the site's own track commands alone if no queue API is available.
     document.addEventListener('playing', ({target: video}) => {
       const id = watchID();
-      if (!(video instanceof HTMLMediaElement) || !id || watchHints(video).ad) return;
+      if (!(video instanceof HTMLMediaElement) || !id || mediaHints(video).ad) return;
       active = video;
       const session = navigator.mediaSession;
       if (!session?.setActionHandler) return;
       const actions = { play: () => video.play()?.catch(() => {}), pause: () => video.pause() };
-      const { player } = watchHints(video);
+      const { player } = mediaHints(video);
       if (typeof player?.nextVideo === 'function') actions.nexttrack = () => player.nextVideo();
       if (typeof player?.previousVideo === 'function') actions.previoustrack = () => player.previousVideo();
       for (const [name, perform] of Object.entries(actions)) {
         try {
           session.setActionHandler(name, () => {
-            if (active === video && watchID() === id && !watchHints(video).ad) perform();
+            if (active === video && watchID() === id && !mediaHints(video).ad) perform();
           });
         } catch { /* WebKit may not expose all transport actions. */ }
       }
