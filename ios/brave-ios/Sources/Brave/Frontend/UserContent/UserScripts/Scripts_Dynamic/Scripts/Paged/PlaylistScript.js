@@ -590,6 +590,30 @@ window.__firefox__.includeOnce("Playlist", function($) {
       document.addEventListener(event, skipAd, true);
     }
 
+    // WebKit owns Now Playing for web audio. Route system controls to the
+    // current watch player, not an AVPlayer or a video from a previous SPA page.
+    function installWatchControls() {
+      const session = navigator.mediaSession;
+      if (!session?.setActionHandler || !watchID()) return;
+      const actions = {
+        play: (_, video) => video.play()?.catch(() => {}),
+        pause: (_, video) => video.pause(),
+        nexttrack: player => player.nextVideo?.(),
+        previoustrack: player => player.previousVideo?.(),
+      };
+      for (const [name, perform] of Object.entries(actions)) {
+        try {
+          session.setActionHandler(name, () => {
+            const player = document.getElementById('movie_player');
+            const video = player?.querySelector('video');
+            if (video && watchID() && !player.classList.contains('ad-showing')) perform(player, video);
+          });
+        } catch (error) {
+          if (error.name !== 'NotSupportedError') throw error;
+        }
+      }
+    }
+
     // On a failed mobile Mix switch the URL advances but the player stays
     // cued on the previous ID with no media. Retry only that empty transition;
     // a paused or buffering track with a source must be left alone.
@@ -606,6 +630,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       const player = document.getElementById('movie_player');
       if (!player?.contains(event.target) || player.classList.contains('ad-showing')) return;
       lastPlayingID = player.getVideoData?.()?.video_id || watchID();
+      installWatchControls();
       if (resume?.id === lastPlayingID && resume?.until > Date.now()) {
         resume = null;
         player.unMute?.();
