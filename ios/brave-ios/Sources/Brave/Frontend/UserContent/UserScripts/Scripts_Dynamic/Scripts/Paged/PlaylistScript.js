@@ -484,6 +484,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
         state.reported = false;
         state.isProtected = false;
       });
+      // Assigning src reports a candidate before its duration is known. Refresh
+      // the same direct source once WebKit has the content metadata.
+      node.addEventListener('loadedmetadata', () => {
+        if (!watchID() && node.src && node.currentSrc === node.src && !mediaHints(node).ad &&
+            Number.isFinite(node.duration) && node.duration > 0) {
+          notifyNode(node, isVideoNode(node) ? 'video' : 'audio', true, false);
+        }
+      });
       node.addEventListener('encrypted', () => {
         state.isProtected = true;
       });
