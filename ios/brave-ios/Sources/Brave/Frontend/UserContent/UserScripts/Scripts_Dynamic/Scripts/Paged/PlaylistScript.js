@@ -589,18 +589,17 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
   // WebKit can lose the connection while the mobile site has already cued a
   // new URL. Keep its original promise alive for one read-only transport retry.
-  let watchRequest;
   function setupWatchRetry() {
+    let generation = 0;
     const fetch = window.fetch;
     if (typeof fetch !== 'function' || typeof Request !== 'function') return;
     window.fetch = function(input, options) {
-      let url, retry;
+      let retry;
       try {
-        url = new URL(input instanceof Request ? input.url : input, location.href);
+        const url = new URL(input instanceof Request ? input.url : input, location.href);
         const method = (options?.method || input?.method || 'GET').toUpperCase();
-        const page = method === 'GET' && url.pathname === '/watch';
-        const api = method === 'POST' && /^\/youtubei\/v1\/(?:get_watch|player|next)$/.test(url.pathname);
-        if (url.origin === location.origin && (page || api) && !(options?.body instanceof ReadableStream)) {
+        if (url.origin === location.origin && method === 'POST' && url.pathname === '/youtubei/v1/get_watch' &&
+            !(options?.body instanceof ReadableStream)) {
           // Snapshot the exact URL, method, headers, body and abort signal.
           // Reusing a mutable options object could replay a different request.
           retry = new Request(input instanceof Request ? input.clone() : url, options);
@@ -609,21 +608,16 @@ window.__firefox__.includeOnce("Playlist", function($) {
         return fetch.apply(this, arguments);
       }
       if (!retry) return fetch.apply(this, arguments);
-      const mobileWatch = url.pathname === '/youtubei/v1/get_watch';
-      const request = {};
-      if (mobileWatch) watchRequest = request;
+      const current = ++generation;
       // The site commits history in the same turn as the request.
-      queueMicrotask(() => { request.route = location.href; });
-      const active = () => !retry.signal.aborted && location.href === request.route &&
-        (!mobileWatch || watchRequest === request);
+      let route;
+      queueMicrotask(() => { route = location.href; });
+      const active = () => current === generation && !retry.signal.aborted && location.href === route;
       return fetch.apply(this, arguments).catch(async error => {
         if (!active() || error?.name !== 'TypeError' || error.message !== 'Load failed') throw error;
         await new Promise(resolve => setTimeout(resolve, 400));
         if (!active()) throw error;
         return fetch.call(this, retry);
-      }).then(response => {
-        if (watchRequest === request && response.ok) watchRequest = null;
-        return response;
       });
     };
   }
@@ -686,16 +680,13 @@ window.__firefox__.includeOnce("Playlist", function($) {
   }
 
   function setupWatchPage() {
-    let active, playingID, audible, timer;
-    let resume = history.state?.fairRetry;
-    if (resume) {
-      const { fairRetry, ...state } = history.state;
-      history.replaceState(state, '');
-    }
-
+    let active;
     // Use the media that actually played, not a selector, queue item or preview.
     // Leave the site's own track commands alone if no queue API is available.
-    function controls(video) {
+    document.addEventListener('playing', ({target: video}) => {
+      const id = watchID();
+      if (!(video instanceof HTMLMediaElement) || !id || watchHints(video).ad) return;
+      active = video;
       const session = navigator.mediaSession;
       if (!session?.setActionHandler) return;
       const actions = { play: () => video.play()?.catch(() => {}), pause: () => video.pause() };
@@ -705,50 +696,11 @@ window.__firefox__.includeOnce("Playlist", function($) {
       for (const [name, perform] of Object.entries(actions)) {
         try {
           session.setActionHandler(name, () => {
-            if (active === video && playingID && watchID() === playingID && !watchHints(video).ad) perform();
+            if (active === video && watchID() === id && !watchHints(video).ad) perform();
           });
         } catch { /* WebKit may not expose all transport actions. */ }
       }
-    }
-    document.addEventListener('playing', ({target: media}) => {
-      if (!(media instanceof HTMLMediaElement) || !watchID() || watchHints(media).ad) return;
-      clearTimeout(timer);
-      active = media;
-      playingID = watchID();
-      if (resume?.id === playingID && resume.until > Date.now()) {
-        resume = null;
-        media.muted = false;
-      }
-      audible = !media.muted && media.volume > 0;
-      controls(media);
     }, true);
-    document.addEventListener('volumechange', ({target: media}) => {
-      if (media === active && !media.paused && media.readyState >= 2 && !watchHints(media).ad) {
-        audible = !media.muted && media.volume > 0;
-      }
-    }, true);
-
-    // A switch can lose the media connection even after the watch response
-    // succeeds. Never restart a pause, seek, loaded track or a pending request.
-    function checkTransition({target: media}) {
-      if (!playingID || media !== active) return;
-      clearTimeout(timer);
-      const previous = playingID;
-      function recover() {
-        const id = watchID();
-        if (!id || id === previous || previous !== playingID || active !== media || media.isConnected === false ||
-            watchRequest?.route === location.href || media.readyState !== 0 || media.currentTime > 0 ||
-            media.paused || media.seeking || media.error || watchHints(media).ad) return;
-        playingID = null;
-        if (audible && !media.muted && media.volume > 0) {
-          history.replaceState({ ...history.state, fairRetry: { id, until: Date.now() + 15000 } }, '');
-        }
-        location.reload();
-      }
-      timer = setTimeout(recover, audible ? 1500 : 3500);
-    }
-    document.addEventListener('waiting', checkTransition, true);
-    document.addEventListener('emptied', checkTransition, true);
   }
 
   setupLongPress();
