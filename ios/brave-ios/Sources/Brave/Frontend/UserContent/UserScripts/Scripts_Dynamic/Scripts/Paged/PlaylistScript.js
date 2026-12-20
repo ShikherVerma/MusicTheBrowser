@@ -575,9 +575,51 @@ window.__firefox__.includeOnce("Playlist", function($) {
     }
   }
 
+  // WebKit can lose the connection while the mobile site has already cued a
+  // new URL. Keep its original promise alive for one read-only transport retry.
+  let watchRequest;
+  function setupWatchRetry() {
+    if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(location.hostname)) return;
+    const fetch = window.fetch;
+    window.fetch = function(input, options) {
+      let url, retry;
+      try {
+        url = new URL(input instanceof Request ? input.url : input, location.href);
+        const method = (options?.method || input?.method || 'GET').toUpperCase();
+        const page = method === 'GET' && url.pathname === '/watch';
+        const api = method === 'POST' && /^\/youtubei\/v1\/(?:get_watch|player|next)$/.test(url.pathname);
+        if (url.origin === location.origin && (page || api) && !(options?.body instanceof ReadableStream)) {
+          // Snapshot the exact URL, method, headers, body and abort signal.
+          // Reusing a mutable options object could replay a different request.
+          retry = new Request(input instanceof Request ? input.clone() : url, options);
+        }
+      } catch {
+        return fetch.apply(this, arguments);
+      }
+      if (!retry) return fetch.apply(this, arguments);
+      const mobileWatch = url.pathname === '/youtubei/v1/get_watch';
+      const request = {};
+      if (mobileWatch) watchRequest = request;
+      // The site commits history in the same turn as the request.
+      queueMicrotask(() => { request.route = location.href; });
+      const active = () => !retry.signal.aborted && location.href === request.route &&
+        (!mobileWatch || watchRequest === request);
+      return fetch.apply(this, arguments).catch(async error => {
+        if (!active() || error?.name !== 'TypeError' || error.message !== 'Load failed') throw error;
+        await new Promise(resolve => setTimeout(resolve, 400));
+        if (!active()) throw error;
+        return fetch.call(this, retry);
+      }).then(response => {
+        if (watchRequest === request && response.ok) watchRequest = null;
+        return response;
+      });
+    };
+  }
+
   function setupWatchPage() {
     if (!watchHost) return;
     setupPlayerAdFilter();
+    setupWatchRetry();
     const style = document.createElement('style');
     style.textContent = `
       ytm-open-app-button-renderer, ytm-app-promo-renderer, ytm-promoted-sparkles-web-renderer,
@@ -693,7 +735,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
       }
     }, true);
     function retryEmptyTransition(previous, allowBufferRetry) {
-      if (lastPlayingID !== previous) return;
+      // Don't race an in-flight get_watch or undo a cancellation/HTTP error
+      // by reloading that URL. A later navigation may still use the fallback.
+      if (lastPlayingID !== previous || watchRequest?.route === location.href) return;
       const id = watchID();
       const player = document.getElementById('movie_player');
       const video = player?.querySelector('video');
