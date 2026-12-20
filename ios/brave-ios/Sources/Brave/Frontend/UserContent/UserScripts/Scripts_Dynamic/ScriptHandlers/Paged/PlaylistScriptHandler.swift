@@ -61,6 +61,9 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
     if let body = message.body as? [String: Any],
       let event = PlaylistPageMediaEvent(scriptMessageBody: body)
     {
+      if message.frameInfo.isMainFrame, event.kind == .played, body["src"] != nil {
+        tab.playlist?.confirmWatchPlayback(body, event: event)
+      }
       tab.playlist?.processPageMediaEvent(event)
       return
     }

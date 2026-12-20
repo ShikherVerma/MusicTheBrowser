@@ -139,6 +139,18 @@ public struct PlaylistInfo: Codable, Identifiable, Hashable, Equatable {
     return lhs.pageSrc == rhs.pageSrc && lhs.tagId == rhs.tagId
   }
 
+  /// Mix, autoplay, timestamp and host changes do not change a watch video's identity.
+  public static func watchPage(_ url: URL?) -> String? {
+    guard let url, let host = url.host?.lowercased(),
+      ["m.youtube.com", "www.youtube.com", "youtube.com", "music.youtube.com"].contains(host),
+      url.path == "/watch", ["https", "http"].contains(url.scheme ?? ""),
+      let id = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+        .first(where: { $0.name == "v" })?.value,
+      id.range(of: #"^[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil
+    else { return nil }
+    return "https://m.youtube.com/watch?v=\(id)"
+  }
+
   public static func fixSchemelessURLs(src: String, pageSrc: String) -> String {
     if src.hasPrefix("//") {
       return "\(URL(string: pageSrc)?.scheme ?? ""):\(src)"

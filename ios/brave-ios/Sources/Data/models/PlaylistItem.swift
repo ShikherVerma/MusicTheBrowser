@@ -336,6 +336,15 @@ final public class PlaylistItem: NSManagedObject, CRUD, Identifiable {
     ) ?? []
   }
 
+  /// Include older saves made before watch URLs were normalized. Check the parsed
+  /// video ID, not just a substring that could occur in another playlist parameter.
+  public static func savedWatchItem(canonicalPage: String) -> PlaylistItem? {
+    let matches = PlaylistItem.all(
+      where: NSPredicate(format: "pageSrc CONTAINS %@", "v=" + canonicalPage.suffix(11))
+    )
+    return matches?.first { PlaylistInfo.watchPage(URL(string: $0.pageSrc)) == canonicalPage }
+  }
+
   public static func getItems(pageSrc: String) -> [PlaylistItem] {
     return PlaylistItem.all(where: NSPredicate(format: "pageSrc == %@", pageSrc)) ?? []
   }

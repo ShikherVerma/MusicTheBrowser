@@ -390,10 +390,39 @@ window.__firefox__.includeOnce("Playlist", function($) {
       return !!document.querySelector('.ad-showing, .ad-interrupting');
     }
 
-    function postPlayback(event, node, state) {
+    const watchHost = window === window.top &&
+      /^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname);
+
+    function watchID() {
+      return watchHost && location.pathname === '/watch'
+        ? new URLSearchParams(location.search).get('v') : null;
+    }
+
+    // Read metadata when the song has played, not when a SPA preloads its URL.
+    function watchInfo(node, id) {
+      const player = document.getElementById('movie_player');
+      if (player && !player.contains(node)) return null;
+      const data = player?.getVideoData?.();
+      if (data?.video_id && data.video_id !== id) return null;
+      const session = navigator.mediaSession?.metadata;
+      const title = (data?.title || session?.title || document.title)
+        .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
+      const artist = (data?.author || session?.artist || '').replace(/ - Topic$/, '').trim();
+      if (!title || /^YouTube(?: Music)?$/i.test(title)) return null;
+      tagNode(node);
+      return {
+        name: artist && !title.includes(' - ') ? `${title} – ${artist}` : title,
+        src: node.currentSrc || node.src, pageSrc: location.href, pageTitle: title,
+        duration: clamp_duration(node.duration), mimeType: isVideoNode(node) ? 'video' : 'audio',
+        detected: true, tagId: node.$<tagUUID>, invisible: false
+      };
+    }
+
+    function postPlayback(event, node, state, info = {}) {
       $(function() {
         $.postNativeMessage('$<message_handler>', {
           "securityToken": SECURITY_TOKEN,
+          ...info,
           "fairPlayback": event,
           "isProtected": state.isProtected || !!(node.mediaKeys || node.webkitKeys),
           "isUserStarted": navigator.userActivation ? navigator.userActivation.hasBeenActive : true,
@@ -418,6 +447,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
         state.isSounding = isSounding;
       }
 
+      updateSounding();
       node.addEventListener('playing', updateSounding);
       node.addEventListener('volumechange', updateSounding);
       node.addEventListener('pause', () => {
@@ -441,11 +471,21 @@ window.__firefox__.includeOnce("Playlist", function($) {
       });
       node.addEventListener('timeupdate', () => {
         let now = node.currentTime;
-        if (node.paused || node.seeking) {
+        const id = watchID();
+        const source = node.currentSrc || node.src;
+        if (id !== state.id || source !== state.source || isAdShowing()) {
+          state.id = id;
+          state.source = source;
+          state.seconds = 0;
+          state.lastTime = null;
+          state.reported = false;
+          if (isAdShowing()) return;
+        }
+        if (node.paused || node.seeking || !isAudible(node)) {
           state.lastTime = now;
           return;
         }
-        if (state.lastTime !== null && isAudible(node) && !isAdShowing()) {
+        if (state.lastTime !== null) {
           let delta = now - state.lastTime;
           // A jump (seek, new source) isn't playback.
           if (delta > 0 && delta < 2) {
@@ -454,8 +494,10 @@ window.__firefox__.includeOnce("Playlist", function($) {
         }
         state.lastTime = now;
         if (!state.reported && state.seconds >= playedReportSeconds) {
+          const info = id ? watchInfo(node, id) : {};
+          if (!info) return;
           state.reported = true;
-          postPlayback("played", node, state);
+          postPlayback("played", node, state, info);
         }
       });
       node.addEventListener('ended', () => {
@@ -472,6 +514,11 @@ window.__firefox__.includeOnce("Playlist", function($) {
       if (event.target instanceof HTMLMediaElement) {
         watch(event.target);
       }
+    }, true);
+
+    // Native autoplay and restored pages can miss the original play event.
+    window.addEventListener('playing', event => {
+      if (event.target instanceof HTMLMediaElement) watch(event.target);
     }, true);
 
     let play = HTMLMediaElement.prototype.play;

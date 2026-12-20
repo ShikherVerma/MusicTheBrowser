@@ -75,6 +75,8 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
     // `tab` is nil when closed, along with the `.none` state and nil `item`
     guard let tab = tab else { return }
 
+    if let item, let watch = PlaylistInfo.watchPage(URL(string: item.pageSrc)),
+      watch != PlaylistInfo.watchPage(tab.visibleURL) { return }
     if tab === tabManager.selectedTab {
       tab.playlistItemState = state
       tab.playlistItem = item
@@ -290,7 +292,9 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
   ) {
     PlaylistP3A.recordUsage()
     // Music Browser: page rewrites can produce a new tag while a media save is in flight.
-    let reservationID = item.src.isEmpty ? "page:" + item.pageSrc : "media:" + item.src
+    let watchPage = PlaylistInfo.watchPage(URL(string: item.pageSrc))
+    let reservationID = watchPage.map { "page:" + $0 }
+      ?? (item.src.isEmpty ? "page:" + item.pageSrc : "media:" + item.src)
 
     let addItemToPlaylist = {
       [weak self] (
@@ -339,7 +343,7 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
       // Music Browser: dedupe before the count gate, including menu/toolbar adds.
       if PlaylistItem.itemExists(uuid: item.tagId)
         || PlaylistItem.itemExists(pageSrc: item.pageSrc)
-        || PlaylistItem.itemExists(mediaSrc: item.src)
+        || (watchPage == nil && PlaylistItem.itemExists(mediaSrc: item.src))
       {
         updatePlaylistURLBar(tab: tabManager.selectedTab, state: .existingItem, item: item)
         completion?(false)

@@ -100,6 +100,9 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     // If this URL is blocked from Playlist support, hide the add button.
     // YouTube swaps home/search/watch in-place, so also clear any prior state.
     let pageURL = tab.visibleURL ?? url
+    // A watch page can preload the next track and reuse the same video for ads.
+    // Only the audible reporter can identify the element that actually played.
+    if delegate?.confirmsAutoAdd == true, PlaylistInfo.watchPage(pageURL) != nil { return }
     if isPlaylistBlocked(pageURL) {
       DispatchQueue.main.async { [weak self] in
         self?.delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
@@ -390,6 +393,25 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
         }
       }
     }
+  }
+
+  func confirmWatchPlayback(_ body: [String: Any], event: PlaylistPageMediaEvent) {
+    guard let tab, let delegate, delegate.confirmsAutoAdd,
+      Preferences.Playlist.autoAddDetectedMedia.value, !isPlaylistBlocked(tab.visibleURL),
+      event.kind == .played, event.isAudible, !event.isProtected,
+      event.playedSeconds >= PlaylistAutoAddGate.autoAddConfirmDelay,
+      var item = PlaylistInfo.from(dictionary: body), !item.src.isEmpty,
+      let scheme = URL(string: item.src)?.scheme, ["https", "blob"].contains(scheme),
+      let canonical = PlaylistInfo.watchPage(tab.visibleURL),
+      PlaylistInfo.watchPage(URL(string: item.pageSrc)) == canonical
+    else { return }
+    item.pageSrc = canonical
+    if let existing = PlaylistItem.savedWatchItem(canonicalPage: canonical) {
+      delegate.updatePlaylistURLBar(tab: tab, state: .existingItem, item: PlaylistInfo(item: existing))
+    } else {
+      delegate.autoAddToPlaylist(tab: tab, item: item)
+    }
+    pageMediaTracker.gateResolved(.add, pageSrc: tab.visibleURL?.absoluteString ?? canonical)
   }
 
   /// Receives a media item detected by `PlaylistJavaScriptFeature`. The payload
