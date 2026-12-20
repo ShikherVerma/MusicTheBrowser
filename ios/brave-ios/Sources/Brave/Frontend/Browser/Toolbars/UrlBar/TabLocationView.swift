@@ -93,8 +93,11 @@ class TabLocationView: UIView {
       && secureContentState != .mixedContent
 
     switch secureContentState {
-    case .localhost, .secure:
+    case .localhost:
       break
+    case .secure:
+      configuration.baseForegroundColor = UIColor(braveSystemName: .iconSecondary)
+      configuration.image = UIImage(braveSystemNamed: "leo.lock.plain")
     case .invalidCertificate:
       configuration.baseForegroundColor = UIColor(braveSystemName: .systemfeedbackErrorIcon)
       if isTitleVisible {
@@ -123,6 +126,9 @@ class TabLocationView: UIView {
     if !secureContentState.shouldDisplayWarning {
       // Consider reader mode
       secureContentStateButton.configuration = secureContentStateButtonConfiguration
+      if case .secure = secureContentState, url?.scheme == "https" {
+        secureContentStateButton.isHidden = false
+      }
       // Fair Music Browser: the field shows only the lock, the host and the kept status (UX gate 2).
       readerModeButton.isHidden = true
 

@@ -17,6 +17,7 @@ import SwiftUI
 struct PlaylistContentView: View {
   @ObservedObject var playerModel: PlayerModel
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dismiss) private var dismiss
   @Environment(\.isFullScreen) private var isFullScreen
   @Environment(\.toggleFullScreen) private var toggleFullScreen
@@ -142,7 +143,7 @@ struct PlaylistContentView: View {
       } toolbar: {
         if showsNowPlaying, let selectedItem {
           FairNowPlayingBar(model: playerModel, selectedItem: selectedItem) {
-            withAnimation(.snappy) { isNowPlayingPresented = false }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isNowPlayingPresented = false }
           }
         } else {
           libraryToolbar
@@ -161,6 +162,9 @@ struct PlaylistContentView: View {
     }
     .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .all)
     // Fair Music Browser v2: the library follows the system; Now Playing is always dark.
+    .transformEnvironment(\.colorScheme) { scheme in
+      if showsNowPlaying || isFullScreen { scheme = .dark }
+    }
     .preferredColorScheme(showsNowPlaying || isFullScreen ? .dark : nil)
     .task {
       await playerModel.prepareItemQueue()
@@ -265,7 +269,7 @@ struct PlaylistContentView: View {
     }
     .onChange(of: selectedItemID) { _, newValue in
       if newValue == nil {
-        withAnimation(.snappy) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
           isNowPlayingPresented = false
         }
         playerModel.stop()
@@ -312,11 +316,11 @@ extension PlaylistContentView {
     .onScrollGeometryChange(for: Bool.self) { geometry in
       geometry.contentOffset.y + geometry.contentInsets.top > max(44, libraryHeaderHeight - 64)
     } action: { _, isCollapsed in
-      withAnimation(.snappy) { isLibraryHeaderCollapsed = isCollapsed }
+      withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isLibraryHeaderCollapsed = isCollapsed }
     }
     .safeAreaInset(edge: .bottom, spacing: 0) {
       FairMiniPlayer(playerModel: playerModel) {
-        withAnimation(.snappy) { isNowPlayingPresented = true }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isNowPlayingPresented = true }
       }
     }
     .background(Color(braveSystemName: .pageBackground))

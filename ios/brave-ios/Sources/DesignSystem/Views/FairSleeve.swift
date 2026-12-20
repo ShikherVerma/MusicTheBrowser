@@ -64,6 +64,18 @@ public struct FairSleeve: View {
       let side = min(proxy.size.width, proxy.size.height)
       let index = Self.paletteIndex(for: title)
       Color("fair_sleeve_\(index)", bundle: .module)
+        .overlay(alignment: .topTrailing) {
+          // Cropped vinyl grooves keep fallback artwork recognizable at row size.
+          ZStack {
+            ForEach(1...4, id: \.self) { ring in
+              Circle()
+                .stroke(lineWidth: max(1, side / 64))
+                .frame(width: side * CGFloat(ring) * 0.21)
+            }
+          }
+          .foregroundStyle((Self.usesDarkInk(index) ? Color.black : Color.white).opacity(0.32))
+          .offset(x: side * 0.18, y: -side * 0.18)
+        }
         .overlay(alignment: .bottomLeading) {
           if let mark = Self.mark(for: title) {
             Text(verbatim: mark)

@@ -99,7 +99,7 @@ struct FairSettingsView: View {
 
   private var keptBlock: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(Strings.FairBrowse.settingsKept)
+      Label(Strings.FairBrowse.settingsKept, systemImage: "music.note.list")
         .fairFont(.heading01)
         .foregroundStyle(Color(braveSystemName: .textPrimary))
       if unlock.isUnlocked {

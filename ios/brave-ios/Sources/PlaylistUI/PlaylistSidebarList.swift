@@ -363,10 +363,8 @@ struct PlaylistSidebarContentUnavailableView: View {
     // Fair Music Browser v2: the one empty state (DESIGN 4.4): the instruction and its button,
     // then "How it works" as plain lines on the background so they don't read as tiles.
     VStack(alignment: .leading, spacing: 0) {
-      Image(systemName: "music.note")
-        .font(.system(size: 40, weight: .light))
-        .foregroundStyle(Color(braveSystemName: .iconSecondary))
-        .accessibilityHidden(true)
+      FairSleeve(title: Strings.FairMusicUI.musicTitle)
+        .frame(width: 76, height: 76)
       Text(Strings.FairMusicUI.emptyTitle)
         .fairFont(.heading03)
         .foregroundStyle(Color(braveSystemName: .textPrimary))

@@ -51,7 +51,7 @@ struct FairNowPlayingView<Artwork: View>: View {
         VStack(alignment: .leading, spacing: 0) {
           Color(braveSystemName: .containerBackground)
             .frame(width: side, height: side)
-            .overlay { artwork }
+            .overlay { artwork.id(selectedItem.id) }
             .clipped()
             // The square always has an edge, even for all-black artwork.
             .overlay {
@@ -73,6 +73,7 @@ struct FairNowPlayingView<Artwork: View>: View {
     return VStack(alignment: .leading, spacing: 0) {
       Text(parts.title)
         .fairFont(.heading04)
+        .fontWeight(.semibold)
         .foregroundStyle(Color(braveSystemName: .textPrimary))
         .lineLimit(2)
         .truncationMode(.tail)

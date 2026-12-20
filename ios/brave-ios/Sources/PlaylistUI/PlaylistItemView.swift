@@ -47,6 +47,7 @@ struct PlaylistItemView: View {
             .truncationMode(.tail)
             .fixedSize(horizontal: false, vertical: true)
             .fairFont(.bodyCompact02)
+            .fontWeight(isSelected && isPlaying ? .semibold : .regular)
             .foregroundStyle(Color(braveSystemName: .textPrimary))
           metaLine(name: parts.name)
         }
@@ -142,6 +143,7 @@ struct PlaylistItemView: View {
 struct LeoPlayingSoundView: View {
   var isAnimating: Bool
 
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var barHeights: SIMD4<Double> = .init(x: 0.1, y: 0.1, z: 0.1, w: 0.1)
 
   private func randomizeBarHeights() {
@@ -154,14 +156,14 @@ struct LeoPlayingSoundView: View {
   }
 
   var body: some View {
-    LeoPlayingSoundShape(barHeights: barHeights)
+    LeoPlayingSoundShape(barHeights: reduceMotion && isAnimating ? .init(0.35, 1, 0.6, 0.8) : barHeights)
       .foregroundStyle(.tint)
       .grayscale(isAnimating ? 0 : 1)
       .animation(.linear(duration: 0.3), value: barHeights)
       .onReceive(
         Timer.publish(every: 0.3, on: .main, in: .default).autoconnect(),
         perform: { _ in
-          if !isAnimating || UIApplication.shared.applicationState == .background { return }
+          if reduceMotion || !isAnimating || UIApplication.shared.applicationState == .background { return }
           randomizeBarHeights()
         }
       )

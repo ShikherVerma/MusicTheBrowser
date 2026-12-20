@@ -142,6 +142,7 @@ private struct FairUnlockSheet: View {
       .padding(.horizontal, 16)
       .padding(.top, 12)
       .padding(.bottom, 8)
+      .overlay(alignment: .top) { Divider() }
       .background(Color(braveSystemName: .pageBackground))
     }
     .background(Color(braveSystemName: .pageBackground))
@@ -162,6 +163,9 @@ private struct FairUnlockSheet: View {
 
   private var hero: some View {
     HStack(alignment: .top, spacing: 8) {
+      if newestItems.isEmpty && !isAtLimit {
+        FairSleeve(title: Strings.FairMusicUI.musicTitle).frame(width: 72, height: 72)
+      }
       ForEach(newestItems) { item in
         FairItemSleeve(
           title: FairTitle.split(item.name).title,

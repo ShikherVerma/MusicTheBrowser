@@ -63,6 +63,11 @@ public struct ModeSwitcher: View {
         } label: {
           HStack(spacing: 6) {
             Spacer(minLength: 0)
+            if !dynamicTypeSize.isAccessibilitySize && mode.title.count <= 7 {
+              Image(systemName: mode == .browse ? "safari" : "music.note.list")
+                .font(.system(size: 15, weight: .medium))
+                .accessibilityHidden(true)
+            }
             Text(mode.title)
               // Fair Music Browser v2: selection is shown by weight too, not by colour alone.
               .fontWeight(mode == selection ? .semibold : .regular)
@@ -76,7 +81,7 @@ public struct ModeSwitcher: View {
             }
             Spacer(minLength: 0)
           }
-          .padding(.horizontal, 16)
+          .padding(.horizontal, 8)
           .padding(.vertical, 8)
           .frame(
             minWidth: 96,
@@ -91,6 +96,7 @@ public struct ModeSwitcher: View {
           .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: selection)
         .frame(maxWidth: .infinity)
         .accessibilityLabel(String(format: Self.modeA11yFormat, mode.title))
         .accessibilityValue(accessibilityValue(for: mode))
