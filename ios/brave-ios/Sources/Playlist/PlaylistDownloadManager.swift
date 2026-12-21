@@ -790,12 +790,12 @@ private class PlaylistFileDownloadManager: NSObject, URLSessionDownloadDelegate 
             return
           }
 
-        case (NSURLErrorDomain, NSURLErrorUnknown):
-          assertionFailure("Downloading HLS streams is not supported on the simulator.")
-
         default:
-          assertionFailure(
-            "An unknown error occurred while attempting to download the playlist item: \(error.domain)"
+          // Music Browser: a failed copy is an ordinary network outcome (an expired
+          // stream, -1017 cannot parse response, HLS on the simulator), never a crash.
+          // The song stays streamable; Music retries the copy when it next plays it.
+          Logger.module.error(
+            "Playlist item download failed: \(error.domain, privacy: .public) \(error.code, privacy: .public)"
           )
         }
 
@@ -1110,12 +1110,12 @@ private class PlaylistDataDownloadManager: NSObject, URLSessionDataDelegate {
             return
           }
 
-        case (NSURLErrorDomain, NSURLErrorUnknown):
-          assertionFailure("Downloading HLS streams is not supported on the simulator.")
-
         default:
-          assertionFailure(
-            "An unknown error occurred while attempting to download the playlist item: \(error.domain)"
+          // Music Browser: a failed copy is an ordinary network outcome (an expired
+          // stream, -1017 cannot parse response, HLS on the simulator), never a crash.
+          // The song stays streamable; Music retries the copy when it next plays it.
+          Logger.module.error(
+            "Playlist item download failed: \(error.domain, privacy: .public) \(error.code, privacy: .public)"
           )
         }
 
