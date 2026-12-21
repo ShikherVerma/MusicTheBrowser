@@ -365,6 +365,11 @@ final public class PlaylistItem: NSManagedObject, CRUD, Identifiable {
     return PlaylistItem.first(where: NSPredicate(format: "uuid == %@", uuid))
   }
 
+  /// Fair Music Browser v3: the song kept last, for the label of Browse's Music button.
+  public static func lastAdded() -> PlaylistItem? {
+    PlaylistItem.first(sortDescriptors: [NSSortDescriptor(key: "dateAdded", ascending: false)])
+  }
+
   public class func all() -> [PlaylistItem] {
     all() ?? []
   }

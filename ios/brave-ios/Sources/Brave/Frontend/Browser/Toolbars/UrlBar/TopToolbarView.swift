@@ -62,8 +62,8 @@ class TopToolbarView: UIView, ToolbarProtocol {
   struct UX {
     static let locationPadding: CGFloat = 8
     static let locationHeight: CGFloat = 44
-    // Music Browser: square Carbon address field.
-    static let textFieldCornerRadius: CGFloat = 0
+    // Fair Music Browser v3 "Sleeve": a round address chip (half of `locationHeight`).
+    static let textFieldCornerRadius: CGFloat = 22
   }
 
   // MARK: URLBarButton
@@ -308,9 +308,12 @@ class TopToolbarView: UIView, ToolbarProtocol {
       )
     }
 
-    trailingItemsStackView.addArrangedSubview(tabsButton)
-    trailingItemsStackView.addArrangedSubview(addTabButton)
+    // Fair Music Browser v3: the bar is Back, the address, More and the Music record.
     trailingItemsStackView.addArrangedSubview(menuButton)
+    trailingItemsStackView.addArrangedSubview(tabsButton)
+    trailingItemsStackView.distribution = .fill
+    trailingItemsStackView.spacing = 2
+    addTabButton.isHidden = true
 
     shieldsRewardsStack.addArrangedSubview(shieldsButton)
     shieldsRewardsStack.addArrangedSubview(rewardsButton)
@@ -570,8 +573,9 @@ class TopToolbarView: UIView, ToolbarProtocol {
 
   func updateViewsForToolbarChanges() {
     backButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
-    forwardButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
-    shareButton.stackViewAnimationSafeIsHidden = toolbarIsShowing
+    // Fair Music Browser v3: no Forward or Share in the single-row bar.
+    forwardButton.stackViewAnimationSafeIsHidden = true
+    shareButton.stackViewAnimationSafeIsHidden = true
     trailingItemsStackView.stackViewAnimationSafeIsHidden = toolbarIsShowing
 
     let selectedShortcut: WidgetShortcut? = {

@@ -675,8 +675,9 @@ public class BrowserViewController: UIViewController {
   }
 
   func shouldShowFooterForTraitCollection(_ previousTraitCollection: UITraitCollection) -> Bool {
-    // Music Browser: keep the mode switch in the same bottom position in every orientation.
-    return true
+    // Fair Music Browser v3: no bottom toolbar. Back, More and the Music record sit in the
+    // address bar's own row, in every orientation.
+    return false
   }
 
   private func updateUsingBottomBar(using traitCollection: UITraitCollection) {
@@ -691,6 +692,8 @@ public class BrowserViewController: UIViewController {
 
     topTouchArea.isEnabled = view.safeAreaInsets.top > 0
     statusBarOverlay.isHidden = isStatusBarOverlayHidden
+    // Fair Music Browser v3: the footer's height is the bottom safe area.
+    view.setNeedsUpdateConstraints()
   }
 
   private var isStatusBarOverlayHidden: Bool {
@@ -1673,7 +1676,9 @@ public class BrowserViewController: UIViewController {
       make.bottom.equalTo(toolbarLayoutGuide)
       make.leading.trailing.equalTo(self.view)
       if toolbar == nil {
-        make.height.equalTo(0)
+        // Fair Music Browser v3: without the toolbar the footer is the home indicator's
+        // margin, so the address bar's row sits above it (and still slides away on scroll).
+        make.height.equalTo(self.view.safeAreaInsets.bottom)
       }
     }
 

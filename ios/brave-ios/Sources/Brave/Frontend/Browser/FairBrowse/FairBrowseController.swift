@@ -59,6 +59,7 @@ final class FairBrowseController {
   private var isSearchHintPending = false
   private var isSearchHintDismissed = false
   private var miniPlayerHost: UIHostingController<FairMiniPlayer>?
+  private let musicButton = FairMusicButtonModel.shared
   private weak var miniPlayerModel: PlayerModel?
   /// A page started playing, so the library paused and the mini player hides until Music is
   /// next opened (DESIGN 3.2).
@@ -137,11 +138,21 @@ final class FairBrowseController {
   func willAutoAdd(_ item: PlaylistInfo) {
     failedItemIDs.remove(item.tagId)
     keepingItems[item.tagId] = item
+    musicButton.keepingProgress = 0
   }
 
   /// Called once the add finished. A refused or duplicate add isn't being kept.
   func didAutoAdd(_ item: PlaylistInfo, added: Bool) {
-    if !added { keepingItems[item.tagId] = nil }
+    if !added {
+      keepingItems[item.tagId] = nil
+      updateMusicButtonKeeping(nil)
+    }
+  }
+
+  /// The Music button's ring: `progress` for the song being kept, gone when nothing is.
+  private func updateMusicButtonKeeping(_ progress: Double?) {
+    musicButton.keepingProgress =
+      keepingItems.isEmpty ? nil : (progress ?? musicButton.keepingProgress)
   }
 
   /// Called when the free songs are used up and a played song wasn't kept. The unlock sheet
@@ -190,6 +201,7 @@ final class FairBrowseController {
   private func downloadProgressUpdated(id: String, percentComplete: Double) {
     guard keepingItems[id] != nil else { return }
     dock.toast.updateProgress(percentComplete / 100, for: id)
+    updateMusicButtonKeeping(percentComplete / 100)
   }
 
   private func downloadStateChanged(
@@ -203,6 +215,8 @@ final class FairBrowseController {
       return
     case .cached:
       keepingItems[id] = nil
+      updateMusicButtonKeeping(nil)
+      musicButton.refreshLabel()
       // The first kept song ends the search hint for good.
       isSearchHintPending = false
       updateSearchHint()
@@ -221,6 +235,7 @@ final class FairBrowseController {
       }
     case .invalid:
       keepingItems[id] = nil
+      updateMusicButtonKeeping(nil)
       // A cancelled copy (the song was deleted) has no error and says nothing.
       if error != nil {
         failedItemIDs.insert(id)
@@ -356,6 +371,7 @@ final class FairBrowseController {
       self.miniPlayerHost = nil
     }
     miniPlayerModel = model
+    musicButton.playerModel = model
     guard let model else { return }
     let host = UIHostingController(
       rootView: FairMiniPlayer(playerModel: model, inBrowse: true) { [weak self] in
@@ -408,7 +424,7 @@ final class FairBrowseController {
     // take the audio back and the mini player can return when Music closes (DESIGN 3.2).
     isMiniPlayerYieldedToPage = false
     pendingKeptBadges = 0
-    UserDefaults.standard.set(0, forKey: ModeSwitcher.unseenKeptCountKey)
+    UserDefaults.standard.set(0, forKey: FairModeStrings.unseenKeptCountKey)
     dock.toast.hide(animated: false)
   }
 
@@ -421,8 +437,8 @@ final class FairBrowseController {
     defer { pendingKeptBadges = 0 }
     guard !isMusicShowing else { return }
     let defaults = UserDefaults.standard
-    let unseen = defaults.integer(forKey: ModeSwitcher.unseenKeptCountKey)
-    defaults.set(unseen + pendingKeptBadges, forKey: ModeSwitcher.unseenKeptCountKey)
+    let unseen = defaults.integer(forKey: FairModeStrings.unseenKeptCountKey)
+    defaults.set(unseen + pendingKeptBadges, forKey: FairModeStrings.unseenKeptCountKey)
   }
 }
 

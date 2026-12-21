@@ -120,7 +120,7 @@ final class FairKeptToastView: UIView {
       hostingController.view.topAnchor.constraint(equalTo: topAnchor),
       hostingController.view.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
     ])
-    directionalLayoutMargins = .init(top: 0, leading: 16, bottom: 0, trailing: 16)
+    directionalLayoutMargins = .init(top: 0, leading: 12, bottom: 0, trailing: 12)
     insetsLayoutMarginsFromSafeArea = true
     isHidden = true
   }
@@ -268,18 +268,71 @@ private struct FairKeptToastContent: View {
   }
 
   var body: some View {
+    Group {
+      if case .kept(let item) = kind {
+        keptTicket(item)
+      } else {
+        message
+      }
+    }
+    .padding(.leading, 10)
+    .padding(.trailing, kind.action == nil ? 14 : 6)
+    .padding(.vertical, 10)
+    .frame(minHeight: 64)
+    .background(FairToastColors.background, in: .rect(cornerRadius: 16))
+    .overlay {
+      RoundedRectangle(cornerRadius: 16).strokeBorder(FairSleeveTheme.line, lineWidth: 1)
+    }
+    // Fair Music Browser v3: the ticket comes out of the Music record below it.
+    .overlay(alignment: .bottomTrailing) {
+      FairTicketNotch()
+        .fill(FairToastColors.background)
+        .frame(width: 20, height: 12)
+        .offset(x: -18, y: 11)
+        .accessibilityHidden(true)
+    }
+    .shadow(color: Color(red: 0.24, green: 0.14, blue: 0.06).opacity(0.3), radius: 15, y: 10)
+    .contentShape(.rect)
+    .onTapGesture {
+      if isBodyTappable { onTapBody() }
+    }
+    // Fair Music Browser v2: toast text caps at 1.3x (DESIGN 3.6); the sleeve stays 44.
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+  }
+
+  /// "KEPT IN MUSIC" over the song's title and artist, beside its sleeve.
+  private func keptTicket(_ item: PlaylistInfo) -> some View {
+    let parts = FairTitle.split(item.name)
+    let songTitle = Text(parts.title)
+      .font(.system(size: 18, weight: .medium, design: .serif))
+      .foregroundStyle(FairToastColors.text)
+    let credit = Text(parts.name.map { " · " + $0 } ?? "")
+      .font(.subheadline)
+      .foregroundStyle(FairToastColors.textSecondary)
+    return HStack(alignment: .center, spacing: 12) {
+      FairToastSleeve(title: item.name, item: item)
+        .frame(width: 44, height: 44)
+      VStack(alignment: .leading, spacing: 1) {
+        Text(kind.title.uppercased())
+          .font(.system(size: 11, weight: .bold))
+          .tracking(1.1)
+          .foregroundStyle(FairSleeveTheme.accent)
+        Text("\(songTitle)\(credit)")
+          .lineLimit(1)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+    }
+  }
+
+  private var message: some View {
     HStack(alignment: .center, spacing: 12) {
       FairToastSleeve(title: kind.sleeveTitle, item: kind.item)
-        .frame(width: 40, height: 40)
-        .overlay(alignment: .topTrailing) {
-          if case .kept = kind {
-            FairToastCheckBadge().offset(x: 6, y: -6)
-          }
-        }
+        .frame(width: 44, height: 44)
       VStack(alignment: .leading, spacing: 2) {
         Text(kind.title)
           .fairFont(.headingCompact01)
-          .foregroundStyle(FairToastColors.text)
+          .foregroundStyle(FairToastColors.stripe(kind.stripe))
           .lineLimit(2)
         if let line = kind.line {
           Text(line)
@@ -312,22 +365,6 @@ private struct FairKeptToastContent: View {
         .buttonStyle(.plain)
       }
     }
-    .padding(.leading, 3 + 12)
-    .padding(.trailing, kind.action == nil ? 16 : 8)
-    .padding(.vertical, 12)
-    .frame(minHeight: 64)
-    .background(FairToastColors.background)
-    .overlay(alignment: .leading) {
-      Rectangle()
-        .fill(FairToastColors.stripe(kind.stripe))
-        .frame(width: 3)
-    }
-    .contentShape(.rect)
-    .onTapGesture {
-      if isBodyTappable { onTapBody() }
-    }
-    // Fair Music Browser v2: toast text caps at 1.3x (DESIGN 3.6); the sleeve stays 40.
-    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
 
   private func title(for action: FairKeptToastKind.Action) -> String {
@@ -353,19 +390,6 @@ private struct FairToastSleeve: View {
   }
 }
 
-private struct FairToastCheckBadge: View {
-  var body: some View {
-    ZStack {
-      Circle().fill(Color(braveSystemName: .systemfeedbackSuccessIcon))
-      Image(systemName: "checkmark")
-        .font(.system(size: 9, weight: .bold))
-        .foregroundStyle(Color.white)
-    }
-    .frame(width: 16, height: 16)
-    .accessibilityHidden(true)
-  }
-}
-
 /// A 4 pt neutral bar: keeping is a state, not an action, so it isn't blue (DESIGN 3.1).
 private struct FairToastProgressBar: View {
   var progress: Double
@@ -384,28 +408,35 @@ private struct FairToastProgressBar: View {
   }
 }
 
-/// Carbon's inverse tokens: a dark toast on light screens and a light toast in dark mode.
+/// Fair Music Browser v3 "Sleeve": the ticket is a raised paper card (walnut in dark) with ink
+/// text and the terracotta accent.
 enum FairToastColors {
-  private static func dynamic(light: Int, dark: Int) -> Color {
-    Color(
-      uiColor: UIColor { traits in
-        UIColor(rgb: traits.userInterfaceStyle == .dark ? dark : light)
-      }
-    )
-  }
+  static let background = FairSleeveTheme.raised
+  static let text = FairSleeveTheme.ink
+  static let textSecondary = FairSleeveTheme.inkSecondary
+  static let link = FairSleeveTheme.accent
+  static let track = FairSleeveTheme.line
 
-  static let background = dynamic(light: 0x393939, dark: 0xf4f4f4)
-  static let text = dynamic(light: 0xffffff, dark: 0x161616)
-  static let textSecondary = dynamic(light: 0xc6c6c6, dark: 0x525252)
-  static let link = dynamic(light: 0x78a9ff, dark: 0x0f62fe)
-  static let track = dynamic(light: 0x6f6f6f, dark: 0xc6c6c6)
-
+  /// The title's colour by kind: ink for neutral news, the accent for kept, system colours for
+  /// warnings and failures.
   static func stripe(_ stripe: FairKeptToastKind.Stripe) -> Color {
     switch stripe {
-    case .neutral: return dynamic(light: 0x8d8d8d, dark: 0x6f6f6f)
-    case .success: return Color(braveSystemName: .systemfeedbackSuccessIcon)
+    case .neutral: return FairSleeveTheme.ink
+    case .success: return FairSleeveTheme.accent
     case .warning: return Color(braveSystemName: .systemfeedbackWarningIcon)
-    case .danger: return Color(braveSystemName: .systemfeedbackErrorIcon)
+    case .danger: return Color(braveSystemName: .systemfeedbackErrorText)
+    }
+  }
+}
+
+/// The small triangle under the ticket that points at the Music record.
+private struct FairTicketNotch: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path { path in
+      path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+      path.closeSubpath()
     }
   }
 }

@@ -5,8 +5,8 @@
 import DesignSystem
 import UIKit
 
-// Music Browser: the Carbon field is flat and square. The search input explicitly
-// selects the focus ring; the read-only location bar keeps only its bottom rule.
+// Fair Music Browser v3 "Sleeve": the field is a round chip on the paper bar. The search input
+// explicitly selects the focus ring; the bottom rule only marks the first-run emphasis.
 class LocationContainerView: UIView {
   let contentView = UIView()
   private let bottomRule = UIView()
@@ -47,12 +47,14 @@ class LocationContainerView: UIView {
     bottomRule.backgroundColor = UIColor(
       braveSystemName: isPrimaryEmphasis ? .textInteractive : .dividerStrong
     )
-    bottomRule.isHidden = isFieldFocused
+    bottomRule.isHidden = isFieldFocused || !isPrimaryEmphasis
   }
 
   override func layoutSubviews() {
     super.layoutSubviews()
     contentView.frame = bounds
+    contentView.layer.cornerRadius = bounds.height / 2
+    contentView.layer.cornerCurve = .continuous
     let ruleHeight: CGFloat = isPrimaryEmphasis ? 2 : 1
     bottomRule.frame = CGRect(
       x: 0,

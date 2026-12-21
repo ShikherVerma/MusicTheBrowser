@@ -92,6 +92,9 @@ final class FairKeptStatusLabel: UIView {
   private func update() {
     isHidden = status == nil
     label.text = status?.title
+    // Fair Music Browser v3 "Sleeve": "✓ Kept" in the terracotta accent.
+    label.textColor =
+      status == .kept ? FairSleeveTheme.accentUIColor : UIColor(braveSystemName: .textSecondary)
     switch status {
     case .keeping:
       glyph.isHidden = true
@@ -99,8 +102,8 @@ final class FairKeptStatusLabel: UIView {
     case .kept:
       ring.stopAnimating()
       glyph.isHidden = false
-      glyph.image = UIImage(systemName: "checkmark.circle.fill")
-      glyph.tintColor = UIColor(braveSystemName: .systemfeedbackSuccessIcon)
+      glyph.image = UIImage(systemName: "checkmark")
+      glyph.tintColor = FairSleeveTheme.accentUIColor
     case .notKept:
       ring.stopAnimating()
       glyph.isHidden = false

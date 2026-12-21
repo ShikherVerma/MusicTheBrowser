@@ -89,6 +89,8 @@ extension BrowserViewController {
   /// Music closed: the mini player in Browse follows the player model that survived, if any.
   func fairMusicDidClose() {
     fairBrowse.refreshMiniPlayer()
+    // Songs may have been deleted in Music: the record's label is the newest one left.
+    FairMusicButtonModel.shared.refreshLabel()
   }
 
   /// Music's "Find music" (after Music closed): Home with the address field focused.

@@ -124,8 +124,9 @@ struct StandardBrowserColors: BrowserColors {
     .init(braveSystemName: .iosBrowserBackgroundIos)
   }
 
+  // Fair Music Browser v3 "Sleeve": the address field is a chip on the paper bar.
   var containerBackground: UIColor {
-    .init(lightColor: .white, darkColor: .init(braveSystemName: .primitiveNeutral10))
+    FairSleeveTheme.chipUIColor
   }
 
   var containerInteractive: UIColor {
@@ -140,8 +141,9 @@ struct StandardBrowserColors: BrowserColors {
     .init(lightRGBA: 0xFFFF_FFF7, darkRGBA: 0x2124_2AEB)
   }
 
+  // Fair Music Browser v3 "Sleeve": the bars are paper (walnut in dark), like Music.
   var chromeBackground: UIColor {
-    .init(light: .primitiveNeutral98, dark: .primitiveNeutral5)
+    FairSleeveTheme.paperUIColor
   }
 
   var dividerSubtle: UIColor {
