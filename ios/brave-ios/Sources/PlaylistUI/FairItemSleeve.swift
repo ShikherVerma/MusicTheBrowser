@@ -4,23 +4,27 @@ import DesignSystem
 import SwiftUI
 
 // Fair Music Browser v2: `FairSleeve` fed by Brave's thumbnail loader (og:image, oEmbed or a
-// video frame), falling back to the generated sleeve. Public so Browse's toast and Home use it.
+// video frame, cropped square), falling back to the letterpress sleeve. Public so Browse's
+// ticket, the Music button and Home use it.
 public struct FairItemSleeve: View {
   public var title: String
+  public var subtitle: String?
   public var assetURL: URL?
   public var pageURL: URL?
 
   @StateObject private var thumbnailLoader = MediaThumbnailLoader()
 
-  /// `title` is the display title (`FairTitle.split(_:).title`), which picks the generated sleeve.
-  public init(title: String, assetURL: URL?, pageURL: URL?) {
+  /// `title` is the display title (`FairTitle.split(_:).title`), which picks the letterpress
+  /// sleeve; `subtitle` is the artist printed on large ones.
+  public init(title: String, subtitle: String? = nil, assetURL: URL?, pageURL: URL?) {
     self.title = title
+    self.subtitle = subtitle
     self.assetURL = assetURL
     self.pageURL = pageURL
   }
 
   public var body: some View {
-    FairSleeve(title: title, image: thumbnailLoader.image)
+    FairSleeve(title: title, subtitle: subtitle, image: thumbnailLoader.image)
       .task(id: pageURL) {
         guard let assetURL, let pageURL else { return }
         try? await thumbnailLoader.loadThumbnail(assetURL: assetURL, pageURL: pageURL)

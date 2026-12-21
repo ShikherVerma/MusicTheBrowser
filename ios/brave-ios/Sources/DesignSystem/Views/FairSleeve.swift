@@ -3,20 +3,34 @@
 import SwiftUI
 import UIKit
 
-// Fair Music Browser v2: a song's square sleeve (DESIGN 3.4). The page's artwork when there is
-// some, otherwise a flat Carbon tile with the title's first letter. Size it with `.frame`.
+// Fair Music Browser v3 "Sleeve": a song's square sleeve. The page's artwork when there is some
+// (already cropped square by the loader), otherwise a letterpress sleeve: a pale paper card with
+// the title's first letter in italic serif, a coloured band, and from 88 pt up the title and the
+// artist printed under the band. Size it with `.frame`.
 public struct FairSleeve: View {
   public var title: String
+  public var subtitle: String?
   public var image: UIImage?
 
-  public init(title: String, image: UIImage? = nil) {
+  /// `title` is the display title (`FairTitle.split(_:).title`) and picks the paper and band;
+  /// `subtitle` is the artist line printed on large sleeves.
+  public init(title: String, subtitle: String? = nil, image: UIImage? = nil) {
     self.title = title
+    self.subtitle = subtitle
     self.image = image
   }
 
-  /// Carbon palette steps for generated sleeves: Teal 70, Green 60, Gray 80, Yellow 30,
-  /// Cool gray 60, Orange 40 (`fair_sleeve_0…5` in Carbon.xcassets).
-  public nonisolated static let paletteCount = 6
+  /// Paper and band pairs for letterpress sleeves: sage, sand, blush, mist, straw, lilac.
+  nonisolated static let letterpressPalette: [(paper: UInt32, band: UInt32)] = [
+    (0xdfe3dc, 0x3f6a5f),
+    (0xead8c0, 0xc4472a),
+    (0xecd9d2, 0x8c3b3b),
+    (0xd9dfe6, 0x2f4b6e),
+    (0xefe1b8, 0x6b5a2a),
+    (0xe1dbe6, 0x5a4a78),
+  ]
+
+  public nonisolated static var paletteCount: Int { letterpressPalette.count }
 
   /// A stable palette index for `title` (FNV-1a over its Unicode scalars, so it is the same
   /// on every launch, unlike `hashValue`).
@@ -34,10 +48,15 @@ public struct FairSleeve: View {
     title.first(where: { $0.isLetter || $0.isNumber }).map { String($0).uppercased() }
   }
 
-  /// Yellow 30 and Orange 40 take Gray 100 ink; the darker steps take white.
-  private static func usesDarkInk(_ index: Int) -> Bool {
-    index == 3 || index == 5
+  private static func color(_ rgb: UInt32) -> Color {
+    Color(
+      red: Double((rgb >> 16) & 0xff) / 255,
+      green: Double((rgb >> 8) & 0xff) / 255,
+      blue: Double(rgb & 0xff) / 255
+    )
   }
+
+  private static let letterpressInk = color(0x2b211a)
 
   public var body: some View {
     Color.clear
@@ -48,57 +67,84 @@ public struct FairSleeve: View {
             .resizable()
             .scaledToFill()
         } else {
-          generated
+          letterpress
         }
       }
-      .clipped()
+      .clipShape(.rect(cornerRadius: 3))
       .overlay {
-        Rectangle()
-          .strokeBorder(Color(braveSystemName: .dividerSubtle), lineWidth: 1)
+        RoundedRectangle(cornerRadius: 3)
+          .strokeBorder(Color.black.opacity(0.12), lineWidth: 0.5)
       }
       .accessibilityHidden(true)
   }
 
-  private var generated: some View {
+  private var letterpress: some View {
     GeometryReader { proxy in
       let side = min(proxy.size.width, proxy.size.height)
-      let index = Self.paletteIndex(for: title)
-      Color("fair_sleeve_\(index)", bundle: .module)
-        .overlay(alignment: .topTrailing) {
-          // Cropped vinyl grooves keep fallback artwork recognizable at row size.
-          ZStack {
-            ForEach(1...4, id: \.self) { ring in
-              Circle()
-                .stroke(lineWidth: max(1, side / 64))
-                .frame(width: side * CGFloat(ring) * 0.21)
+      let palette = Self.letterpressPalette[Self.paletteIndex(for: title)]
+      let ink = Self.letterpressInk
+      ZStack(alignment: .topLeading) {
+        Self.color(palette.paper)
+        Self.color(palette.band)
+          .frame(height: max(2, side * 0.06))
+          .offset(y: side * 0.62)
+        if let mark = Self.mark(for: title) {
+          Text(verbatim: mark)
+            .font(.system(size: side * 0.6, weight: .regular, design: .serif).italic())
+            .foregroundStyle(ink)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.leading, side * 0.09)
+            .offset(y: -side * 0.04)
+        }
+        if side >= 88 {
+          VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+              .font(.system(size: side * 0.105, weight: .medium, design: .serif))
+            if let subtitle, !subtitle.isEmpty {
+              Text(subtitle.uppercased())
+                .font(.system(size: side * 0.065, weight: .medium))
+                .tracking(side * 0.004)
+                .opacity(0.6)
             }
           }
-          .foregroundStyle((Self.usesDarkInk(index) ? Color.black : Color.white).opacity(0.32))
-          .offset(x: side * 0.18, y: -side * 0.18)
+          .lineLimit(1)
+          .foregroundStyle(ink)
+          .padding(.horizontal, side * 0.09)
+          .padding(.bottom, side * 0.08)
+          .frame(width: side, height: side, alignment: .bottomLeading)
         }
-        .overlay(alignment: .bottomLeading) {
-          if let mark = Self.mark(for: title) {
-            Text(verbatim: mark)
-              .font(.system(size: side * 0.6, weight: .light))
-              .foregroundStyle(Self.usesDarkInk(index) ? Color(white: 22.0 / 255.0) : Color.white)
-              .lineLimit(1)
-              .fixedSize()
-              // Sit the letter's baseline, not its descender, on the 10% inset.
-              .alignmentGuide(.bottom) { $0[.lastTextBaseline] }
-              .padding(.leading, side * 0.1)
-              .offset(y: -side * 0.1)
-          }
-        }
+      }
+      .frame(width: side, height: side, alignment: .topLeading)
+      .clipped()
+      // Never scale the printed sleeve with Dynamic Type; its sizes follow the sleeve.
+      .environment(\.dynamicTypeSize, .large)
     }
+  }
+}
+
+extension FairSleeve {
+  /// The letterpress sleeve as an image, for surfaces iOS draws itself (the Lock Screen).
+  @MainActor public static func renderedImage(
+    title: String,
+    subtitle: String?,
+    side: CGFloat
+  ) -> UIImage? {
+    let renderer = ImageRenderer(
+      content: FairSleeve(title: title, subtitle: subtitle).frame(width: side, height: side)
+    )
+    renderer.scale = 1
+    return renderer.uiImage
   }
 }
 
 #if DEBUG
 #Preview {
   HStack {
-    ForEach(["Gymnopédie No. 1", "Nocturne in E-flat", "Raindrop", "Bach"], id: \.self) {
-      FairSleeve(title: $0).frame(width: 72, height: 72)
-    }
+    FairSleeve(title: "Pehli Baarish", subtitle: "Paresh Pahuja").frame(width: 104, height: 104)
+    FairSleeve(title: "Wonderboy", subtitle: "Tenacious D").frame(width: 104, height: 104)
+    FairSleeve(title: "Raindrop").frame(width: 48, height: 48)
   }
+  .padding()
 }
 #endif
