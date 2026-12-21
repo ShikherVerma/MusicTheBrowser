@@ -191,8 +191,7 @@ struct PlaylistSidebarListHeader: View {
       }
       if isFirstSongNoticeVisible {
         FairInlineNotification(
-          kind: .success,
-          systemImage: "checkmark.circle.fill",
+          label: Strings.FairMusicUI.firstSongLabel,
           title: Strings.FairMusicUI.firstSongTitle,
           message: Strings.FairMusicUI.firstSongBody,
           onClose: closeFirstSongNotice
@@ -201,8 +200,6 @@ struct PlaylistSidebarListHeader: View {
       }
       if unlock.didUnlock {
         FairInlineNotification(
-          kind: .success,
-          systemImage: "checkmark.circle.fill",
           message: Strings.FairMusicUI.unlocked,
           onClose: { unlock.clearUnlockNotice() }
         )
@@ -210,7 +207,6 @@ struct PlaylistSidebarListHeader: View {
       }
       if !isEmptyLibrary && status.isOffline {
         FairInlineNotification(
-          kind: .neutral,
           systemImage: "wifi.slash",
           message: Strings.FairMusicUI.offline
         )

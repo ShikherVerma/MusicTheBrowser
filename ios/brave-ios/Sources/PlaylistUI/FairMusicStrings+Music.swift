@@ -70,6 +70,12 @@ extension Strings {
       value: "You're offline. Kept songs still play.",
       comment: "Notification above the library when the phone has no connection."
     )
+    static let firstSongLabel = NSLocalizedString(
+      "FairMusic.music.first.label",
+      bundle: .module,
+      value: "Kept",
+      comment: "Small label above the one-time notification after the first song is kept."
+    )
     static let firstSongTitle = NSLocalizedString(
       "FairMusic.music.first.title",
       bundle: .module,

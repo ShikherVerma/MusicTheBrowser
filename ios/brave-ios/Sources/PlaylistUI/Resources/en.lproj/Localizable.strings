@@ -36,6 +36,9 @@
 /* Notification above the library when the phone has no connection. */
 "FairMusic.music.offline" = "You're offline. Kept songs still play.";
 
+/* Small label above the one-time notification after the first song is kept. */
+"FairMusic.music.first.label" = "Kept";
+
 /* Title of the one-time notification after the first song is kept. */
 "FairMusic.music.first.title" = "Your first song is kept";
 
