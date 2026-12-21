@@ -785,10 +785,36 @@ window.__firefox__.includeOnce("Playlist", function($) {
     document.addEventListener('volumechange', useAudiblePlayer, true);
   }
 
+  // The lock screen and Control Center show ±seconds instead of Previous/Next
+  // when a page offers both. A music browser prefers the track buttons, so
+  // seek handlers only apply while no track handler is set. Any site.
+  function preferTrackButtons() {
+    // Pages call the prototype method; an own property on the instance is
+    // bypassed or reset by some sites.
+    const proto = typeof MediaSession === 'function' ? MediaSession.prototype : null;
+    const set = proto?.setActionHandler;
+    if (typeof set !== 'function') return;
+    const tracks = new Set();
+    const seeks = new Map();
+    proto.setActionHandler = function(action, handler) {
+      if (action === 'seekforward' || action === 'seekbackward') {
+        if (handler) seeks.set(action, handler); else seeks.delete(action);
+        return set.call(this, action, tracks.size ? null : handler);
+      }
+      const result = set.apply(this, arguments);
+      if (action === 'nexttrack' || action === 'previoustrack') {
+        if (handler) tracks.add(action); else tracks.delete(action);
+        for (const [seek, seekHandler] of seeks) set.call(this, seek, tracks.size ? null : seekHandler);
+      }
+      return result;
+    };
+  }
+
   setupLongPress();
   setupDetector();
   setupTagNode();
   setupPlaybackReporter();
+  try { preferTrackButtons(); } catch { /* Media Session is optional. */ }
   if (watchHost) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
