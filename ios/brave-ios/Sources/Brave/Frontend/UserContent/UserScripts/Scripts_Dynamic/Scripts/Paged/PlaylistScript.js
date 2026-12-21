@@ -412,7 +412,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     return !node.muted && node.volume > 0;
   }
 
-  let skipMarkedBreak;
+  let updateMarkedBreak;
 
   function setupPlaybackReporter() {
     const playedReportSeconds = 10;
@@ -522,17 +522,16 @@ window.__firefox__.includeOnce("Playlist", function($) {
         const source = node.currentSrc || node.src;
         const changed = id !== state.id || source !== state.source;
         const { ad: inAd, data } = mediaHints(node, id && (changed || !state.reported));
+        // A late or removed marker need not coincide with another playing
+        // event, and a replaced parent can leave the observer behind.
+        updateMarkedBreak?.(node, inAd);
         if (changed || inAd) {
           state.id = id;
           state.source = source;
           state.seconds = 0;
           state.lastTime = null;
           state.reported = false;
-          if (inAd) {
-            // A marker can arrive after the last playing/metadata event.
-            skipMarkedBreak?.(node, inAd);
-            return;
-          }
+          if (inAd) return;
         }
         if (node.paused || node.seeking || !isAudible(node)) {
           state.lastTime = now;
@@ -734,8 +733,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
       }).observe(document, {childList: true, subtree: true});
     }
     const breaks = new WeakMap();
-    skipMarkedBreak = (media, ad) => {
-      if (!breaks.has(media)) skip(media, ad);
+    updateMarkedBreak = (media, ad) => {
+      if (!!ad !== breaks.has(media)) skip(media, ad);
     };
     function skip(media, ad = mediaHints(media).ad) {
       const state = breaks.get(media);
