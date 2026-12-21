@@ -18,6 +18,7 @@ import os.log
 // Music Browser: the introduction is onboarding; recent saves are the first result.
 // Fair Music Browser v2: Home (DESIGN 4.1). First run shows the idea and one thing to tap; once
 // songs are kept it shows them ("Kept lately"). Start tiles run a web search either way.
+// Fair Music Browser v3 "Sleeve": paper, ink, New York headings and the terracotta accent.
 final class FairHomeSectionProvider: NSObject, NTPObservableSectionProvider, NSFetchedResultsControllerDelegate {
   struct Actions {
     /// Opens Music, playing `item` when there is one.
@@ -166,7 +167,7 @@ private struct FairHomeView: View {
     if let note = language.relaunchNote {
       Text(note)
         .fairFont(.helperText01)
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        .foregroundStyle(FairSleeveTheme.inkSecondary)
         .padding(.bottom, 16)
     } else if showsLanguageLine {
       HStack(spacing: 8) {
@@ -183,7 +184,7 @@ private struct FairHomeView: View {
           dismissedShowingCode = code
         } label: {
           Image(systemName: "xmark")
-            .foregroundStyle(Color(braveSystemName: .iconSecondary))
+            .foregroundStyle(FairSleeveTheme.inkSecondary)
             .frame(width: 44, height: 44)
         }
         .buttonStyle(.plain)
@@ -198,8 +199,8 @@ private struct FairHomeView: View {
       format: Strings.FairBrowse.homeShowing,
       FairLanguageModel.endonym(for: language.shownCode)
     )
-    let secondary = Color(braveSystemName: .textSecondary)
-    let link = Color(braveSystemName: .textInteractive)
+    let secondary = FairSleeveTheme.inkSecondary
+    let link = FairSleeveTheme.accent
     return Text(showing).foregroundStyle(secondary)
       + Text(verbatim: " · ").foregroundStyle(secondary)
       + Text(Strings.FairBrowse.homeShowingChange).foregroundStyle(link)
@@ -211,8 +212,8 @@ private struct FairHomeView: View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .firstTextBaseline) {
         Text(Strings.FairBrowse.homeKept)
-          .fairFont(.heading02)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
+          .fairSerif(23, relativeTo: .title2)
+          .foregroundStyle(FairSleeveTheme.ink)
           .accessibilityAddTraits(.isHeader)
         Spacer(minLength: 8)
         Button {
@@ -225,7 +226,7 @@ private struct FairHomeView: View {
               .accessibilityHidden(true)
           }
           .fairFont(.bodyCompact02)
-          .foregroundStyle(Color(braveSystemName: .textInteractive))
+          .foregroundStyle(FairSleeveTheme.accent)
           .frame(minHeight: 44)
         }
         .buttonStyle(.plain)
@@ -246,24 +247,24 @@ private struct FairHomeView: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(Strings.FairBrowse.homeOverline)
         .fairFont(.label01)
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        .foregroundStyle(FairSleeveTheme.inkSecondary)
       Text(Strings.FairBrowse.homeTitle)
-        .fairFont(.heading05)
-        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .fairSerif(34, relativeTo: .largeTitle)
+        .foregroundStyle(FairSleeveTheme.ink)
         .accessibilityAddTraits(.isHeader)
         // Page titles cap at 1.6x (DESIGN 3.6).
         .dynamicTypeSize(...DynamicTypeSize.accessibility4)
       if isFirstRun {
         Text(Strings.FairBrowse.homeBody)
           .fairFont(.body02)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
+          .foregroundStyle(FairSleeveTheme.inkSecondary)
       }
     }
   }
 
   // MARK: Sample song
 
-  /// First run's one blue: plays our CC0 sample so "Kept in Music" shows within seconds.
+  /// First run's one filled button: plays our CC0 sample so "Kept in Music" shows within seconds.
   private var sampleButton: some View {
     Button {
       actions.navigate(FairBrowseController.samplePageURL.absoluteString)
@@ -276,9 +277,9 @@ private struct FairHomeView: View {
       }
       .padding(.horizontal, 16)
       .frame(minHeight: 48)
-      .foregroundStyle(Color.white)
-      .background(Color(braveSystemName: .buttonBackground))
-      .contentShape(.rect)
+      .foregroundStyle(FairSleeveTheme.paper)
+      .background(FairSleeveTheme.ink, in: .capsule)
+      .contentShape(.capsule)
     }
     .buttonStyle(.plain)
     // Button labels cap at 2x (DESIGN 3.6).
@@ -294,8 +295,8 @@ private struct FairHomeView: View {
       : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
     return VStack(alignment: .leading, spacing: 12) {
       Text(isFirstRun ? Strings.FairBrowse.homeStartFirstRun : Strings.FairBrowse.homeStartReturning)
-        .fairFont(.heading01)
-        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .fairSerif(20, relativeTo: .title3)
+        .foregroundStyle(FairSleeveTheme.ink)
         .accessibilityAddTraits(.isHeader)
       LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
         ForEach(FairStartTile.all) { tile in
@@ -305,16 +306,16 @@ private struct FairHomeView: View {
             HStack(spacing: 12) {
               Text(tile.title)
                 .fairFont(.bodyCompact02)
-                .foregroundStyle(Color(braveSystemName: .textPrimary))
+                .foregroundStyle(FairSleeveTheme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
               Image(systemName: "magnifyingglass")
-                .foregroundStyle(Color(braveSystemName: .iconDefault))
+                .foregroundStyle(FairSleeveTheme.inkSecondary)
                 .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color(braveSystemName: .containerBackground))
-            .contentShape(.rect)
+            .background(FairSleeveTheme.chip, in: .rect(cornerRadius: 14))
+            .contentShape(.rect(cornerRadius: 14))
           }
           .buttonStyle(.plain)
           .accessibilityHint(Strings.FairBrowse.homeTileA11yHint)
@@ -341,14 +342,14 @@ private struct FairKeptLatelyTile: View {
         .frame(width: 112, height: 112)
         .padding(.bottom, 8)
         Text(parts.title)
-          .fairFont(.bodyCompact02)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
+          .fairSerif(15, relativeTo: .subheadline)
+          .foregroundStyle(FairSleeveTheme.ink)
           .lineLimit(2)
           .truncationMode(.tail)
         if let name = parts.name {
           Text(name)
             .fairFont(.bodyCompact02)
-            .foregroundStyle(Color(braveSystemName: .textSecondary))
+            .foregroundStyle(FairSleeveTheme.inkSecondary)
             .lineLimit(1)
         }
       }

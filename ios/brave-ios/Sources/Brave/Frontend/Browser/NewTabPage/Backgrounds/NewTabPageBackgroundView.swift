@@ -23,8 +23,8 @@ class NewTabPageBackgroundView: UIView {
     super.init(frame: frame)
 
     clipsToBounds = true
-    // Music Browser: Home's Carbon text must sit on the matching adaptive page surface.
-    backgroundColor = UIColor(braveSystemName: .pageBackground)
+    // Fair Music Browser v3 "Sleeve": Home sits on the same paper (walnut in dark) as the bar.
+    backgroundColor = FairSleeveTheme.paperUIColor
 
     addSubview(imageView)
     imageView.snp.makeConstraints {

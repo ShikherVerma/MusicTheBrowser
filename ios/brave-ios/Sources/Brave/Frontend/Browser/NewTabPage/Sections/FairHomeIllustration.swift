@@ -7,8 +7,9 @@ import Strings
 import SwiftUI
 
 // Fair Music Browser v2: Home's first-run picture of the whole idea (DESIGN 4.1, `01-first-run`):
-// a web page playing, an arrow, then a stack of sleeves with a green check. Ink only, with no
-// blue and no button shapes, so it reads as a picture and not a control (UX r1 #1).
+// a web page playing, an arrow, then a stack of sleeves with a check. Ink only, with no button
+// shapes, so it reads as a picture and not a control (UX r1 #1). Fair Music Browser v3: Sleeve
+// ink and paper, and the check in the terracotta accent.
 struct FairHomeIllustration: View {
   var body: some View {
     GeometryReader { proxy in
@@ -32,9 +33,9 @@ struct FairHomeIllustration: View {
     .accessibilityAddTraits(.isImage)
   }
 
-  private var ink: Color { Color(braveSystemName: .textPrimary) }
-  private var paper: Color { Color(braveSystemName: .containerBackground) }
-  private var wash: Color { Color(braveSystemName: .dividerSubtle) }
+  private var ink: Color { FairSleeveTheme.ink }
+  private var paper: Color { FairSleeveTheme.raised }
+  private var wash: Color { FairSleeveTheme.line }
 
   /// The browser window: three dots, a player with a play glyph, and two lines of text.
   private func page(unit: CGFloat) -> some View {
@@ -60,7 +61,7 @@ struct FairHomeIllustration: View {
         }
         .frame(height: 50 * unit)
         Rectangle().fill(ink).frame(width: 84 * unit, height: stroke)
-        Rectangle().fill(Color(braveSystemName: .textSecondary)).frame(width: 54 * unit, height: stroke)
+        Rectangle().fill(FairSleeveTheme.inkSecondary).frame(width: 54 * unit, height: stroke)
       }
       .padding(.horizontal, 16 * unit)
       .padding(.vertical, 12 * unit)
@@ -78,14 +79,14 @@ struct FairHomeIllustration: View {
       .foregroundStyle(ink)
   }
 
-  /// Kept songs: two sleeves behind, the front one with a note, and the green check.
+  /// Kept songs: two sleeves behind, the front one with a note, and the check.
   private func sleeves(unit: CGFloat) -> some View {
     let side = 104 * unit
     return ZStack(alignment: .topLeading) {
       Rectangle().fill(wash)
         .frame(width: side, height: side)
         .offset(x: 16 * unit, y: 0)
-      Rectangle().fill(Color(braveSystemName: .textSecondary))
+      Rectangle().fill(FairSleeveTheme.inkSecondary)
         .frame(width: side, height: side)
         .offset(x: 8 * unit, y: 8 * unit)
       ZStack {
@@ -100,10 +101,10 @@ struct FairHomeIllustration: View {
       .overlay { Rectangle().strokeBorder(ink, lineWidth: 2 * unit) }
       .offset(x: 0, y: 16 * unit)
       ZStack {
-        Circle().fill(Color(braveSystemName: .systemfeedbackSuccessIcon))
+        Circle().fill(FairSleeveTheme.accent)
         Image(systemName: "checkmark")
           .font(.system(size: 14 * unit, weight: .bold))
-          .foregroundStyle(Color.white)
+          .foregroundStyle(FairSleeveTheme.raised)
       }
       .frame(width: 30 * unit, height: 30 * unit)
       .offset(x: side - 18 * unit, y: 0)
