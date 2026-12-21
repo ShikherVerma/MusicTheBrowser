@@ -119,15 +119,18 @@ public enum FairTitle {
   }
 
   /// A channel credit without its distribution suffix: "BobMarleyVEVO" is "Bob Marley",
-  /// "Rammstein Official" is "Rammstein".
+  /// "Rammstein Official" and "Poets of the Fall (Official)" lose the "Official".
   static func cleanCredit(_ credit: String) -> String {
     var text = credit
     if let range = text.range(of: #"(?<=\p{L})VEVO$"#, options: .regularExpression) {
       text = String(text[..<range.lowerBound])
         .replacingOccurrences(of: #"(?<=\p{Ll})(?=\p{Lu})"#, with: " ", options: .regularExpression)
     }
-    text = text.replacingOccurrences(of: #"\s+Official$|\s*[.·]+$"#, with: "", options: .regularExpression)
-      .trimmingCharacters(in: .whitespaces)
+    text = text.replacingOccurrences(
+      of: #"\s+[\(\[]?Official[\)\]]?$|\s*[.·]+$"#,
+      with: "",
+      options: .regularExpression
+    ).trimmingCharacters(in: .whitespaces)
     return text.isEmpty ? credit : text
   }
 

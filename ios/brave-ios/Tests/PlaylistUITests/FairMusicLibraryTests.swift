@@ -52,6 +52,9 @@ final class FairMusicLibraryTests: XCTestCase {
     let same = FairTitle.split("Rammstein - Du Hast (Official 4K Video) – Rammstein Official")
     XCTAssertEqual(same.title, "Du Hast")
     XCTAssertEqual(same.name, "Rammstein")
+    let band = FairTitle.split("Poets of the Fall - Carnival of Rust (Official Video w/ Lyrics) – Poets of the Fall (Official)")
+    XCTAssertEqual(band.title, "Carnival of Rust")
+    XCTAssertEqual(band.name, "Poets of the Fall")
     // Song names that look like notes stay.
     XCTAssertEqual(FairTitle.split("Video – India.Arie").title, "Video")
     XCTAssertEqual(FairTitle.split("Song #1").title, "Song #1")
