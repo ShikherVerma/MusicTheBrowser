@@ -520,7 +520,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
         let now = node.currentTime;
         const id = watchID();
         const source = node.currentSrc || node.src;
-        const changed = id !== state.id || source !== state.source;
+        // A SPA can leave the watch route while its player keeps the same song
+        // (YouTube Music's mini player). That is not a new song to count.
+        const changed = (id !== null && id !== state.id) || source !== state.source;
         const { ad: inAd, data } = mediaHints(node, id && (changed || !state.reported));
         // A late or removed marker need not coincide with another playing
         // event, and a replaced parent can leave the observer behind.
