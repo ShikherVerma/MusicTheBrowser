@@ -71,8 +71,6 @@ struct PlaylistSidebarListHeader: View {
   var selectedFolder: PlaylistFolder
   @Binding var selectedFolderID: PlaylistFolder.ID
   @Binding var isNewPlaylistAlertPresented: Bool
-  /// Fair Music Browser v2: a sheet is up in Music, so the rating ask waits (DESIGN 4.8).
-  var isSheetPresented: Bool
   var onPlayAll: (Bool) -> Void
 
   // Music Browser: show the lifetime count only near the free limit.
@@ -82,7 +80,6 @@ struct PlaylistSidebarListHeader: View {
   @State private var isUnlockPresented = false
   @State private var showsAllKept = false
   @State private var isFirstSongNoticeVisible = false
-  @State private var reviewTask: Task<Void, Never>?
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -93,14 +90,12 @@ struct PlaylistSidebarListHeader: View {
     selectedFolder: PlaylistFolder,
     selectedFolderID: Binding<PlaylistFolder.ID>,
     isNewPlaylistAlertPresented: Binding<Bool>,
-    isSheetPresented: Bool,
     onPlayAll: @escaping (Bool) -> Void
   ) {
     self.folders = folders
     self.selectedFolder = selectedFolder
     self._selectedFolderID = selectedFolderID
     self._isNewPlaylistAlertPresented = isNewPlaylistAlertPresented
-    self.isSheetPresented = isSheetPresented
     self.onPlayAll = onPlayAll
     self._selectedFolderItems = .init(
       sortDescriptors: [],
@@ -239,8 +234,6 @@ struct PlaylistSidebarListHeader: View {
     }
     .onDisappear {
       unlock.clearUnlockNotice()
-      reviewTask?.cancel()
-      reviewTask = nil
     }
   }
 
@@ -320,9 +313,9 @@ struct PlaylistSidebarListHeader: View {
     }
   }
 
-  /// Fair Music Browser v2: the first kept song gets "Your first song is kept" once, then the
-  /// rating ask 3 s later or as soon as the note is closed (DESIGN 4.8). A library from before
-  /// v2 skips the note; its one ask comes 3 s into Music.
+  /// Fair Music Browser v2: the first kept song gets "Your first song is kept" once. The rating
+  /// ask never interrupts it: it waits for a kept song to end in Browse
+  /// (`FairReviewPrompt.askAfterPageSongEnded`).
   private func evaluateFirstSongMoment() {
     guard hasKeptSong else { return }
     if !Preferences.FairMusicUI.didShowFirstSongNotice.value {
@@ -331,26 +324,10 @@ struct PlaylistSidebarListHeader: View {
         withAnimation(.snappy) { isFirstSongNoticeVisible = true }
       }
     }
-    guard !Preferences.FairMusicUI.didRequestReview.value, reviewTask == nil else { return }
-    reviewTask = Task {
-      try? await Task.sleep(for: .seconds(3))
-      guard !Task.isCancelled else { return }
-      askForReview()
-    }
   }
 
   private func closeFirstSongNotice() {
     withAnimation(.snappy) { isFirstSongNoticeVisible = false }
-    reviewTask?.cancel()
-    askForReview()
-  }
-
-  private func askForReview() {
-    reviewTask = nil
-    FairReviewPrompt.askIfDue(
-      keptSongs: saves.count,
-      isSheetPresented: isSheetPresented || isUnlockPresented
-    )
   }
 }
 

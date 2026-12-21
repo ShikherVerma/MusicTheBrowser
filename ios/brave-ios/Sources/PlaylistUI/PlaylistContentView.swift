@@ -97,11 +97,6 @@ struct PlaylistContentView: View {
     isNowPlayingPresented && selectedItem != nil
   }
 
-  private var isAnySheetPresented: Bool {
-    isEditModePresented || isPresentingSearch || isPopulatingNewPlaylist || isUpNextPresented
-      || isNewPlaylistAlertPresented || playerModel.error != nil
-  }
-
   private var isLibraryEmpty: Bool {
     PlaylistItem.count() == 0
   }
@@ -298,7 +293,6 @@ extension PlaylistContentView {
             selectedFolder: selectedFolder,
             selectedFolderID: $playerModel.selectedFolderID,
             isNewPlaylistAlertPresented: $isNewPlaylistAlertPresented,
-            isSheetPresented: isAnySheetPresented,
             onPlayAll: playAll(shuffle:)
           )
           .onGeometryChange(for: CGFloat.self, of: \.size.height) { libraryHeaderHeight = $0 }

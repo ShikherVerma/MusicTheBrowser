@@ -388,8 +388,7 @@ final class FairBrowseController {
     refreshMiniPlayer()
   }
 
-  /// The browser's fallback rating ask (DESIGN 4.8): when a page's kept song ends and Music
-  /// hasn't been opened since the third song was kept.
+  /// The one rating ask (DESIGN 4.8): between songs, when a page's kept song ends.
   func pageSongEnded() {
     FairReviewPrompt.askAfterPageSongEnded(
       keptSongs: FairSaveCount.shared.count,

@@ -29,8 +29,8 @@ struct FairReviewGate {
     hadKeepProblemThisSession = true
   }
 
-  /// Asks once if the rules allow it. Music calls this after the first-song notification;
-  /// Browse calls it when the third kept song ends if Music hasn't been opened yet.
+  /// Asks once if the rules allow it, only between songs: Browse calls it when a kept song
+  /// ends on the page, from the third kept song on. It never interrupts the first kept song.
   @discardableResult
   public static func askIfDue(
     keptSongs: Int,
@@ -50,8 +50,7 @@ struct FairReviewGate {
     return true
   }
 
-  /// Browse's fallback (DESIGN 4.8): Music wasn't opened before the third song was kept, so ask
-  /// when that song ends on the page.
+  /// The one rating ask (DESIGN 4.8): when a kept song ends on the page, from the third on.
   @discardableResult
   public static func askAfterPageSongEnded(keptSongs: Int, isSheetPresented: Bool) -> Bool {
     guard keptSongs >= 3 else { return false }
