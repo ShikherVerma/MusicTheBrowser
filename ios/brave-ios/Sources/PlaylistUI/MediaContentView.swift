@@ -49,12 +49,8 @@ struct MediaContentView: View {
         FairNowPlayingView(model: model, selectedItem: selectedItem, onUpNext: onUpNext) {
           ZStack {
             PlayerView(playerModel: model)
-            FairItemSleeve(
-              title: FairTitle.split(selectedItem.name).title,
-              assetURL: URL(string: selectedItem.mediaSrc),
-              pageURL: URL(string: selectedItem.pageSrc)
-            )
-            .allowsHitTesting(false)
+            FairItemSleeve(item: selectedItem)
+              .allowsHitTesting(false)
             PlayerGestureShortcutsView(model: model)
           }
           .playlistSheetDetentAnchor(id: .mediaPlayer)
@@ -67,9 +63,10 @@ struct MediaContentView: View {
       // For some reason (likely a SwiftUI bug) we need to ensure that this background doesn't allow
       // hit testing otherwise it eats touches around the toolbar buttons and makes it harder to hit
       // the PiP button
-      // Fair Music Browser v2: Now Playing sits on Carbon background; its square is layer01.
-      (isFullScreen ? .black : Color(braveSystemName: .pageBackground))
-        .ignoresSafeArea()
+      // Fair Music Browser v3: Now Playing sits on the paper (walnut in dark).
+      // Not under the home indicator, where Up next's card continues (PlaylistContentView).
+      (isFullScreen ? .black : FairSleeveTheme.paper)
+        .ignoresSafeArea(edges: isFullScreen ? .all : .top)
         .allowsHitTesting(false)
     }
     .onChange(of: isFullScreen) {

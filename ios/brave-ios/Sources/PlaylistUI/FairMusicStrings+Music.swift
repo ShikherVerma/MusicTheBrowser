@@ -15,12 +15,6 @@ extension Strings {
       value: "Music",
       comment: "Title of the music library screen."
     )
-    static let allMusic = NSLocalizedString(
-      "FairMusic.music.allMusic",
-      bundle: .module,
-      value: "All music",
-      comment: "Name of the list that holds every kept song; also the playlist picker's title."
-    )
     static let songsOne = NSLocalizedString(
       "FairMusic.music.songs.one",
       bundle: .module,
@@ -45,12 +39,6 @@ extension Strings {
       bundle: .module,
       value: "Unlock",
       comment: "Link beside the library summary near the free limit; opens the unlock sheet."
-    )
-    static let allKept = NSLocalizedString(
-      "FairMusic.music.allKept",
-      bundle: .module,
-      value: "All kept on this iPhone",
-      comment: "Status line under the library summary when every song plays offline."
     )
     static let stillKeeping = NSLocalizedString(
       "FairMusic.music.stillKeeping",
@@ -123,6 +111,75 @@ extension Strings {
       bundle: .module,
       value: "Delete",
       comment: "Menu item that deletes the playing song from this phone."
+    )
+
+    // MARK: Library shelf (v3 "Sleeve")
+
+    static let playsOfflineOne = NSLocalizedString(
+      "FairMusic.music.playsOffline.one",
+      bundle: .module,
+      value: "1 song, it plays offline",
+      comment: "Library summary under the title when the only song is kept on the phone."
+    )
+    static let playsOfflineOther = NSLocalizedString(
+      "FairMusic.music.playsOffline.other",
+      bundle: .module,
+      value: "%@ songs, every one plays offline",
+      comment: "Library summary under the title when every song is kept on the phone. %@ is the number of songs, e.g. 392."
+    )
+    static let keptLately = NSLocalizedString(
+      "FairMusic.music.keptLately",
+      bundle: .module,
+      value: "Kept lately",
+      comment: "Heading of the shelf with the songs kept most recently. Also a queue name on Now Playing."
+    )
+    static let seeAll = NSLocalizedString(
+      "FairMusic.music.seeAll",
+      bundle: .module,
+      value: "See all",
+      comment: "Link beside Kept lately that scrolls to the full list of songs."
+    )
+    static let mixes = NSLocalizedString(
+      "FairMusic.music.mixes",
+      bundle: .module,
+      value: "Mixes",
+      comment: "Heading of the cards that group kept songs (by artist, kept this week, kept at night)."
+    )
+    static let mixesNote = NSLocalizedString(
+      "FairMusic.music.mixesNote",
+      bundle: .module,
+      value: "From what you keep",
+      comment: "Note beside the Mixes heading: the mixes are made from the songs you kept."
+    )
+    static let keptAfterDark = NSLocalizedString(
+      "FairMusic.music.mix.afterDark",
+      bundle: .module,
+      value: "Kept after dark",
+      comment: "Name of the mix of songs kept between 9 pm and 5 am."
+    )
+    static let thisWeek = NSLocalizedString(
+      "FairMusic.music.mix.thisWeek",
+      bundle: .module,
+      value: "This week",
+      comment: "Name of the mix of songs kept in the last 7 days."
+    )
+    static let playlists = NSLocalizedString(
+      "FairMusic.music.playlists",
+      bundle: .module,
+      value: "Playlists",
+      comment: "Heading of the list of the user's own playlists."
+    )
+    static let allSongs = NSLocalizedString(
+      "FairMusic.music.allSongs",
+      bundle: .module,
+      value: "All songs",
+      comment: "Heading of the list of every kept song; also a link back to it from a playlist."
+    )
+    static let playingFrom = NSLocalizedString(
+      "FairMusic.player.playingFrom",
+      bundle: .module,
+      value: "Playing from",
+      comment: "Small caps label over the name of the list Now Playing plays from, e.g. Playing from / Kept lately."
     )
 
     // MARK: Empty library
@@ -210,12 +267,6 @@ extension Strings {
       bundle: .module,
       value: "Close player",
       comment: "Accessibility label of the chevron that collapses Now Playing back to the library."
-    )
-    static let playerPosition = NSLocalizedString(
-      "FairMusic.player.position",
-      bundle: .module,
-      value: "%1$@ of %2$@",
-      comment: "The playing song's place in the list, e.g. 2 of 212."
     )
     static let keptFrom = NSLocalizedString(
       "FairMusic.player.keptFrom",

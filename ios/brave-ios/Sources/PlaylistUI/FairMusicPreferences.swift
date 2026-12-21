@@ -14,7 +14,5 @@ extension Preferences {
       key: "fair.music.didShowFirstSongNotice",
       default: false
     )
-    /// Lifetime kept count the last time Music was opened, for "All kept on this iPhone".
-    static let keptCountAtLastOpen = Option<Int>(key: "fair.music.keptCountAtLastOpen", default: 0)
   }
 }

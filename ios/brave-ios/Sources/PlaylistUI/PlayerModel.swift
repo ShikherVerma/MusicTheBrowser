@@ -77,7 +77,8 @@ public final class PlayerModel: ObservableObject {
 
   // MARK: - Player Status
 
-  var isPlaying: Bool {
+  // Fair Music Browser v3: public so Browse's Music button turns while Music plays.
+  public internal(set) var isPlaying: Bool {
     get {
       player.timeControlStatus == .playing
     }
@@ -525,13 +526,47 @@ public final class PlayerModel: ObservableObject {
     seekToInitialTimestamp = nil
   }
 
+  /// Fair Music Browser v3: a mix or the "Kept lately" shelf plays its own songs in this order
+  /// instead of the folder's. `nil` plays the selected folder.
+  @MainActor private(set) var customQueue: (title: String, items: [PlaylistItem.ID])?
+  /// Fair Music Browser v3: what Now Playing says it is "Playing from" when it isn't a folder.
+  @MainActor @Published private(set) var customQueueTitle: String?
+
+  /// Fair Music Browser v3: plays `items` as their own queue, from `start` (or else the first
+  /// song, or a random one when shuffling).
+  @MainActor func playQueue(
+    _ items: [PlaylistItem.ID],
+    startingAt start: PlaylistItem.ID? = nil,
+    title: String,
+    shuffle: Bool
+  ) async {
+    guard !items.isEmpty else { return }
+    customQueue = (title, items)
+    customQueueTitle = title
+    if isShuffleEnabled != shuffle {
+      isShuffleEnabled = shuffle
+    }
+    let first = start ?? (shuffle ? items.randomElement() : items.first)
+    makeItemQueue(selectedItemID: first)
+    selectedItemID = first
+    await prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true)
+  }
+
+  /// Fair Music Browser v3: back to the folder's queue (a song picked from a list).
+  @MainActor func useFolderQueue() {
+    customQueue = nil
+    customQueueTitle = nil
+  }
+
   @MainActor func makeItemQueue(selectedItemID: PlaylistItem.ID?) {
     let folder =
       selectedItemID.flatMap {
         PlaylistItem.getItem(id: $0)?.playlistFolder
       } ?? selectedFolder
     var queue: OrderedSet<PlaylistItem.ID> = []
-    var items = PlaylistItem.getItems(parentFolder: folder).map(\.id)
+    var items =
+      customQueue?.items.filter { PlaylistItem.getItem(id: $0) != nil }
+      ?? PlaylistItem.getItems(parentFolder: folder).map(\.id)
     if isShuffleEnabled {
       if let selectedItemID {
         items.removeAll(where: { $0 == selectedItemID })
@@ -1052,10 +1087,15 @@ extension PlayerModel {
       systemPlayerArtworkFetchTask?.cancel()
       systemPlayerArtworkFetchTask = Task { [weak self, id = selectedItem.id] in
         let thumbnailLoader = MediaThumbnailLoader()
-        try await thumbnailLoader.loadThumbnail(assetURL: assetURL, pageURL: pageURL)
+        try? await thumbnailLoader.loadThumbnail(assetURL: assetURL, pageURL: pageURL)
         try Task.checkCancellation()
         guard id == self?.selectedItemID else { return }
-        if let image = thumbnailLoader.image {
+        // Fair Music Browser v3: the Lock Screen shows the same square sleeve as Music, and a
+        // song without artwork gets its letterpress sleeve rather than a blank tile.
+        let image =
+          thumbnailLoader.image
+          ?? FairSleeve.renderedImage(title: parts.title, subtitle: parts.name, side: 600)
+        if let image {
           let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in
             image
           }

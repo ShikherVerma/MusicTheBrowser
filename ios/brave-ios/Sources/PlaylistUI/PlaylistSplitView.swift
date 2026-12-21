@@ -4,6 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Algorithms
+import DesignSystem
 import Foundation
 import SnapKit
 import SwiftUI
@@ -251,7 +252,7 @@ struct PlaylistSplitView<Sidebar: View, SidebarHeader: View, Content: View, Tool
         .coordinateSpace(name: "PlaylistSplitView.Content")
         .simultaneousGesture(sidebarLayoutMode == .bottomSheet ? sidebarHeaderDragGesture : nil)
     }
-    .background(Color(braveSystemName: .pageBackground))
+    .background(FairSleeveTheme.paper, ignoresSafeAreaEdges: .top)
     .safeAreaInset(edge: .top, spacing: 0) {
       if !isFullScreen {
         HStack {

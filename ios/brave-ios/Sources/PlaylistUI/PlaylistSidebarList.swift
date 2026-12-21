@@ -67,10 +67,7 @@ struct PlaylistSidebarList: View {
 }
 
 struct PlaylistSidebarListHeader: View {
-  var folders: [PlaylistFolder]
   var selectedFolder: PlaylistFolder
-  @Binding var selectedFolderID: PlaylistFolder.ID
-  @Binding var isNewPlaylistAlertPresented: Bool
   var onPlayAll: (Bool) -> Void
 
   // Music Browser: show the lifetime count only near the free limit.
@@ -78,34 +75,19 @@ struct PlaylistSidebarListHeader: View {
   @ObservedObject private var unlock = FairUnlock.shared
   @ObservedObject private var status = FairLibraryStatus.shared
   @State private var isUnlockPresented = false
-  @State private var showsAllKept = false
   @State private var isFirstSongNoticeVisible = false
 
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   @FetchRequest private var selectedFolderItems: FetchedResults<PlaylistItem>
 
-  init(
-    folders: [PlaylistFolder],
-    selectedFolder: PlaylistFolder,
-    selectedFolderID: Binding<PlaylistFolder.ID>,
-    isNewPlaylistAlertPresented: Binding<Bool>,
-    onPlayAll: @escaping (Bool) -> Void
-  ) {
-    self.folders = folders
+  init(selectedFolder: PlaylistFolder, onPlayAll: @escaping (Bool) -> Void) {
     self.selectedFolder = selectedFolder
-    self._selectedFolderID = selectedFolderID
-    self._isNewPlaylistAlertPresented = isNewPlaylistAlertPresented
     self.onPlayAll = onPlayAll
     self._selectedFolderItems = .init(
       sortDescriptors: [],
       predicate: .init(format: "playlistFolder.uuid == %@", selectedFolder.id)
     )
-  }
-
-  private var folderTitle: String {
-    selectedFolder.uuid == PlaylistFolder.savedFolderUUID
-      ? Strings.FairMusicUI.allMusic : (selectedFolder.title ?? Strings.FairMusicUI.allMusic)
   }
 
   /// From 900 songs until the unlock, the summary says how many free songs are left.
@@ -117,25 +99,38 @@ struct PlaylistSidebarListHeader: View {
     selectedFolderItems.contains { status.keepState(for: $0) == .kept }
   }
 
+  private var needInternetCount: Int {
+    selectedFolderItems.filter {
+      switch status.keepState(for: $0) {
+      case .notKept, .failed: return true
+      case .kept, .keeping: return false
+      }
+    }.count
+  }
+
+  /// Fair Music Browser v3: "392 songs, every one plays offline" when every song is kept on the
+  /// phone; otherwise the count and how many need internet.
   private var summary: String {
     let count = selectedFolderItems.count
-    var parts = [
-      count == 1
-        ? Strings.FairMusicUI.songsOne
-        : String(format: Strings.FairMusicUI.songsOther, count.formatted())
-    ]
-    let totalSeconds = selectedFolderItems.reduce(0.0) { total, item in
-      // Skip infinite and max values (live streams).
-      if !item.duration.isFinite || item.duration == .greatestFiniteMagnitude { return total }
-      return total + item.duration
-    }
-    if totalSeconds >= 1 {
-      let total = Duration.seconds(totalSeconds)
+    let isAllKept = selectedFolderItems.allSatisfy { status.keepState(for: $0) == .kept }
+    var parts: [String] = []
+    if isAllKept {
       parts.append(
-        totalSeconds < 60 * 60
-          ? total.formatted(.timestamp)
-          : total.formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        count == 1
+          ? Strings.FairMusicUI.playsOfflineOne
+          : String(format: Strings.FairMusicUI.playsOfflineOther, count.formatted())
       )
+    } else {
+      parts.append(
+        count == 1
+          ? Strings.FairMusicUI.songsOne
+          : String(format: Strings.FairMusicUI.songsOther, count.formatted())
+      )
+      if needInternetCount > 0 {
+        parts.append(
+          String(format: Strings.FairMusicUI.needInternet, needInternetCount.formatted())
+        )
+      }
     }
     if isNearLimit {
       parts.append(
@@ -148,17 +143,51 @@ struct PlaylistSidebarListHeader: View {
   var body: some View {
     let isEmptyLibrary =
       selectedFolderItems.isEmpty && selectedFolder.uuid == PlaylistFolder.savedFolderUUID
-    // Fair Music Browser v2: the library header (DESIGN 4.3): "Music", the playlist menu, one
-    // summary line, a status line only when it adds something, and Shuffle / Play all. At
-    // accessibility sizes "Music" is dropped and the playlist menu is the title (DESIGN 3.6).
+    // Fair Music Browser v3 "Sleeve": "Music" in serif with Shuffle and Play beside it, one
+    // summary line, and the notices only when they say something.
     VStack(alignment: .leading, spacing: 0) {
-      if !dynamicTypeSize.isAccessibilitySize {
+      let titleLayout =
+        dynamicTypeSize.isAccessibilitySize
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+        : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
+      titleLayout {
         Text(Strings.FairMusicUI.musicTitle)
-          .fairFont(.heading05)
-          .foregroundStyle(Color(braveSystemName: .textPrimary))
-          .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+          .fairSerif(44, relativeTo: .largeTitle)
+          .foregroundStyle(FairSleeveTheme.ink)
+          .lineLimit(1)
+          .minimumScaleFactor(0.6)
           .accessibilityAddTraits(.isHeader)
-          .padding(.bottom, 16)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        if !isEmptyLibrary && selectedFolderItems.count > 1 {
+          HStack(spacing: 8) {
+            pill(Strings.FairMusicUI.shuffle, systemImage: "shuffle", isFilled: false) {
+              onPlayAll(true)
+            }
+            pill(Strings.FairMusicUI.playAll, systemImage: "play.fill", isFilled: true) {
+              onPlayAll(false)
+            }
+          }
+          // The pills keep their words; "Music" shrinks first.
+          .fixedSize()
+          .padding(.bottom, 4)
+        }
+      }
+      if !isEmptyLibrary {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          FairNumberText(summary, token: .bodyCompact01)
+            .foregroundStyle(FairSleeveTheme.inkSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          if isNearLimit {
+            Button(Strings.FairMusicUI.unlock) { isUnlockPresented = true }
+              .fairFont(.bodyCompact02)
+              .foregroundStyle(FairSleeveTheme.accent)
+              .frame(minHeight: 44)
+          }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.top, 6)
+        statusLine
+          .padding(.top, 4)
       }
       if isFirstSongNoticeVisible {
         FairInlineNotification(
@@ -168,7 +197,7 @@ struct PlaylistSidebarListHeader: View {
           message: Strings.FairMusicUI.firstSongBody,
           onClose: closeFirstSongNotice
         )
-        .padding(.bottom, 16)
+        .padding(.top, 16)
       }
       if unlock.didUnlock {
         FairInlineNotification(
@@ -177,56 +206,23 @@ struct PlaylistSidebarListHeader: View {
           message: Strings.FairMusicUI.unlocked,
           onClose: { unlock.clearUnlockNotice() }
         )
-        .padding(.bottom, 16)
+        .padding(.top, 16)
       }
-      if !isEmptyLibrary {
-        folderMenu
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-          FairNumberText(summary, token: .bodyCompact01)
-            .foregroundStyle(Color(braveSystemName: .textSecondary))
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          if isNearLimit {
-            Button(Strings.FairMusicUI.unlock) { isUnlockPresented = true }
-              .fairFont(.bodyCompact02)
-              .foregroundStyle(Color(braveSystemName: .textInteractive))
-              .frame(minHeight: 44)
-          }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        statusLine
-          .padding(.top, 4)
-        if status.isOffline {
-          FairInlineNotification(
-            kind: .neutral,
-            systemImage: "wifi.slash",
-            message: Strings.FairMusicUI.offline
-          )
-          .padding(.top, 12)
-        }
-        if selectedFolderItems.count > 1 {
-          FairButtonPair(
-            secondary: .init(Strings.FairMusicUI.shuffle, systemImage: "shuffle") {
-              onPlayAll(true)
-            },
-            primary: .init(Strings.FairMusicUI.playAll, systemImage: "play.fill") {
-              onPlayAll(false)
-            }
-          )
-          .padding(.top, 16)
-        }
+      if !isEmptyLibrary && status.isOffline {
+        FairInlineNotification(
+          kind: .neutral,
+          systemImage: "wifi.slash",
+          message: Strings.FairMusicUI.offline
+        )
+        .padding(.top, 12)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, 16)
-    .padding(.top, 8)
-    .padding(.bottom, 16)
+    .padding(.horizontal, 20)
+    .padding(.top, 4)
+    .padding(.bottom, 20)
     .sheet(isPresented: $isUnlockPresented) { FairUnlockView() }
     .onAppear {
-      let keptCount = saves.count
-      showsAllKept = keptCount > Preferences.FairMusicUI.keptCountAtLastOpen.value
-      Preferences.FairMusicUI.keptCountAtLastOpen.value = keptCount
       evaluateFirstSongMoment()
     }
     .onChange(of: hasKeptSong) { _, _ in
@@ -237,55 +233,41 @@ struct PlaylistSidebarListHeader: View {
     }
   }
 
-  private var folderMenu: some View {
-    Menu {
-      Picker("", selection: $selectedFolderID) {
-        ForEach(folders, id: \.objectID) { folder in
-          Label(
-            folder.uuid == PlaylistFolder.savedFolderUUID
-              ? Strings.FairMusicUI.allMusic : (folder.title ?? ""),
-            braveSystemImage: "leo.product.playlist"
-          )
-          .tag(folder.id)
+  /// Shuffle (outlined) and Play (filled in ink), the library's two pills.
+  private func pill(
+    _ title: String,
+    systemImage: String,
+    isFilled: Bool,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      Label(title, systemImage: systemImage)
+        .font(.subheadline.weight(.semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 36)
+        .foregroundStyle(isFilled ? FairSleeveTheme.paper : FairSleeveTheme.ink)
+        .background {
+          if isFilled {
+            Capsule().fill(FairSleeveTheme.ink)
+          } else {
+            Capsule().strokeBorder(FairSleeveTheme.ink, lineWidth: 1.5)
+          }
         }
-      }
-      .pickerStyle(.inline)
-      Divider()
-      Button {
-        isNewPlaylistAlertPresented = true
-      } label: {
-        Label(Strings.Playlist.newPlaylistButtonTitle, braveSystemImage: "leo.plus.add")
-      }
-    } label: {
-      HStack(spacing: 8) {
-        Text(folderTitle)
-          .fairFont(.heading02)
-          .multilineTextAlignment(.leading)
-        Image(systemName: "chevron.down")
-          .font(.system(size: 14, weight: .semibold))
-          .accessibilityHidden(true)
-      }
-      .foregroundStyle(Color(braveSystemName: .textPrimary))
-      .frame(minHeight: 44)
-      .contentShape(.rect)
+        .contentShape(.capsule)
     }
+    .buttonStyle(.plain)
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    .accessibilityAddTraits(.isHeader)
   }
 
+  /// Songs still being kept that aren't on screen (the summary says the rest).
   @ViewBuilder private var statusLine: some View {
-    let needInternetCount = selectedFolderItems.filter {
-      switch status.keepState(for: $0) {
-      case .notKept, .failed: return true
-      case .kept, .keeping: return false
-      }
-    }.count
     if status.offscreenKeepingCount > 0 {
       HStack(spacing: 8) {
         ProgressView()
           .progressViewStyle(.circular)
           .controlSize(.mini)
-          .tint(Color(braveSystemName: .textSecondary))
+          .tint(FairSleeveTheme.inkSecondary)
         FairNumberText(
           String(
             format: Strings.FairMusicUI.stillKeeping,
@@ -294,22 +276,7 @@ struct PlaylistSidebarListHeader: View {
           token: .bodyCompact01
         )
       }
-      .foregroundStyle(Color(braveSystemName: .textSecondary))
-    } else if needInternetCount > 0 {
-      FairNumberText(
-        String(format: Strings.FairMusicUI.needInternet, needInternetCount.formatted()),
-        token: .bodyCompact01
-      )
-      .foregroundStyle(Color(braveSystemName: .textSecondary))
-    } else if showsAllKept && hasKeptSong {
-      HStack(spacing: 8) {
-        Image(systemName: "checkmark.circle.fill")
-          .foregroundStyle(Color(braveSystemName: .systemfeedbackSuccessIcon))
-          .accessibilityHidden(true)
-        Text(Strings.FairMusicUI.allKept)
-          .fairFont(.bodyCompact01)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
-      }
+      .foregroundStyle(FairSleeveTheme.inkSecondary)
     }
   }
 
@@ -341,14 +308,14 @@ struct PlaylistSidebarContentUnavailableView: View {
     // then "How it works" as plain lines on the background so they don't read as tiles.
     VStack(alignment: .leading, spacing: 0) {
       FairSleeve(title: Strings.FairMusicUI.musicTitle)
-        .frame(width: 76, height: 76)
+        .frame(width: 104, height: 104)
       Text(Strings.FairMusicUI.emptyTitle)
-        .fairFont(.heading03)
-        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .fairSerif(28, relativeTo: .title)
+        .foregroundStyle(FairSleeveTheme.ink)
         .padding(.top, 16)
       Text(Strings.FairMusicUI.emptyBody)
         .fairFont(.body02)
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        .foregroundStyle(FairSleeveTheme.inkSecondary)
         .padding(.top, 8)
       Button {
         dismiss()
@@ -362,8 +329,8 @@ struct PlaylistSidebarContentUnavailableView: View {
         }
         .padding(.horizontal, 16)
         .frame(minHeight: 48)
-        .foregroundStyle(Color.white)
-        .background(Color(braveSystemName: .buttonBackground))
+        .foregroundStyle(FairSleeveTheme.paper)
+        .background(FairSleeveTheme.ink, in: .capsule)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
@@ -379,7 +346,7 @@ struct PlaylistSidebarContentUnavailableView: View {
             Text(Strings.FairMusicUI.sampleSong)
           }
           .fairFont(.bodyCompact02)
-          .foregroundStyle(Color(braveSystemName: .textInteractive))
+          .foregroundStyle(FairSleeveTheme.accent)
           .frame(minHeight: 48)
           .contentShape(.rect)
         }
@@ -388,7 +355,7 @@ struct PlaylistSidebarContentUnavailableView: View {
       }
       Text(Strings.FairMusicUI.howItWorks)
         .fairFont(.heading01)
-        .foregroundStyle(Color(braveSystemName: .textPrimary))
+        .foregroundStyle(FairSleeveTheme.ink)
         .accessibilityAddTraits(.isHeader)
         .padding(.top, 40)
       VStack(alignment: .leading, spacing: 12) {
@@ -412,7 +379,7 @@ struct PlaylistSidebarContentUnavailableView: View {
         .fairFont(.body01)
         .fixedSize(horizontal: false, vertical: true)
     }
-    .foregroundStyle(Color(braveSystemName: .textSecondary))
+    .foregroundStyle(FairSleeveTheme.inkSecondary)
   }
 }
 

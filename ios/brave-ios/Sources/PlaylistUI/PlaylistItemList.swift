@@ -7,6 +7,7 @@ import BraveCore
 import BraveShared
 import BraveUI
 import Data
+import DesignSystem
 import Foundation
 import Playlist
 import Strings
@@ -74,10 +75,10 @@ struct PlaylistItemList: View {
               }
             }()
           )
-          .padding(.horizontal, 16)
-          .padding(.vertical, 12)
-          .frame(minHeight: 72)
-          .background(Color(braveSystemName: .containerBackground))
+          .padding(.horizontal, 20)
+          .padding(.vertical, 8)
+          .frame(minHeight: 68)
+          .background(FairSleeveTheme.paper)
           .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -164,7 +165,10 @@ struct PlaylistItemList: View {
             Label(Strings.Playlist.deleteItem, braveSystemImage: "leo.trash")
           }
         }
-        Divider()
+        Rectangle()
+          .fill(FairSleeveTheme.line)
+          .frame(height: 1)
+          .padding(.horizontal, 20)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

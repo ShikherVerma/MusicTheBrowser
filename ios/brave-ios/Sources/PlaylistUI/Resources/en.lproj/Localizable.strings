@@ -185,3 +185,38 @@
 
 /* Error when Restore purchase can't reach the App Store. */
 "FairMusic.unlock.restoreFailed" = "Can't restore right now. Try again later.";
+
+/* Fair Music Browser v3 "Sleeve" (Music) */
+
+/* Library summary under the title when the only song is kept on the phone. */
+"FairMusic.music.playsOffline.one" = "1 song, it plays offline";
+
+/* Library summary under the title when every song is kept on the phone. %@ is the number of songs, e.g. 392. */
+"FairMusic.music.playsOffline.other" = "%@ songs, every one plays offline";
+
+/* Heading of the shelf with the songs kept most recently. Also a queue name on Now Playing. */
+"FairMusic.music.keptLately" = "Kept lately";
+
+/* Link beside Kept lately that scrolls to the full list of songs. */
+"FairMusic.music.seeAll" = "See all";
+
+/* Heading of the cards that group kept songs (by artist, kept this week, kept at night). */
+"FairMusic.music.mixes" = "Mixes";
+
+/* Note beside the Mixes heading: the mixes are made from the songs you kept. */
+"FairMusic.music.mixesNote" = "From what you keep";
+
+/* Name of the mix of songs kept between 9 pm and 5 am. */
+"FairMusic.music.mix.afterDark" = "Kept after dark";
+
+/* Name of the mix of songs kept in the last 7 days. */
+"FairMusic.music.mix.thisWeek" = "This week";
+
+/* Heading of the list of the user's own playlists. */
+"FairMusic.music.playlists" = "Playlists";
+
+/* Heading of the list of every kept song; also a link back to it from a playlist. */
+"FairMusic.music.allSongs" = "All songs";
+
+/* Small caps label over the name of the list Now Playing plays from, e.g. Playing from / Kept lately. */
+"FairMusic.player.playingFrom" = "Playing from";

@@ -38,7 +38,7 @@ struct PlaylistItemView: View {
       : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
     rowLayout {
       FairItemSleeve(title: parts.title, assetURL: assetURL, pageURL: pageURL)
-        .frame(width: isAccessibilitySize ? 56 : 48, height: isAccessibilitySize ? 56 : 48)
+        .frame(width: isAccessibilitySize ? 56 : 52, height: isAccessibilitySize ? 56 : 52)
       HStack(alignment: .center, spacing: 12) {
         VStack(alignment: .leading, spacing: 4) {
           Text(parts.title)
@@ -46,16 +46,15 @@ struct PlaylistItemView: View {
             .lineLimit(isAccessibilitySize ? nil : 2)
             .truncationMode(.tail)
             .fixedSize(horizontal: false, vertical: true)
-            .fairFont(.bodyCompact02)
-            .fontWeight(isSelected && isPlaying ? .semibold : .regular)
-            .foregroundStyle(Color(braveSystemName: .textPrimary))
+            .fairSerif(17)
+            .foregroundStyle(isSelected ? FairSleeveTheme.accent : FairSleeveTheme.ink)
           metaLine(name: parts.name)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         if isSelected {
           LeoPlayingSoundView(isAnimating: isPlaying)
             .frame(width: 16, height: 16)
-            .tint(Color(braveSystemName: .iconInteractive))
+            .tint(FairSleeveTheme.accent)
         }
         if case .failed = cacheState {
           Image(systemName: "arrow.clockwise")
@@ -64,7 +63,7 @@ struct PlaylistItemView: View {
         }
       }
     }
-    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
     .opacity(isNeedsInternet ? 0.4 : 1)
   }
 
@@ -105,7 +104,7 @@ struct PlaylistItemView: View {
           ),
           token: .bodyCompact01
         )
-        .foregroundStyle(Color(braveSystemName: .textSecondary))
+        .foregroundStyle(FairSleeveTheme.inkSecondary)
         // Keeping is progress, not an action: a neutral bar (DESIGN 3.1).
         Rectangle()
           .fill(Color(braveSystemName: .containerDisabled))
@@ -124,12 +123,12 @@ struct PlaylistItemView: View {
     case .needsInternet:
       if let line = joined(name, Strings.FairMusicUI.needsInternet) {
         FairNumberText(line, token: .bodyCompact01)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
+          .foregroundStyle(FairSleeveTheme.inkSecondary)
       }
     case .completed, nil:
       if let line = joined(name, durationText) {
         FairNumberText(line, token: .bodyCompact01)
-          .foregroundStyle(Color(braveSystemName: .textSecondary))
+          .foregroundStyle(FairSleeveTheme.inkSecondary)
       }
     }
   }

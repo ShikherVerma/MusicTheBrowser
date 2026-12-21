@@ -24,9 +24,10 @@ extension PlayerModel {
   }
 }
 
-/// Fair Music Browser v2: the 64 pt mini player over the switch strip in Music and above the
-/// address field in Browse (DESIGN 4.3). It draws nothing while `fairShowsMiniPlayer` is false.
-/// A tap on its body calls `onOpen` (Now Playing).
+/// Fair Music Browser v3 "Sleeve": the mini player, a floating card over the bottom of Music and
+/// above the address field in Browse. A turning record with the song's sleeve as its label, the
+/// title in serif, the artist, pause and next, and a terracotta line for the position. It draws
+/// nothing while `fairShowsMiniPlayer` is false. A tap on its body calls `onOpen` (Now Playing).
 public struct FairMiniPlayer: View {
   @ObservedObject var playerModel: PlayerModel
   private let inBrowse: Bool
@@ -62,91 +63,98 @@ public struct FairMiniPlayer: View {
     return CGFloat(min(1, max(0, currentTime / duration)))
   }
 
-  private func metaLine(name: String?) -> String {
-    let state: String
-    if !playerModel.isPlaying {
-      state = Strings.FairMusicUI.paused
-    } else if let duration = playerModel.duration.seconds {
-      state =
-        "\(Duration.seconds(currentTime).formatted(.timestamp)) / \(Duration.seconds(duration).formatted(.timestamp))"
-    } else {
-      state = Duration.seconds(currentTime).formatted(.timestamp)
-    }
-    guard let name else { return state }
-    return String(format: Strings.FairMusicUI.rowMeta, name, state)
+  /// The artist, or "Paused" when there is no artist and the song is paused.
+  private func subtitle(name: String?) -> String? {
+    if let name { return name }
+    return playerModel.isPlaying ? nil : Strings.FairMusicUI.paused
   }
 
   private func bar(for item: PlaylistItem) -> some View {
     let parts = FairTitle.split(item.name)
-    return VStack(spacing: 0) {
-      // Position line: neutral, not blue (DESIGN 3.1).
-      GeometryReader { proxy in
-        Rectangle()
-          .fill(Color(braveSystemName: .textPrimary))
-          .frame(width: proxy.size.width * progressFraction)
-      }
-      .frame(height: 2)
-      .background(Color(braveSystemName: .dividerSubtle))
-      .accessibilityHidden(true)
-      HStack(spacing: 12) {
-        Button(action: onOpen) {
-          HStack(spacing: 12) {
+    return HStack(spacing: 12) {
+      Button(action: onOpen) {
+        HStack(spacing: 12) {
+          FairRecord(isSpinning: playerModel.isPlaying) {
             FairItemSleeve(
               title: parts.title,
               assetURL: URL(string: item.mediaSrc),
               pageURL: URL(string: item.pageSrc)
             )
-            .frame(width: 44, height: 44)
-            VStack(alignment: .leading, spacing: 2) {
-              Text(parts.title)
-                .fairFont(.bodyCompact02)
-                .foregroundStyle(Color(braveSystemName: .textPrimary))
-                .lineLimit(1)
-              if !dynamicTypeSize.isAccessibilitySize {
-                FairNumberText(metaLine(name: parts.name), token: .bodyCompact01)
-                  .foregroundStyle(Color(braveSystemName: .textSecondary))
-                  .lineLimit(1)
-              }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
           }
-          .contentShape(.rect)
+          .frame(width: 46, height: 46)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(parts.title)
+              .fairSerif(17)
+              .foregroundStyle(FairSleeveTheme.ink)
+              .lineLimit(1)
+            if !dynamicTypeSize.isAccessibilitySize, let line = subtitle(name: parts.name) {
+              Text(line)
+                .font(.subheadline)
+                .foregroundStyle(FairSleeveTheme.inkSecondary)
+                .lineLimit(1)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        Button {
-          playerModel.isPlaying.toggle()
-        } label: {
-          Label(
-            playerModel.isPlaying
-              ? Strings.Playlist.accessibilityPause : Strings.Playlist.accessibilityPlay,
-            systemImage: playerModel.isPlaying ? "pause.fill" : "play.fill"
-          )
-          .labelStyle(.iconOnly)
-          .font(.system(size: 22))
-          .frame(width: 48, height: 48)
-          .contentShape(.rect)
-        }
-        .accessibilityAddTraits(!playerModel.isPlaying ? .startsMediaSession : [])
-        Button {
-          Task { await playerModel.playNextItem() }
-        } label: {
-          Label(Strings.Playlist.accessibilityNextItem, systemImage: "forward.end.fill")
-            .labelStyle(.iconOnly)
-            .font(.system(size: 22))
-            .frame(width: 48, height: 48)
-            .contentShape(.rect)
-        }
-        .disabled(!playerModel.canPlayNextItem)
+        .contentShape(.rect)
       }
       .buttonStyle(.plain)
-      .foregroundStyle(Color(braveSystemName: .textPrimary))
-      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-      .padding(.leading, 16)
-      .padding(.trailing, 8)
-      .frame(minHeight: 62)
+      .accessibilityElement(children: .combine)
+      Button {
+        playerModel.isPlaying.toggle()
+      } label: {
+        Label(
+          playerModel.isPlaying
+            ? Strings.Playlist.accessibilityPause : Strings.Playlist.accessibilityPlay,
+          systemImage: playerModel.isPlaying ? "pause.fill" : "play.fill"
+        )
+        .labelStyle(.iconOnly)
+        .font(.system(size: 22))
+        .frame(width: 44, height: 48)
+        .contentShape(.rect)
+      }
+      .accessibilityAddTraits(!playerModel.isPlaying ? .startsMediaSession : [])
+      Button {
+        Task { await playerModel.playNextItem() }
+      } label: {
+        Label(Strings.Playlist.accessibilityNextItem, systemImage: "forward.fill")
+          .labelStyle(.iconOnly)
+          .font(.system(size: 22))
+          .frame(width: 44, height: 48)
+          .contentShape(.rect)
+      }
+      .disabled(!playerModel.canPlayNextItem)
     }
-    .background(Color(braveSystemName: .containerBackground))
+    .buttonStyle(.plain)
+    .foregroundStyle(FairSleeveTheme.ink)
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .padding(.leading, 10)
+    .padding(.trailing, 8)
+    .frame(minHeight: 66)
+    .background(FairSleeveTheme.raised)
+    // The position: a terracotta line on the card's bottom edge, inset from the corners.
+    .overlay(alignment: .bottom) {
+      GeometryReader { proxy in
+        ZStack(alignment: .leading) {
+          Rectangle().fill(FairSleeveTheme.line)
+          Rectangle()
+            .fill(FairSleeveTheme.accent)
+            .frame(width: proxy.size.width * progressFraction)
+        }
+      }
+      .frame(height: 2)
+      .padding(.horizontal, 18)
+      .padding(.bottom, 1)
+      .accessibilityHidden(true)
+    }
+    .clipShape(.rect(cornerRadius: 18))
+    .overlay {
+      RoundedRectangle(cornerRadius: 18).strokeBorder(FairSleeveTheme.line, lineWidth: 1)
+    }
+    .shadow(color: Color(red: 0.16, green: 0.09, blue: 0.03).opacity(0.22), radius: 14, y: 10)
+    .padding(.horizontal, 10)
+    .padding(.top, 6)
+    .padding(.bottom, 8)
     .task(id: playerModel.isPlayerInForeground) {
       if !playerModel.isPlayerInForeground { return }
       currentTime = playerModel.currentTime

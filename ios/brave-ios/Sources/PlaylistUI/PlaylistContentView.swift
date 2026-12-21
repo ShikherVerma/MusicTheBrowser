@@ -74,6 +74,8 @@ struct PlaylistContentView: View {
         // said item
         // Fair Music Browser v2: a row plays in place; the mini player opens Now Playing.
         // FIXME: Move this into PlayerModel
+        // Fair Music Browser v3: a song picked from a list plays that list, not a mix.
+        playerModel.useFolderQueue()
         playerModel.makeItemQueue(selectedItemID: newValue)
         if selectedItemID == newValue {
           // Re-tap on the same item. Rewind to the start and play; `play()` re-prepares the asset if
@@ -101,9 +103,13 @@ struct PlaylistContentView: View {
     PlaylistItem.count() == 0
   }
 
+  /// Fair Music Browser v3: the header's Shuffle and Play play the whole library.
   private func playAll(shuffle: Bool) {
-    guard let selectedFolder else { return }
-    let items = PlaylistItem.getItems(parentFolder: selectedFolder)
+    guard let savedFolder = PlaylistFolder.getFolder(uuid: PlaylistFolder.savedFolderUUID) else {
+      return
+    }
+    playerModel.selectedFolderID = savedFolder.id
+    let items = PlaylistItem.getItems(parentFolder: savedFolder)
     let first = shuffle ? items.randomElement()?.id : items.first?.id
     guard let first else { return }
     playerModel.isShuffleEnabled = shuffle
@@ -111,7 +117,7 @@ struct PlaylistContentView: View {
   }
 
   private func makeItemQueueForPlaylistUpdate() {
-    // Update the queue to reflect updated playlist
+    // Update the queue to reflect updated playlist (a mix keeps its own songs)
     playerModel.makeItemQueue(selectedItemID: playerModel.selectedItemID)
   }
 
@@ -141,26 +147,34 @@ struct PlaylistContentView: View {
             withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isNowPlayingPresented = false }
           }
         } else {
-          libraryToolbar
+          HStack(spacing: 8) {
+            libraryToolbar
+          }
+          // The library scrolls under the bar, so the bar is paper edge to edge.
+          .background(FairSleeveTheme.paper.padding(.horizontal, -32))
         }
       }
       .clipped()
-      if !showsNowPlaying && !isFullScreen {
-        Divider()
-        ModeSwitcher(selection: .music) { mode in
-          if mode == .browse { dismiss() }
+    }
+    // Now Playing's Up next card runs on under the home indicator.
+    .background {
+      if showsNowPlaying && !isFullScreen {
+        GeometryReader { proxy in
+          FairSleeveTheme.raised
+            .frame(height: proxy.safeAreaInsets.bottom)
+            .frame(maxHeight: .infinity, alignment: .bottom)
         }
-        .padding(.horizontal, 80)
-        .padding(.vertical, 8)
-        .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .bottom)
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
       }
     }
-    .background(Color(braveSystemName: .pageBackground), ignoresSafeAreaEdges: .all)
-    // Fair Music Browser v2: the library follows the system; Now Playing is always dark.
+    .background(FairSleeveTheme.paper, ignoresSafeAreaEdges: .all)
+    // Fair Music Browser v3: Music and Now Playing follow the system (paper or walnut); a
+    // full-screen video is dark.
     .transformEnvironment(\.colorScheme) { scheme in
-      if showsNowPlaying || isFullScreen { scheme = .dark }
+      if isFullScreen { scheme = .dark }
     }
-    .preferredColorScheme(showsNowPlaying || isFullScreen ? .dark : nil)
+    .preferredColorScheme(isFullScreen ? .dark : nil)
     .task {
       await playerModel.prepareItemQueue()
       if FairMusicLaunch.opensNowPlaying {
@@ -244,7 +258,7 @@ struct PlaylistContentView: View {
           onPlaylistUpdated: makeItemQueueForPlaylistUpdate
         )
       }
-      .background(Color(braveSystemName: .pageBackground))
+      .background(FairSleeveTheme.paper)
       .presentationDetents([.medium, .large])
       .presentationDragIndicator(.visible)
     }
@@ -282,31 +296,38 @@ struct PlaylistContentView: View {
 }
 
 extension PlaylistContentView {
-  /// Fair Music Browser v2: the library page (DESIGN 4.3, 4.4). Brave's duplicate empty
-  /// content view is gone; the sidebar's empty state is the only one.
+  /// Fair Music Browser v3 "Sleeve": the library page. "Music" with Shuffle and Play, the
+  /// shelf (Kept lately, Mixes, Playlists), then the songs of the selected list, and the mini
+  /// player floating over the bottom.
   private var library: some View {
-    ScrollView {
-      VStack(spacing: 0) {
-        if let selectedFolder {
-          PlaylistSidebarListHeader(
+    ScrollViewReader { scroller in
+      ScrollView {
+        VStack(alignment: .leading, spacing: 0) {
+          if let savedFolder = folders.first(where: { $0.uuid == PlaylistFolder.savedFolderUUID }) {
+            PlaylistSidebarListHeader(selectedFolder: savedFolder, onPlayAll: playAll(shuffle:))
+              .onGeometryChange(for: CGFloat.self, of: \.size.height) { libraryHeaderHeight = $0 }
+          }
+          if !isLibraryEmpty {
+            FairMusicShelf(playerModel: playerModel, folders: Array(folders)) {
+              withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                scroller.scrollTo(Self.songsAnchor, anchor: .top)
+              }
+            }
+            songsHeading
+              .id(Self.songsAnchor)
+              .padding(.top, 28)
+          }
+          PlaylistSidebarList(
             folders: Array(folders),
-            selectedFolder: selectedFolder,
-            selectedFolderID: $playerModel.selectedFolderID,
-            isNewPlaylistAlertPresented: $isNewPlaylistAlertPresented,
-            onPlayAll: playAll(shuffle:)
+            folderID: selectedFolderID,
+            selectedItemID: selectedItemIDBinding,
+            isPlaying: playerModel.isPlaying,
+            onPlaylistUpdated: makeItemQueueForPlaylistUpdate
           )
-          .onGeometryChange(for: CGFloat.self, of: \.size.height) { libraryHeaderHeight = $0 }
         }
-        PlaylistSidebarList(
-          folders: Array(folders),
-          folderID: selectedFolderID,
-          selectedItemID: selectedItemIDBinding,
-          isPlaying: playerModel.isPlaying,
-          onPlaylistUpdated: makeItemQueueForPlaylistUpdate
-        )
       }
     }
-    // When the header scrolls away its playlist name moves into the bar (DESIGN 3.6).
+    // When the header scrolls away "Music" moves into the bar (DESIGN 3.6).
     .onScrollGeometryChange(for: Bool.self) { geometry in
       geometry.contentOffset.y + geometry.contentInsets.top > max(44, libraryHeaderHeight - 64)
     } action: { _, isCollapsed in
@@ -317,27 +338,68 @@ extension PlaylistContentView {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isNowPlayingPresented = true }
       }
     }
-    .background(Color(braveSystemName: .pageBackground))
+    .background(FairSleeveTheme.paper)
+  }
+
+  private static let songsAnchor = "FairMusic.songs"
+
+  /// "All songs", or a playlist's name with a way back to all songs.
+  private var songsHeading: some View {
+    HStack(alignment: .firstTextBaseline) {
+      Text(folderTitle)
+        .fairSerif(23, relativeTo: .title2)
+        .foregroundStyle(FairSleeveTheme.ink)
+        .accessibilityAddTraits(.isHeader)
+      Spacer()
+      if selectedFolderID != PlaylistFolder.savedFolderUUID {
+        Button(Strings.FairMusicUI.allSongs) {
+          playerModel.selectedFolderID = PlaylistFolder.savedFolderUUID
+        }
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(FairSleeveTheme.accent)
+        .frame(minHeight: 44)
+      }
+    }
+    .padding(.horizontal, 20)
+    .padding(.bottom, 4)
   }
 
   private var folderTitle: String {
     guard let selectedFolder, selectedFolder.uuid != PlaylistFolder.savedFolderUUID else {
-      return Strings.FairMusicUI.allMusic
+      return Strings.FairMusicUI.allSongs
     }
-    return selectedFolder.title ?? Strings.FairMusicUI.allMusic
+    return selectedFolder.title ?? Strings.FairMusicUI.allSongs
   }
 
-  /// Fair Music Browser v2: search and More (Edit, New playlist, Settings) trailing (DESIGN 4.3).
+  /// Fair Music Browser v3: "‹ Browse" leading goes back to the browser; search and More (Edit,
+  /// New playlist, Settings) trailing.
   @ViewBuilder private var libraryToolbar: some View {
+    Button {
+      dismiss()
+    } label: {
+      HStack(spacing: 4) {
+        Image(systemName: "chevron.left")
+          .font(.system(size: 20, weight: .medium))
+        Text(FairModeStrings.browse)
+          .font(.body.weight(.medium))
+      }
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .foregroundStyle(FairSleeveTheme.ink)
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    .accessibilityIdentifier("FairMusic.browse")
+    Spacer()
     if isLibraryHeaderCollapsed {
-      Text(folderTitle)
-        .fairFont(.heading02)
-        .foregroundStyle(Color(braveSystemName: .textPrimary))
+      Text(Strings.FairMusicUI.musicTitle)
+        .fairSerif(17)
+        .foregroundStyle(FairSleeveTheme.ink)
         .lineLimit(1)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .transition(.opacity)
+      Spacer()
     }
-    Spacer()
     Button {
       isPresentingSearch = true
     } label: {
