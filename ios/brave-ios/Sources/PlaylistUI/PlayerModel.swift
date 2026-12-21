@@ -1022,8 +1022,9 @@ extension PlayerModel {
     ]
 
     MPRemoteCommandCenter.shared().do {
-      $0.skipBackwardCommand.preferredIntervals = [.init(value: seekInterval)]
-      $0.skipForwardCommand.preferredIntervals = [.init(value: seekInterval)]
+      // Music Browser: iOS shows ±seconds instead of Previous/Next when skip is enabled.
+      $0.skipBackwardCommand.isEnabled = false
+      $0.skipForwardCommand.isEnabled = false
       $0.previousTrackCommand.isEnabled = itemQueue.first != selectedItem.id
       $0.nextTrackCommand.isEnabled = itemQueue.last != selectedItem.id || repeatMode != .none
       $0.changeRepeatModeCommand.currentRepeatType = repeatMode.repeatType
@@ -1073,8 +1074,6 @@ extension PlayerModel {
       center.playCommand,
       center.stopCommand,
       center.togglePlayPauseCommand,
-      center.skipBackwardCommand,
-      center.skipForwardCommand,
       center.seekBackwardCommand,
       center.seekForwardCommand,
       center.nextTrackCommand,
@@ -1111,14 +1110,8 @@ extension PlayerModel {
       } else {
         play()
       }
-    case center.skipBackwardCommand:
-      let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? self.seekInterval
-      Task { await seek(to: currentTime - interval) }
     case center.seekBackwardCommand:
       Task { await seekBackwards() }
-    case center.skipForwardCommand:
-      let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? self.seekInterval
-      Task { await seek(to: currentTime + interval) }
     case center.seekForwardCommand:
       Task { await seekForwards() }
     case center.previousTrackCommand:
