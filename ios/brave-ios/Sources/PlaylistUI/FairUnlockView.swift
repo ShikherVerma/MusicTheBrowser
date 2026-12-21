@@ -172,7 +172,8 @@ private struct FairUnlockSheet: View {
           assetURL: URL(string: item.mediaSrc),
           pageURL: URL(string: item.pageSrc)
         )
-        .frame(maxWidth: 72)
+        // Fill the four-cover strip in Settings. At the limit reserve the fifth slot.
+        .frame(maxWidth: isAtLimit ? 72 : 96)
       }
       if isAtLimit {
         VStack(alignment: .leading, spacing: 4) {
