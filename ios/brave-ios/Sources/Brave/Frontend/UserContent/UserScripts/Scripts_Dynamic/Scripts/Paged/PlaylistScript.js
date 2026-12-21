@@ -412,6 +412,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
     return !node.muted && node.volume > 0;
   }
 
+  let skipMarkedBreak;
+
   function setupPlaybackReporter() {
     const playedReportSeconds = 10;
     const watched = new WeakMap();
@@ -525,7 +527,11 @@ window.__firefox__.includeOnce("Playlist", function($) {
           state.seconds = 0;
           state.lastTime = null;
           state.reported = false;
-          if (inAd) return;
+          if (inAd) {
+            // A marker can arrive after the last playing/metadata event.
+            skipMarkedBreak?.(node, inAd);
+            return;
+          }
         }
         if (node.paused || node.seeking || !isAudible(node)) {
           state.lastTime = now;
@@ -687,8 +693,10 @@ window.__firefox__.includeOnce("Playlist", function($) {
       }).observe(document, {childList: true, subtree: true});
     }
     const breaks = new WeakMap();
-    function skip(media) {
-      const { ad } = mediaHints(media);
+    skipMarkedBreak = (media, ad) => {
+      if (!breaks.has(media)) skip(media, ad);
+    };
+    function skip(media, ad = mediaHints(media).ad) {
       const state = breaks.get(media);
       if (!ad) {
         if (!state) return;
