@@ -348,7 +348,8 @@ final public class PlaylistItem: NSManagedObject, CRUD, Identifiable {
   /// Repair an earlier compilation credit without touching the download or playback offset.
   public static func updateWatchName(uuid: String, name: String) {
     DataController.perform(context: .new(inMemory: false), save: true) { context in
-      PlaylistItem.first(where: NSPredicate(format: "uuid == %@", uuid), context: context)?.name = name
+      let predicate = NSPredicate(format: "uuid == %@", uuid)
+      PlaylistItem.first(where: predicate, context: context)?.name = name
     }
   }
 

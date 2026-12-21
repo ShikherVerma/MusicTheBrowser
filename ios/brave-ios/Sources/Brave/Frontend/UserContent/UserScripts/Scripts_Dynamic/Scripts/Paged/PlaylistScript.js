@@ -605,7 +605,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
       Object.values(item).forEach(visit);
     }
     visit(contents);
-    if (credits.size) queueCredits = credits;
+    if (!credits.size) return;
+    // A second response can contain only upcoming rows. Retain just the
+    // playing row from the old queue, not a history of previous listens.
+    const id = watchID();
+    if (!credits.has(id) && queueCredits.has(id)) credits.set(id, queueCredits.get(id));
+    queueCredits = credits;
   }
 
   // Discard only ad schedules on a recognized player response. By the first

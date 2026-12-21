@@ -407,10 +407,14 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     else { return }
     item.pageSrc = canonical
     if let existing = PlaylistItem.savedWatchItem(canonicalPage: canonical) {
-      if body["hasQueueCredit"] as? Bool == true, let uuid = existing.uuid, existing.name != item.name {
+      if body["hasQueueCredit"] as? Bool == true, let uuid = existing.uuid,
+        existing.name != item.name
+      {
         PlaylistItem.updateWatchName(uuid: uuid, name: item.name)
       }
-      delegate.updatePlaylistURLBar(tab: tab, state: .existingItem, item: PlaylistInfo(item: existing))
+      delegate.updatePlaylistURLBar(
+        tab: tab, state: .existingItem, item: PlaylistInfo(item: existing)
+      )
     } else {
       delegate.autoAddToPlaylist(tab: tab, item: item)
     }
