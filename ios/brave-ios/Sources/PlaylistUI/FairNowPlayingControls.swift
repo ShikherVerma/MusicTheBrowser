@@ -24,6 +24,7 @@ struct FairNowPlayingView<Artwork: View>: View {
   @StateObject private var washLoader = MediaThumbnailLoader()
   @State private var washColor: Color?
   @State private var controlsHeight: CGFloat = 0
+  @State private var upNextRowsGeometry = FairUpNextRowsGeometry(height: 0, count: 0)
 
   init(
     model: PlayerModel,
@@ -37,30 +38,36 @@ struct FairNowPlayingView<Artwork: View>: View {
     self.artwork = artwork()
   }
 
-  /// The cover is 87% of the width between the 24 pt margins (its record peeks out to the
-  /// right), shrinking (to 160 pt at least) so the transport stays on screen at large text sizes;
-  /// past that the page scrolls.
-  private func coverSide(in size: CGSize) -> CGFloat {
-    let width = max(0, size.width - 48) * 0.87
-    guard controlsHeight > 0 else { return width }
-    let fittingHeight = size.height - controlsHeight - 24
-    return min(width, max(160, fittingHeight))
+  /// The songs after the selected one, as many as Up next can show.
+  private var nextItems: [PlaylistItem] {
+    guard let selectedItemID = model.selectedItemID,
+      let index = model.itemQueue.firstIndex(of: selectedItemID)
+    else { return [] }
+    return model.itemQueue[(index + 1)...]
+      .prefix(FairNowPlayingLayout.maxUpNextRows)
+      .compactMap { PlaylistItem.getItem(id: $0) }
   }
 
   var body: some View {
     GeometryReader { proxy in
-      let side = coverSide(in: proxy.size)
+      let upcoming = nextItems
+      let layout = FairNowPlayingLayout(
+        size: proxy.size,
+        controlsHeight: controlsHeight,
+        upNextRowsGeometry: upNextRowsGeometry,
+        availableRows: upcoming.count
+      )
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
-          cover(side: side)
-            .padding(.top, 12)
-          // Keep the transport in place when the next title wraps to two lines.
+          cover(layout: layout)
+            .padding(.top, FairNowPlayingLayout.coverTopPadding)
+          // Room the cover and Up next don't use goes between the cover and the title.
           Spacer(minLength: 0)
-          controls
+          controls(upNext: Array(upcoming.prefix(layout.upNextRows)))
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { controlsHeight = $0 }
         }
         .frame(minHeight: proxy.size.height)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, FairNowPlayingLayout.margin)
       }
       .scrollBounceBehavior(.basedOnSize)
     }
@@ -90,14 +97,18 @@ struct FairNowPlayingView<Artwork: View>: View {
     }
   }
 
-  /// The cover with its record half out of the sleeve on the right.
-  private func cover(side: CGFloat) -> some View {
-    ZStack(alignment: .leading) {
+  /// The cover, centred on the screen, with its record out of the sleeve on the right.
+  private func cover(layout: FairNowPlayingLayout) -> some View {
+    let side = layout.coverSide
+    return ZStack(alignment: .leading) {
       FairRecord(isSpinning: model.isPlaying, labelScale: 0.34) {
         FairItemSleeve(item: selectedItem)
       }
-      .frame(width: side * 0.95, height: side * 0.95)
-      .offset(x: side * 0.25)
+      .frame(
+        width: side * FairNowPlayingLayout.recordScale,
+        height: side * FairNowPlayingLayout.recordScale
+      )
+      .offset(x: layout.recordOffset)
       Color.black
         .frame(width: side, height: side)
         .overlay { artwork.id(selectedItem.id) }
@@ -111,10 +122,10 @@ struct FairNowPlayingView<Artwork: View>: View {
     }
     // The record is drawn past the cover's frame (an offset), into the right margin.
     .frame(width: side, height: side, alignment: .leading)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity)
   }
 
-  private var controls: some View {
+  private func controls(upNext: [PlaylistItem]) -> some View {
     let parts = FairTitle.split(selectedItem.name)
     return VStack(alignment: .leading, spacing: 0) {
       Text(parts.title)
@@ -140,9 +151,14 @@ struct FairNowPlayingView<Artwork: View>: View {
         isPlayDisabled: status.needsInternet(selectedItem)
       )
       .padding(.top, 16)
-      FairUpNextCard(model: model, onShowAll: onUpNext)
-        .padding(.top, 20)
-        .padding(.horizontal, -24)
+      FairUpNextCard(
+        model: model,
+        items: upNext,
+        onShowAll: onUpNext,
+        onRowsGeometry: { upNextRowsGeometry = $0 }
+      )
+      .padding(.top, 20)
+      .padding(.horizontal, -FairNowPlayingLayout.margin)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -182,24 +198,81 @@ struct FairNowPlayingView<Artwork: View>: View {
   }
 }
 
+/// Fair Music Browser v3 "Sleeve": Now Playing's sizes. The cover is centred on the screen at
+/// 87% of the width between the margins, with its record peeking out on the right but never past
+/// the screen edge. The cover gets its full size first and Up next shows the rows that fit below
+/// it (at least one, at most three); with no room left the cover shrinks (to 160 pt at least) so
+/// the transport stays on screen at large text sizes, and past that the page scrolls.
+struct FairNowPlayingLayout: Equatable {
+  static let margin: CGFloat = 24
+  static let coverTopPadding: CGFloat = 12
+  static let maxUpNextRows = 3
+  static let recordScale: CGFloat = 0.95
+  static let minimumCoverSide: CGFloat = 160
+  /// How far the record sits right of the cover's leading edge, as a share of the cover.
+  static let recordShift: CGFloat = 0.25
+  /// The record stops this far from the screen edge.
+  static let recordEdgeInset: CGFloat = 8
+  /// An Up next row (40 pt sleeve and 6 pt above and below) until a row has been measured.
+  static let estimatedRowHeight: CGFloat = 52
+  /// Keeps rounding from making the page scroll by a fraction of a point.
+  static let slack: CGFloat = 4
+
+  var coverSide: CGFloat
+  var upNextRows: Int
+  /// The record's offset from the cover's leading edge.
+  var recordOffset: CGFloat
+
+  /// - Parameters:
+  ///   - size: Now Playing's size below its top bar.
+  ///   - controlsHeight: everything under the cover as last laid out, Up next's rows included.
+  ///   - upNextRowsGeometry: Up next's rows in that layout.
+  ///   - availableRows: how many songs are up next (only the first `maxUpNextRows` count).
+  init(
+    size: CGSize,
+    controlsHeight: CGFloat,
+    upNextRowsGeometry rows: FairUpNextRowsGeometry,
+    availableRows: Int
+  ) {
+    let fullSide = max(0, size.width - 2 * Self.margin) * 0.87
+    let available = min(max(0, availableRows), Self.maxUpNextRows)
+    var side = fullSide
+    var rowCount = available
+    if controlsHeight > 0 {
+      let rowHeight =
+        rows.count > 0 && rows.height > 0
+        ? rows.height / CGFloat(rows.count) : Self.estimatedRowHeight
+      // Everything under the cover except Up next's rows; it doesn't change with the row count.
+      let fixedHeight = controlsHeight - rows.height
+      let room = size.height - Self.coverTopPadding - fixedHeight - Self.slack
+      let rowsBesideFullCover = Int(((room - fullSide) / rowHeight).rounded(.down))
+      rowCount = min(available, max(1, rowsBesideFullCover))
+      side = min(fullSide, max(Self.minimumCoverSide, room - CGFloat(rowCount) * rowHeight))
+    }
+    // Centred, the cover leaves (width - side) / 2 on its right for the record to peek into.
+    let rightRoom = (size.width - side) / 2 - Self.recordEdgeInset
+    coverSide = side
+    upNextRows = rowCount
+    recordOffset = max(0, min(side * Self.recordShift, side * (1 - Self.recordScale) + rightRoom))
+  }
+}
+
+/// The Up next rows as laid out: their total height and how many there are.
+struct FairUpNextRowsGeometry: Equatable {
+  var height: CGFloat
+  var count: Int
+}
+
 /// Fair Music Browser v3: the next songs in the queue on a raised card, with the sleep timer and
-/// AirPlay beside its heading. The grabber and heading open the whole queue.
+/// AirPlay beside its heading. The grabber and heading open the whole queue. Now Playing picks
+/// the rows (`items`) and reads their geometry back to size the cover.
 private struct FairUpNextCard: View {
   @ObservedObject var model: PlayerModel
+  var items: [PlaylistItem]
   var onShowAll: () -> Void
+  var onRowsGeometry: (FairUpNextRowsGeometry) -> Void
 
   @State private var routePickerControl: UIControl?
-
-  private static var visibleCount: Int { 3 }
-
-  private var nextItems: [PlaylistItem] {
-    guard let selectedItemID = model.selectedItemID,
-      let index = model.itemQueue.firstIndex(of: selectedItemID)
-    else { return [] }
-    return model.itemQueue[(index + 1)...]
-      .prefix(Self.visibleCount)
-      .compactMap { PlaylistItem.getItem(id: $0) }
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -241,40 +314,14 @@ private struct FairUpNextCard: View {
         }
       }
       .foregroundStyle(FairSleeveTheme.inkSecondary)
-      ForEach(nextItems) { item in
-        let parts = FairTitle.split(item.name)
-        Button {
-          model.selectedItemID = item.id
-          Task { await model.prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true) }
-        } label: {
-          HStack(spacing: 12) {
-            FairItemSleeve(item: item)
-              .frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: 1) {
-              Text(parts.title)
-                .fairSerif(16)
-                .foregroundStyle(FairSleeveTheme.ink)
-                .lineLimit(1)
-              if let name = parts.name {
-                Text(name)
-                  .font(.footnote)
-                  .foregroundStyle(FairSleeveTheme.inkSecondary)
-                  .lineLimit(1)
-              }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if item.duration.isFinite, item.duration > 0,
-              item.duration < .greatestFiniteMagnitude
-            {
-              FairNumberText(Duration.seconds(item.duration).formatted(.timestamp), token: .label01)
-                .foregroundStyle(FairSleeveTheme.inkSecondary)
-            }
-          }
-          .padding(.vertical, 6)
-          .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+      let rowCount = items.count
+      VStack(alignment: .leading, spacing: 0) {
+        rows
+      }
+      .onGeometryChange(for: FairUpNextRowsGeometry.self) {
+        FairUpNextRowsGeometry(height: $0.size.height, count: rowCount)
+      } action: {
+        onRowsGeometry($0)
       }
     }
     .padding(.horizontal, 24)
@@ -285,6 +332,44 @@ private struct FairUpNextCard: View {
         .fill(FairSleeveTheme.raised)
         .shadow(color: Color(red: 0.16, green: 0.09, blue: 0.03).opacity(0.18), radius: 15, y: -6)
         .ignoresSafeArea(edges: .bottom)
+    }
+  }
+
+  private var rows: some View {
+    ForEach(items) { item in
+      let parts = FairTitle.split(item.name)
+      Button {
+        model.selectedItemID = item.id
+        Task { await model.prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true) }
+      } label: {
+        HStack(spacing: 12) {
+          FairItemSleeve(item: item)
+            .frame(width: 40, height: 40)
+          VStack(alignment: .leading, spacing: 1) {
+            Text(parts.title)
+              .fairSerif(16)
+              .foregroundStyle(FairSleeveTheme.ink)
+              .lineLimit(1)
+            if let name = parts.name {
+              Text(name)
+                .font(.footnote)
+                .foregroundStyle(FairSleeveTheme.inkSecondary)
+                .lineLimit(1)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          if item.duration.isFinite, item.duration > 0,
+            item.duration < .greatestFiniteMagnitude
+          {
+            FairNumberText(Duration.seconds(item.duration).formatted(.timestamp), token: .label01)
+              .foregroundStyle(FairSleeveTheme.inkSecondary)
+          }
+        }
+        .padding(.vertical, 6)
+        .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+      .accessibilityElement(children: .combine)
     }
   }
 }
