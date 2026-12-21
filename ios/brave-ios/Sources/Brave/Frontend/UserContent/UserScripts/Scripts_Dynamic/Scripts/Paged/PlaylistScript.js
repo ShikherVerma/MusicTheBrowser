@@ -789,7 +789,18 @@ window.__firefox__.includeOnce("Playlist", function($) {
         } catch { /* WebKit may not expose all transport actions. */ }
       }
     }
-    document.addEventListener('playing', useAudiblePlayer, true);
+    document.addEventListener('playing', event => {
+      // A muted listing preview can make the selected song start with a
+      // nonzero seek that stalls WebKit. Never interrupt a user selection.
+      const video = event.target;
+      if (event.isTrusted && video instanceof HTMLVideoElement && video.muted &&
+          location.hostname === 'm.youtube.com' && (location.pathname === '/' || location.pathname === '/results') &&
+          navigator.userActivation?.hasBeenActive === false) {
+        video.pause();
+        return;
+      }
+      useAudiblePlayer(event);
+    }, true);
     document.addEventListener('volumechange', useAudiblePlayer, true);
   }
 
