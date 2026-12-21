@@ -60,17 +60,20 @@ class TabLocationView: UIView {
     }
   }
 
-  /// Fair Music Browser v3: a secure page's lock steps aside while the field shows the song's
-  /// kept status, so a long host ("music.youtube.com ✓ Kept") isn't cut. Warnings always show.
+  /// Fair Music Browser v3: a secure page's lock and the reload button step aside while the field
+  /// shows the song's kept status, so the host and "✓ Kept" fit a 393 pt wide phone too (Sleeve
+  /// A1). Warnings always show, and so does Stop while the page loads.
   var isShowingKeptStatus = false {
     didSet {
       guard isShowingKeptStatus != oldValue else { return }
       updateLeadingItem()
+      updateReloadButtonVisibility()
     }
   }
 
   var loading: Bool = false {
     didSet {
+      updateReloadButtonVisibility()
       if loading {
         reloadButton.setImage(UIImage(braveSystemNamed: "leo.close"), for: .normal)
         reloadButton.accessibilityLabel = Strings.tabToolbarStopButtonAccessibilityLabel
@@ -520,6 +523,10 @@ class TabLocationView: UIView {
     }
   }
 
+  private func updateReloadButtonVisibility() {
+    reloadButton.isHidden = url == nil || (isShowingKeptStatus && !loading)
+  }
+
   private func updateColors() {
     let browserColors = privateBrowsingManager.browserColors
     urlDisplayLabel.textColor = browserColors.textPrimary
@@ -610,7 +617,7 @@ class TabLocationView: UIView {
       urlDisplayLabel.text = ""
     }
 
-    reloadButton.isHidden = url == nil
+    updateReloadButtonVisibility()
     voiceSearchButton.isHidden = (url != nil) || !speechRecognizer.isVoiceSearchAvailable
     placeholderLabel.isHidden = url != nil
     urlDisplayLabel.isHidden = url == nil
