@@ -433,9 +433,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     }
 
     // Read metadata when the song has played, not when a SPA preloads its URL.
-    function watchInfo(node, id) {
-      const { data } = mediaHints(node, true);
-      if (data?.video_id && data.video_id !== id) return null;
+    function watchInfo(node, id, data) {
       const stale = previous && previous.title === current.title && previous.artist === current.artist;
       const session = stale ? null : current;
       const page = previous?.page === current.page ? '' : current.page;
@@ -522,8 +520,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
         let now = node.currentTime;
         const id = watchID();
         const source = node.currentSrc || node.src;
-        const inAd = mediaHints(node).ad;
-        if (id !== state.id || source !== state.source || inAd) {
+        const changed = id !== state.id || source !== state.source;
+        const { ad: inAd, data } = mediaHints(node, id && (changed || !state.reported));
+        if (changed || inAd) {
           state.id = id;
           state.source = source;
           state.seconds = 0;
@@ -539,7 +538,16 @@ window.__firefox__.includeOnce("Playlist", function($) {
           state.lastTime = now;
           return;
         }
-        if (id && !state.reported) observeCredits(id);
+        // History may advance before the playing media. Never transfer that
+        // interval to the successor, even when both use the same blob URL.
+        if (id && !state.reported) {
+          if (data && data.video_id !== id) {
+            state.seconds = 0;
+            state.lastTime = null;
+            return;
+          }
+          observeCredits(id);
+        }
         if (state.lastTime !== null) {
           let delta = now - state.lastTime;
           // A jump (seek, new source) isn't playback.
@@ -549,7 +557,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
         }
         state.lastTime = now;
         if (!state.reported && state.seconds >= playedReportSeconds) {
-          const info = id ? watchInfo(node, id) : {};
+          const info = id ? watchInfo(node, id, data) : {};
           if (!info) return;
           state.reported = true;
           postPlayback("played", node, state, info);
