@@ -57,6 +57,23 @@ window.__firefox__.includeOnce("MediaBackgrounding", function($) {
     return playControl.call(this);
   });
 
+  // Music Browser: one visibility listener on window in the capture phase, added before any
+  // page script. Pages may stop visibilitychange propagation (YouTube Music does), which
+  // swallowed per-element document listeners and left background video paused.
+  let dispatchedVisibility = visibilityStateGet.call(document);
+  const resumeWhenHidden = new Set();
+  window.addEventListener("visibilitychange", $(function(e) {
+    dispatchedVisibility = visibilityStateGet.call(document);
+    if (dispatchedVisibility != "visible") {
+      resumeWhenHidden.forEach(function(element) {
+        if (!element.ended) {
+          playControl.call(element);
+        }
+      });
+    }
+    resumeWhenHidden.clear();
+  }), true);
+
   let addListeners = $(function(element) {
     // Music Browser: audio only, never a picture-in-picture video window.
     try {
@@ -65,29 +82,16 @@ window.__firefox__.includeOnce("MediaBackgrounding", function($) {
     } catch (e) {}
     if (!element.pauseListener) {
       element.pauseListener = true;
-      element.visibilityState = visibilityStateGet.call(document);
-
-      document.addEventListener("visibilitychange", $(function(e) {
-        element.visibilityState = visibilityStateGet.call(document);
-      }), false);
 
       element.addEventListener("pause", $(function(e) {
         if (!element.userHitPause && visibilityStateGet.call(document) == "visible") {
-          var onVisibilityChanged = $((e) => {
-            document.removeEventListener("visibilitychange", onVisibilityChanged);
-
-            if (visibilityStateGet.call(document) != "visible" && !element.ended) {
-              playControl.call(element);
-            }
-          });
-
-          document.addEventListener("visibilitychange", onVisibilityChanged);
+          resumeWhenHidden.add(element);
 
           setTimeout($(function() {
-            document.removeEventListener("visibilitychange", onVisibilityChanged);
+            resumeWhenHidden.delete(element);
           }), 2000);
         } else {
-          if (!element.userHitPause && element.visibilityState == "visible" && !element.ended) {
+          if (!element.userHitPause && dispatchedVisibility == "visible" && !element.ended) {
             playControl.call(element);
           }
         }
@@ -126,6 +130,14 @@ window.__firefox__.includeOnce("MediaBackgrounding", function($) {
   }));
 
   document.querySelectorAll('video').forEach(addListeners);
+
+  // Music Browser: the observer only sees videos added directly, not inside an added subtree.
+  // Any video that starts playing gets the listeners too.
+  window.addEventListener("play", $(function(e) {
+    if (e.target instanceof HTMLVideoElement) {
+      addListeners(e.target);
+    }
+  }), true);
 
   observer.observe(document, {
     childList: true,
