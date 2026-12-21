@@ -13,6 +13,7 @@ import UIKit
 // and it says the reassuring thing first (DESIGN 4.6, `06-unlock-sheet.png`, UX r2 #4).
 public struct FairUnlockView: View {
   private let refusedTitle: String?
+  private var onFittingHeight: ((CGFloat) -> Void)?
 
   /// `refusedTitle` is the raw title of the song the limit just refused, if any.
   public init(refusedTitle: String? = nil) {
@@ -20,38 +21,72 @@ public struct FairUnlockView: View {
   }
 
   public var body: some View {
-    FairUnlockSheet(refusedTitle: refusedTitle)
+    FairUnlockSheet(refusedTitle: refusedTitle, onFittingHeight: onFittingHeight)
       .environment(\.managedObjectContext, DataController.swiftUIContext)
   }
 
-  /// A UIKit sheet for Browse and Settings, with the 65% and large detents and a grabber.
+  /// A UIKit sheet for Browse and Settings, with a grabber, a large detent and a first detent
+  /// that fits the whole sheet (65% of the screen until it has been measured).
   @MainActor public static func hostingController(refusedTitle: String? = nil) -> UIViewController {
-    let controller = UIHostingController(rootView: FairUnlockView(refusedTitle: refusedTitle))
+    let fit = FairUnlockSheetFit()
+    var view = FairUnlockView(refusedTitle: refusedTitle)
+    view.onFittingHeight = { [weak fit] in fit?.update(fittingHeight: $0) }
+    let controller = UIHostingController(rootView: view)
     if let sheet = controller.sheetPresentationController {
       let isAccessibilitySize = controller.traitCollection.preferredContentSizeCategory
         .isAccessibilityCategory
       sheet.detents =
         isAccessibilitySize
         ? [.large()]
-        : [.custom(identifier: .init("fair.unlock")) { $0.maximumDetentValue * 0.65 }, .large()]
+        : [
+          .custom(identifier: .init("fair.unlock")) { context in
+            let maximum = context.maximumDetentValue
+            return MainActor.assumeIsolated { fit.detentHeight(maximum: maximum) }
+          },
+          .large(),
+        ]
       sheet.prefersGrabberVisible = true
+      fit.sheet = sheet
     }
     return controller
   }
 }
 
+/// Fair Music Browser: the unlock sheet's first detent is as tall as the sheet's content, so the
+/// offer and its terms show above the docked button on short phones (a 375 x 667 pt iPhone SE)
+/// as on tall ones; the content scrolls only at the largest text sizes.
+@MainActor private final class FairUnlockSheetFit {
+  weak var sheet: UISheetPresentationController?
+  private var fittingHeight: CGFloat = 0
+
+  func detentHeight(maximum: CGFloat) -> CGFloat {
+    fittingHeight > 0 ? min(maximum, fittingHeight) : maximum * 0.65
+  }
+
+  func update(fittingHeight newValue: CGFloat) {
+    guard newValue != fittingHeight else { return }
+    fittingHeight = newValue
+    guard let sheet else { return }
+    sheet.animateChanges { sheet.invalidateDetents() }
+  }
+}
+
 private struct FairUnlockSheet: View {
   var refusedTitle: String?
+  var onFittingHeight: ((CGFloat) -> Void)?
 
   @ObservedObject private var unlock = FairUnlock.shared
   @ObservedObject private var saves = FairSaveCount.shared
   @Environment(\.dismiss) private var dismiss
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var isLoadingPrice = true
+  @State private var scrollContentHeight: CGFloat = 0
+  @State private var dockHeight: CGFloat = 0
   @FetchRequest private var newestItems: FetchedResults<PlaylistItem>
 
-  init(refusedTitle: String?) {
+  init(refusedTitle: String?, onFittingHeight: ((CGFloat) -> Void)?) {
     self.refusedTitle = refusedTitle
+    self.onFittingHeight = onFittingHeight
     let request = NSFetchRequest<PlaylistItem>(entityName: "PlaylistItem")
     request.sortDescriptors = [NSSortDescriptor(keyPath: \PlaylistItem.dateAdded, ascending: false)]
     request.fetchLimit = 4
@@ -61,6 +96,11 @@ private struct FairUnlockSheet: View {
   /// The dashed "not kept" sleeve shows once the free songs are used up.
   private var isAtLimit: Bool {
     refusedTitle != nil || saves.count >= saves.limit
+  }
+
+  /// The whole sheet's height: the scrolling content and the docked button below it.
+  private var fittingHeight: CGFloat {
+    scrollContentHeight > 0 && dockHeight > 0 ? scrollContentHeight + dockHeight : 0
   }
 
   private var refusedDisplayTitle: String? {
@@ -118,6 +158,7 @@ private struct FairUnlockSheet: View {
       .padding(.horizontal, 16)
       .padding(.top, 8)
       .padding(.bottom, 16)
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { scrollContentHeight = $0 }
     }
     // The primary stays docked while the content scrolls (DESIGN 4.6, AX5).
     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -144,11 +185,16 @@ private struct FairUnlockSheet: View {
       .padding(.bottom, 8)
       .overlay(alignment: .top) { Divider() }
       .background(Color(braveSystemName: .pageBackground))
+      .onGeometryChange(for: CGFloat.self, of: \.size.height) { dockHeight = $0 }
     }
     .background(Color(braveSystemName: .pageBackground))
     .presentationDetents(
-      dynamicTypeSize.isAccessibilitySize ? [.large] : [.fraction(0.65), .large]
+      dynamicTypeSize.isAccessibilitySize
+        ? [.large] : [fittingHeight > 0 ? .height(fittingHeight) : .fraction(0.65), .large]
     )
+    .onChange(of: fittingHeight, initial: true) { _, height in
+      if height > 0 { onFittingHeight?(height) }
+    }
     .presentationDragIndicator(.visible)
     .task {
       await unlock.loadProduct()
