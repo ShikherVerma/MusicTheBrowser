@@ -37,7 +37,8 @@ private struct TabLocationViewUX {
   static let spacing: CGFloat = 8
   static let statusIconSize: CGFloat = 18
   static let buttonSize = CGSize(width: 44, height: 34.0)
-  static let progressBarHeight: CGFloat = 3
+  // Fair Music Browser v3 "Sleeve": a 2 pt terracotta line on the chip's flat bottom edge.
+  static let progressBarHeight: CGFloat = 2
 }
 
 class TabLocationView: UIView {
@@ -55,6 +56,15 @@ class TabLocationView: UIView {
 
   var secureContentState: SecureContentState = .unknown {
     didSet {
+      updateLeadingItem()
+    }
+  }
+
+  /// Fair Music Browser v3: a secure page's lock steps aside while the field shows the song's
+  /// kept status, so a long host ("music.youtube.com ✓ Kept") isn't cut. Warnings always show.
+  var isShowingKeptStatus = false {
+    didSet {
+      guard isShowingKeptStatus != oldValue else { return }
       updateLeadingItem()
     }
   }
@@ -126,7 +136,7 @@ class TabLocationView: UIView {
     if !secureContentState.shouldDisplayWarning {
       // Consider reader mode
       secureContentStateButton.configuration = secureContentStateButtonConfiguration
-      if case .secure = secureContentState, url?.scheme == "https" {
+      if case .secure = secureContentState, url?.scheme == "https", !isShowingKeptStatus {
         secureContentStateButton.isHidden = false
       }
       // Fair Music Browser: the field shows only the lock, the host and the kept status (UX gate 2).
@@ -329,13 +339,13 @@ class TabLocationView: UIView {
     $0.tintAdjustmentMode = .normal
   }
 
+  // Its colour is set in `updateColors()`.
   private(set) lazy var progressBar = GradientProgressBar().then {
     $0.clipsToBounds = false
-    $0.setGradientColors(
-      startColor: UIColor(braveSystemName: .primitivePrimary40),
-      endColor: UIColor(braveSystemName: .primitivePrimary40)
-    )
   }
+  /// Insets the load line from the chip's round ends (half its height) so it isn't clipped.
+  private var progressBarInsetConstraint: Constraint?
+  private var appliedProgressBarInset: CGFloat = 0
 
   init(speechRecognizer: SpeechRecognizer, privateBrowsingManager: PrivateBrowsingManager) {
     self.speechRecognizer = speechRecognizer
@@ -414,7 +424,7 @@ class TabLocationView: UIView {
     progressBar.snp.makeConstraints {
       $0.bottom.equalToSuperview()
       $0.height.equalTo(TabLocationViewUX.progressBarHeight)
-      $0.leading.trailing.equalToSuperview()
+      progressBarInsetConstraint = $0.leading.trailing.equalToSuperview().constraint
     }
 
     privateBrowsingManager.$isPrivateBrowsing
@@ -469,6 +479,11 @@ class TabLocationView: UIView {
     super.layoutSubviews()
 
     secureContentStateButton.setNeedsUpdateConfiguration()
+    let progressBarInset = contentView.bounds.height / 2
+    if progressBarInset != appliedProgressBarInset {
+      appliedProgressBarInset = progressBarInset
+      progressBarInsetConstraint?.update(inset: progressBarInset)
+    }
   }
 
   private func updateForTraitCollection() {
@@ -509,6 +524,8 @@ class TabLocationView: UIView {
     let browserColors = privateBrowsingManager.browserColors
     urlDisplayLabel.textColor = browserColors.textPrimary
     placeholderLabel.textColor = browserColors.textTertiary
+    let accent = FairSleeveTheme.accentUIColor.resolvedColor(with: traitCollection)
+    progressBar.setGradientColors(startColor: accent, endColor: accent)
     readerModeButton.unselectedTintColor = browserColors.iconDefault
     readerModeButton.selectedTintColor = browserColors.iconActive
     translateButton.unselectedTintColor = browserColors.iconDefault

@@ -189,7 +189,7 @@ class PlaylistURLBarButton: UIButton {
     fairStatus.translatesAutoresizingMaskIntoConstraints = false
     addSubview(fairStatus)
     NSLayoutConstraint.activate([
-      fairStatus.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+      fairStatus.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
       fairStatus.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
       fairStatus.centerYAnchor.constraint(equalTo: centerYAnchor),
     ])

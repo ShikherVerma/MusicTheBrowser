@@ -7,8 +7,8 @@ import Strings
 import UIKit
 
 // Fair Music Browser v2: the address field's lasting record of the page's song, in the slot
-// before reload (DESIGN 3.5, `09-states.png`): a neutral ring and "Keeping", a green check and
-// "Kept", or a slashed circle and "Not kept". Words, not colour alone.
+// before reload (DESIGN 3.5, `09-states.png`): a neutral ring while keeping, a check and "Kept",
+// or a slashed circle and "Not kept". Words, not colour alone, once the outcome is known.
 final class FairKeptStatusLabel: UIView {
   enum Status: Equatable {
     case keeping, kept, notKept
@@ -57,7 +57,8 @@ final class FairKeptStatusLabel: UIView {
     let stack = UIStackView(arrangedSubviews: [ring, glyph, label])
     stack.axis = .horizontal
     stack.alignment = .center
-    stack.spacing = 6
+    // Tight, so "music.youtube.com ✓ Kept" fits the round chip.
+    stack.spacing = 3
     stack.translatesAutoresizingMaskIntoConstraints = false
     addSubview(stack)
     NSLayoutConstraint.activate([
@@ -92,6 +93,9 @@ final class FairKeptStatusLabel: UIView {
   private func update() {
     isHidden = status == nil
     label.text = status?.title
+    // Fair Music Browser v3: while keeping, the ring alone, so the address keeps its room (the
+    // button's accessibility label still says "Keeping").
+    label.isHidden = status == .keeping
     // Fair Music Browser v3 "Sleeve": "✓ Kept" in the terracotta accent.
     label.textColor =
       status == .kept ? FairSleeveTheme.accentUIColor : UIColor(braveSystemName: .textSecondary)
