@@ -439,9 +439,10 @@ window.__firefox__.includeOnce("Playlist", function($) {
       const stale = previous && previous.title === current.title && previous.artist === current.artist;
       const session = stale ? null : current;
       const page = previous?.page === current.page ? '' : current.page;
-      const title = String(session?.title || data?.title || page || '')
+      const credit = queueCredits.get(id);
+      const title = String(credit?.title || session?.title || data?.title || page || '')
         .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
-      const artist = String(session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
+      const artist = String(credit?.artist || session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
       if (!title || /^YouTube(?: Music)?$/i.test(title)) return null;
       // A hyphen alone doesn't say which side is the artist. Preserve the
       // published credit and only remove an exact duplicate from the title.
@@ -450,6 +451,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       else if (artist && title.endsWith(' - ' + artist)) song = title.slice(0, -artist.length - 3);
       tagNode(node);
       return {
+        hasQueueCredit: !!credit,
         name: artist ? `${song} – ${artist}` : title,
         src: node.currentSrc || node.src, pageSrc: location.href, pageTitle: title,
         duration: clamp_duration(node.duration), mimeType: isVideoNode(node) ? 'video' : 'audio',
@@ -583,11 +585,36 @@ window.__firefox__.includeOnce("Playlist", function($) {
 
   // MARK: -----------------------------
 
+  // Music can publish a compilation as the channel in both Media Session
+  // and player data. Only the queue pairs the performer with the watch ID.
+  let queueCredits = new Map();
+  function readQueueCredits(contents) {
+    const credits = new Map();
+    function text(field) {
+      const runs = field?.runs;
+      return Array.isArray(runs) && runs.every(run => typeof run?.text === 'string')
+        ? runs.map(run => run.text).join('').trim() : '';
+    }
+    function visit(item) {
+      if (!item || typeof item !== 'object') return;
+      if (typeof item.videoId === 'string' && item.shortBylineText) {
+        const title = text(item.title), artist = text(item.shortBylineText);
+        if (title && artist) credits.set(item.videoId, { title, artist });
+        return;
+      }
+      Object.values(item).forEach(visit);
+    }
+    visit(contents);
+    if (credits.size) queueCredits = credits;
+  }
+
   // Discard only ad schedules on a recognized player response. By the first
   // media event WebKit may already have published the ad as Now Playing.
-  function setupPlayerAdFilter() {
+  function setupPlayerResponses() {
+    const music = location.hostname === 'music.youtube.com';
     function filter(value) {
       try {
+        if (music && value?.contents) readQueueCredits(value.contents);
         const player = value?.playerResponse ?? value;
         if (!player?.videoDetails?.videoId || !player.playabilityStatus) return value;
         const keys = Object.keys(player).filter(key =>
@@ -606,7 +633,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
     const parse = JSON.parse;
     JSON.parse = function(text, reviver) {
       const value = parse.apply(this, arguments);
-      return !reviver && typeof text === 'string' && text.includes('"videoDetails"') ? filter(value) : value;
+      return !reviver && typeof text === 'string' &&
+        (text.includes('"videoDetails"') || (music && text.includes('"shortBylineText"'))) ? filter(value) : value;
     };
     const json = Response.prototype.json;
     Response.prototype.json = function() {
@@ -761,7 +789,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
     const features = [setupWatchPage, setupWatchPromotions];
-    if (location.hostname !== 'www.youtube.com') features.push(setupPlayerAdFilter, setupWatchRetry);
+    if (location.hostname !== 'www.youtube.com') features.push(setupPlayerResponses, setupWatchRetry);
     for (const setup of features) {
       try { setup(); } catch { /* Keep the page's native behavior. */ }
     }
