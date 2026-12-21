@@ -31,7 +31,7 @@ enum FairKeptToastKind: Equatable {
   }
 
   enum Action {
-    case open, unlock, retry
+    case unlock, retry
   }
 
   var title: String {
@@ -68,10 +68,9 @@ enum FairKeptToastKind: Equatable {
 
   var action: Action? {
     switch self {
-    case .kept: return .open
     case .limit: return .unlock
     case .failed: return .retry
-    case .keeping, .protected, .notKept: return nil
+    case .keeping, .kept, .protected, .notKept: return nil
     }
   }
 
@@ -103,7 +102,7 @@ final class FairKeptToastView: UIView {
   private let hostingController: UIHostingController<FairKeptToastBody>
   private var hideTask: Task<Void, Never>?
   private var animator: UIViewPropertyAnimator?
-  /// Called once a toast has gone (on its own after 5 s, or dismissed); not when replaced.
+  /// Called once a toast has gone; not when replaced.
   var onDidHide: (() -> Void)?
 
   override init(frame: CGRect) {
@@ -145,11 +144,18 @@ final class FairKeptToastView: UIView {
   var isShowing: Bool { !isHidden && !isHiding }
   private var isHiding = false
 
-  /// Shows `kind`, replacing whatever shows, and restarts the 5 s timer.
+  /// Shows `kind`, replacing whatever shows, and restarts the timer.
   func show(_ kind: FairKeptToastKind) {
     let previous = isShowing ? model.kind : nil
     model.kind = kind
-    scheduleHide()
+    // The address field already opens the song. The first-save confirmation
+    // is informational only; leave the underlying page tappable.
+    if case .kept = kind {
+      isUserInteractionEnabled = false
+    } else {
+      isUserInteractionEnabled = true
+    }
+    scheduleHide(after: isUserInteractionEnabled ? 5 : 2)
     if previous?.title != kind.title {
       UIAccessibility.post(notification: .announcement, argument: kind.title)
     }
@@ -203,11 +209,10 @@ final class FairKeptToastView: UIView {
     animator.startAnimation()
   }
 
-  // Every toast hides after 5 s (DESIGN 3.5); the address field keeps the lasting status.
-  private func scheduleHide() {
+  private func scheduleHide(after seconds: Double) {
     hideTask?.cancel()
     hideTask = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .seconds(5))
+      try? await Task.sleep(for: .seconds(seconds))
       guard !Task.isCancelled, let self else { return }
       self.hide()
     }
@@ -257,7 +262,10 @@ private struct FairKeptToastContent: View {
   var onAction: (FairKeptToastKind.Action) -> Void
   var onTapBody: () -> Void
 
-  private var isBodyTappable: Bool { kind.item != nil }
+  private var isBodyTappable: Bool {
+    if case .kept = kind { return false }
+    return kind.item != nil
+  }
 
   var body: some View {
     HStack(alignment: .center, spacing: 12) {
@@ -324,7 +332,6 @@ private struct FairKeptToastContent: View {
 
   private func title(for action: FairKeptToastKind.Action) -> String {
     switch action {
-    case .open: return Strings.FairBrowse.toastOpen
     case .unlock: return Strings.FairBrowse.toastUnlock
     case .retry: return Strings.FairBrowse.toastRetry
     }

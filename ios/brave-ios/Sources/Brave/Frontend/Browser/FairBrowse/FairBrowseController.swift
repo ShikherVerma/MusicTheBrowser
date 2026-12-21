@@ -141,16 +141,7 @@ final class FairBrowseController {
 
   /// Called once the add finished. A refused or duplicate add isn't being kept.
   func didAutoAdd(_ item: PlaylistInfo, added: Bool) {
-    guard added else {
-      keepingItems[item.tagId] = nil
-      return
-    }
-    guard keepingItems[item.tagId] != nil, !isMusicShowing else { return }
-    // A very short song is often kept before this fires; then the kept toast is the only one.
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-      guard let self, let item = self.keepingItems[item.tagId], !self.isMusicShowing else { return }
-      self.dock.toast.show(.keeping(item, progress: nil))
-    }
+    if !added { keepingItems[item.tagId] = nil }
   }
 
   /// Called when the free songs are used up and a played song wasn't kept. The unlock sheet
@@ -216,10 +207,17 @@ final class FairBrowseController {
       isSearchHintPending = false
       updateSearchHint()
       if !isMusicShowing {
-        // Only the toast and the field say "Kept" while the toast shows; the Music badge
-        // appears when it hides (DESIGN 3.5, UX r2 #2).
+        // Teach the first save once. Subsequent saves must not move the
+        // page's controls or take a tap meant for the next song.
         pendingKeptBadges += 1
-        dock.toast.show(.kept(item))
+        if FairSaveCount.shared.count == 1 {
+          dock.toast.show(.kept(item))
+        } else {
+          if case .keeping(let shown, _) = dock.toast.model.kind, shown.tagId == id {
+            dock.toast.hide()
+          }
+          flushKeptBadges()
+        }
       }
     case .invalid:
       keepingItems[id] = nil
@@ -240,9 +238,6 @@ final class FairBrowseController {
 
   private func toastAction(_ action: FairKeptToastKind.Action, kind: FairKeptToastKind) {
     switch action {
-    case .open:
-      guard let item = kind.item else { return }
-      openMusic(item)
     case .unlock:
       dock.toast.hide()
       browser?.presentFairUnlock()
