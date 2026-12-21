@@ -789,18 +789,20 @@ window.__firefox__.includeOnce("Playlist", function($) {
         } catch { /* WebKit may not expose all transport actions. */ }
       }
     }
-    document.addEventListener('playing', event => {
-      // A muted listing preview can make the selected song start with a
-      // nonzero seek that stalls WebKit. Never interrupt a user selection.
-      const video = event.target;
-      if (event.isTrusted && video instanceof HTMLVideoElement && video.muted &&
-          location.hostname === 'm.youtube.com' && (location.pathname === '/' || location.pathname === '/results') &&
-          navigator.userActivation?.hasBeenActive === false) {
-        video.pause();
-        return;
+    document.addEventListener('playing', useAudiblePlayer, true);
+    // WebKit counts address-bar navigation as user activation. Only a
+    // gesture in this document can select one of its muted feed previews.
+    if (location.hostname === 'm.youtube.com' && document.readyState === 'loading') {
+      let interacted = false;
+      for (const type of ['pointerdown', 'touchstart', 'keydown', 'click']) {
+        document.addEventListener(type, event => { if (event.isTrusted) interacted = true; }, true);
       }
-      useAudiblePlayer(event);
-    }, true);
+      document.addEventListener('playing', ({ target, isTrusted }) => {
+        // Do not hand off a preview offset: the initial seek can stall WebKit.
+        if (!interacted && isTrusted && target instanceof HTMLVideoElement && target.muted &&
+            (location.pathname === '/' || location.pathname === '/results')) target.pause();
+      }, true);
+    }
     document.addEventListener('volumechange', useAudiblePlayer, true);
   }
 
