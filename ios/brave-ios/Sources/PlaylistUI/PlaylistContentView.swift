@@ -122,7 +122,8 @@ struct PlaylistContentView: View {
   }
 
   public var body: some View {
-    // Music Browser: keep the drawer inside the content bounds, above the mode strip.
+    // Fair Music Browser v3: not clipped, so the library scrolls under the home indicator and Now
+    // Playing's wash runs under the status bar.
     VStack(spacing: 0) {
       // Fair Music Browser v2: Music is the library, one scrolling page with the header on top
       // and the mini player at the bottom (DESIGN 4.3), or Now Playing, full screen and dark
@@ -150,21 +151,27 @@ struct PlaylistContentView: View {
           HStack(spacing: 8) {
             libraryToolbar
           }
-          // The library scrolls under the bar, so the bar is paper edge to edge.
-          .background(FairSleeveTheme.paper.padding(.horizontal, -32))
+          // The library scrolls under the bar and the status bar, so the bar is paper edge to
+          // edge and up to the top of the screen.
+          .background {
+            FairSleeveTheme.paper
+              .padding(.horizontal, -32)
+              .ignoresSafeArea(edges: .top)
+          }
         }
       }
-      .clipped()
     }
-    // Now Playing's Up next card runs on under the home indicator.
-    .background {
+    // Now Playing's Up next card runs on under the home indicator. The reader keeps the safe
+    // area (ignoring it would zero `safeAreaInsets`), and the band is moved down into it, over
+    // the card's shadow so there is no seam.
+    .overlay {
       if showsNowPlaying && !isFullScreen {
         GeometryReader { proxy in
           FairSleeveTheme.raised
             .frame(height: proxy.safeAreaInsets.bottom)
             .frame(maxHeight: .infinity, alignment: .bottom)
+            .offset(y: proxy.safeAreaInsets.bottom)
         }
-        .ignoresSafeArea()
         .allowsHitTesting(false)
       }
     }
