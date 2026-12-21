@@ -773,16 +773,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
       }
     }
     document.addEventListener('playing', useAudiblePlayer, true);
-    // WebKit counts address-bar navigation as user activation. Only a
-    // gesture in this document can select one of its muted feed previews.
-    if (location.hostname === 'm.youtube.com' && document.readyState === 'loading') {
-      let interacted = false;
-      for (const type of ['pointerdown', 'touchstart', 'keydown', 'click']) {
-        document.addEventListener(type, event => { if (event.isTrusted) interacted = true; }, true);
-      }
+    // Muted feed previews on the mobile home and search lists don't play. A
+    // chosen song inherits the preview's offset, and that first seek can stall
+    // WebKit for seconds, before or after the user has touched the page.
+    if (location.hostname === 'm.youtube.com') {
       document.addEventListener('playing', ({ target, isTrusted }) => {
-        // Do not hand off a preview offset: the initial seek can stall WebKit.
-        if (!interacted && isTrusted && target instanceof HTMLVideoElement && target.muted &&
+        if (isTrusted && target instanceof HTMLVideoElement && target.muted &&
             (location.pathname === '/' || location.pathname === '/results')) target.pause();
       }, true);
     }
