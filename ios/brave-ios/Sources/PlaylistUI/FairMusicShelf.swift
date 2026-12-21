@@ -24,9 +24,9 @@ extension FairItemSleeve {
   }
 }
 
-/// A mix the library can compute from its own data: one artist (from the `FairTitle` split),
-/// songs kept after dark (9 pm to 5 am) and songs kept this week. Genre or "most played" mixes
-/// would need data the app doesn't keep, so there are none.
+/// A mix the library can compute from its own data: one artist (from the `FairTitle` split, not a
+/// label's channel), songs kept after dark (9 pm to 5 am) and songs kept this week. Genre or "most
+/// played" mixes would need data the app doesn't keep, so there are none.
 struct FairMix<ID: Hashable>: Identifiable {
   enum Kind: Hashable {
     case artist(String)
@@ -59,7 +59,7 @@ struct FairMix<ID: Hashable>: Identifiable {
     var thisWeek: [ID] = []
     let weekAgo = now.addingTimeInterval(-7 * 24 * 60 * 60)
     for song in songs {
-      if let name = FairTitle.split(song.rawTitle).name {
+      if let name = FairTitle.split(song.rawTitle).name, !FairLabelChannel.contains(name) {
         let key = name.lowercased()
         if artistItems[key] == nil {
           artistNames[key] = name
@@ -94,6 +94,27 @@ struct FairMix<ID: Hashable>: Identifiable {
       mixes.append(FairMix(kind: kind, items: items))
     }
     return mixes
+  }
+}
+
+/// Big label and show channels upload songs by many artists, so their name makes no artist mix.
+enum FairLabelChannel {
+  static let names: Set<String> = [
+    "t-series", "zee music company", "sony music india", "saregama music", "tips official",
+    "yrf", "speed records", "desi music factory", "eros now music", "shemaroo filmi gaane",
+    "coke studio", "coke studio pakistan", "coke studio bharat", "mtv unplugged", "scoopwhoop",
+    "hybe labels", "smtown", "1thek (원더케이)", "jyp entertainment", "nocopyrightsounds",
+    "trap nation", "chill nation", "proximity", "majestic casual", "mrsuicidesheep",
+  ]
+
+  /// A known label or show, or a name that says it is one ("… Records", "… Labels",
+  /// "… Music Company", "… Entertainment").
+  static func contains(_ name: String) -> Bool {
+    let key = name.lowercased()
+    if names.contains(key) { return true }
+    return [" records", " labels", " music company", " entertainment"].contains {
+      key.hasSuffix($0)
+    }
   }
 }
 

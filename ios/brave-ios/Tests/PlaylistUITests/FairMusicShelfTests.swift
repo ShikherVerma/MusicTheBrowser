@@ -58,6 +58,22 @@ final class FairMusicShelfTests: XCTestCase {
     XCTAssertTrue(thisWeekOnly.allSatisfy { $0.kind != .thisWeek })
   }
 
+  func testLabelChannelsMakeNoArtistMix() {
+    let songs = [
+      song(1, "Kesariya | Brahmastra | Arijit Singh – T-Series", daysAgo: 10, hour: 12),
+      song(2, "Kaise Hua | Kabir Singh | Vishal Mishra – T-Series", daysAgo: 10, hour: 12),
+      song(3, "Tum Se Hi | Jab We Met | Mohit Chauhan – T-Series", daysAgo: 11, hour: 12),
+      song(4, "Chan Chan – World Circuit Records", daysAgo: 11, hour: 12),
+      song(5, "Amor Verdadero – World Circuit Records", daysAgo: 12, hour: 12),
+      song(6, "El Cuarto de Tula – World Circuit Records", daysAgo: 12, hour: 12),
+      song(7, "Sonne – Rammstein", daysAgo: 13, hour: 12),
+      song(8, "Du Hast – Rammstein", daysAgo: 13, hour: 12),
+      song(9, "Engel – Rammstein", daysAgo: 13, hour: 12),
+    ]
+    let mixes = Mix.mixes(from: songs, now: now, calendar: calendar)
+    XCTAssertEqual(mixes.map(\.kind), [.artist("Rammstein")])
+  }
+
   func testTooFewSongsMakeNoMixes() {
     let songs = [song(1, "A – X", daysAgo: 0, hour: 23), song(2, "B – X", daysAgo: 0, hour: 23)]
     XCTAssertTrue(Mix.mixes(from: songs, now: now, calendar: calendar).isEmpty)
