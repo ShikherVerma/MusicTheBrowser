@@ -37,6 +37,27 @@ final class FairMusicLibraryTests: XCTestCase {
     XCTAssertEqual(legacy.name, "Artist | Producer")
   }
 
+  func testUploadClutterIsDroppedForDisplay() {
+    let tags = FairTitle.split("Paresh Pahuja _Dooron_Dooron #trending #viral #song – Rishu Music .")
+    XCTAssertEqual(tags.title, "Paresh Pahuja Dooron Dooron")
+    XCTAssertEqual(tags.name, "Rishu Music")
+    let bars = FairTitle.split("Kaafi Hai Na (Full Video) | Musafir Cafe | Singer – Label")
+    XCTAssertEqual(bars.title, "Kaafi Hai Na")
+    XCTAssertEqual(FairTitle.split("Dooron Dooron ❤️ | Paresh Pahuja (Live)").title, "Dooron Dooron")
+    XCTAssertEqual(FairTitle.split("'Butter' Official MV – Label").title, "'Butter'")
+    XCTAssertEqual(FairTitle.split("Numb (Official Music Video) [4K UPGRADE] – Linkin Park – Linkin Park").title, "Numb")
+    let vevo = FairTitle.split("Bob Marley & The Wailers - Three Little Birds (Official Music Video) – BobMarleyVEVO")
+    XCTAssertEqual(vevo.title, "Three Little Birds")
+    XCTAssertEqual(vevo.name, "Bob Marley & The Wailers")
+    let same = FairTitle.split("Rammstein - Du Hast (Official 4K Video) – Rammstein Official")
+    XCTAssertEqual(same.title, "Du Hast")
+    XCTAssertEqual(same.name, "Rammstein")
+    // Song names that look like notes stay.
+    XCTAssertEqual(FairTitle.split("Video – India.Arie").title, "Video")
+    XCTAssertEqual(FairTitle.split("Song #1").title, "Song #1")
+    XCTAssertEqual(FairTitle.split("Dance (Live at The O2) – Rick Astley").title, "Dance (Live at The O2)")
+  }
+
   func testTitleWithoutASplitHasNoName() {
     for raw in ["Gymnopédie No. 1", "Op. 28 - No. 4", "– Chopin", "Nocturne – ", ""] {
       let parts = FairTitle.split(raw)
