@@ -408,13 +408,13 @@ window.__firefox__.includeOnce("Playlist", function($) {
     return hints;
   }
 
+  function isAudible(node) {
+    return !node.muted && node.volume > 0;
+  }
+
   function setupPlaybackReporter() {
     const playedReportSeconds = 10;
     const watched = new WeakMap();
-
-    function isAudible(node) {
-      return !node.muted && node.volume > 0;
-    }
 
     // Media Session belongs to the document, not the current media element.
     // A SPA can replace the element or URL before updating its credits.
@@ -723,9 +723,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
     let active;
     // Use the media that actually played, not a selector, queue item or preview.
     // Leave the site's own track commands alone if no queue API is available.
-    document.addEventListener('playing', ({target: video}) => {
+    function useAudiblePlayer({target: video}) {
       const id = watchID();
-      if (!(video instanceof HTMLMediaElement) || !id || mediaHints(video).ad) return;
+      if (!(video instanceof HTMLMediaElement) || !id || video.paused || !isAudible(video) || mediaHints(video).ad) return;
       active = video;
       const session = navigator.mediaSession;
       if (!session?.setActionHandler) return;
@@ -740,7 +740,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
           });
         } catch { /* WebKit may not expose all transport actions. */ }
       }
-    }, true);
+    }
+    document.addEventListener('playing', useAudiblePlayer, true);
+    document.addEventListener('volumechange', useAudiblePlayer, true);
   }
 
   setupLongPress();
