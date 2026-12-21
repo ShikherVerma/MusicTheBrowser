@@ -708,8 +708,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
     };
   }
 
-  // Cosmetic and ad fallbacks are optional. Confine them to explicitly marked
-  // promotions and the active media's own ad break, never a page-wide Skip.
+  // The ad fallback is optional and confined to the active media's own marked
+  // break: mute it and seek it to its end, never a page-wide Skip or a class list.
+  // Feed promotions are left to the content blocker.
   function setupWatchPromotions() {
     const external = /^(?:youtube|vnd.youtube|youtubemusic|intent):$/i;
     document.addEventListener('click', event => {
@@ -718,20 +719,6 @@ window.__firefox__.includeOnce("Playlist", function($) {
         event.stopImmediatePropagation();
       }
     }, true);
-    const promotion = /(?:^|[-_\s])(?:open[-_]?app|app[-_]?promo|promoted[-_](?:video|sparkles)|(?:companion[-_])?ad[-_](?:slot|overlay|renderer)|mealbar[-_]promo)/i;
-    function hide(node) {
-      if ((promotion.test(node.localName) || promotion.test(node.className) || external.test(node.protocol)) &&
-          !node.querySelector('video,audio')) node.style.setProperty('display', 'none', 'important');
-    }
-    if (typeof MutationObserver === 'function') {
-      new MutationObserver(records => {
-        for (const record of records) for (const node of record.addedNodes) {
-          if (node.nodeType !== 1) continue;
-          hide(node);
-          node.querySelectorAll('*').forEach(hide);
-        }
-      }).observe(document, {childList: true, subtree: true});
-    }
     const breaks = new WeakMap();
     updateMarkedBreak = (media, ad) => {
       if (!!ad !== breaks.has(media)) skip(media, ad);
@@ -750,12 +737,6 @@ window.__firefox__.includeOnce("Playlist", function($) {
         observer?.observe(ad, {childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled']});
         breaks.set(media, { muted: media.muted, observer });
         media.muted = true;
-      }
-      for (const button of ad.querySelectorAll('button,[role="button"]')) {
-        if (/\b(?:skip[-_]ad|ad[-_]skip)\b/i.test(button.className) && !button.disabled && button.getClientRects().length) {
-          button.click();
-          return;
-        }
       }
       if (media.readyState > 0 && !media.seeking && !media.ended &&
           Number.isFinite(media.duration) && media.currentTime < media.duration) {
