@@ -397,7 +397,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
           hints.player = parent;
           if (readMetadata) {
             const { video_id, title, author } = parent.getVideoData() ?? {};
-            if (typeof video_id === 'string' && typeof title === 'string') {
+            if (typeof video_id === 'string' && /^[\w-]{11}$/.test(video_id) && typeof title === 'string') {
               hints.data = { video_id, title, author: typeof author === 'string' ? author : '' };
             }
           }
@@ -416,12 +416,28 @@ window.__firefox__.includeOnce("Playlist", function($) {
       return !node.muted && node.volume > 0;
     }
 
+    // Media Session belongs to the document, not the current media element.
+    // A SPA can replace the element or URL before updating its credits.
+    let current, previous;
+    function observeCredits(id) {
+      const session = navigator.mediaSession?.metadata;
+      if (current?.id !== id) {
+        previous = current;
+        current = { id };
+      }
+      current.title = session?.title;
+      current.artist = session?.artist;
+      current.page = document.title;
+    }
+
     // Read metadata when the song has played, not when a SPA preloads its URL.
     function watchInfo(node, id) {
       const { data } = mediaHints(node, true);
       if (data?.video_id && data.video_id !== id) return null;
-      const session = navigator.mediaSession?.metadata;
-      const title = String(session?.title || data?.title || document.title || '')
+      const stale = previous && previous.title === current.title && previous.artist === current.artist;
+      const session = stale ? null : current;
+      const page = previous?.page === current.page ? '' : current.page;
+      const title = String(session?.title || data?.title || page || '')
         .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
       const artist = String(session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
       if (!title || /^YouTube(?: Music)?$/i.test(title)) return null;
@@ -515,6 +531,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
           state.lastTime = now;
           return;
         }
+        if (id && !state.reported) observeCredits(id);
         if (state.lastTime !== null) {
           let delta = now - state.lastTime;
           // A jump (seek, new source) isn't playback.
