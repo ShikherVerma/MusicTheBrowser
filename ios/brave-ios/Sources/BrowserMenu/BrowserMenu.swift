@@ -17,7 +17,6 @@ public struct BrowserMenu: View {
   var onShowAllActions: (() -> Void)?
 
   @ObservedObject private var numberOfQuickActions = Preferences.BrowserMenu.numberOfQuickActions
-  @State private var isEditMenuPresented = false
 
   @State private var activeActionHandlers: [Action.ID: Task<Void, Never>] = [:]
   @State private var isAdditionalActionsVisible: Bool = false
@@ -59,22 +58,8 @@ public struct BrowserMenu: View {
   public var body: some View {
     ScrollView {
       VStack(spacing: 16) {
+        // Music Browser: a fixed menu of three actions, without Brave's customize screen.
         VStack(alignment: .leading) {
-          HStack {
-            Text(Strings.BrowserMenu.myActions)
-              .font(.caption.weight(.semibold))
-              .textCase(.uppercase)
-            Spacer()
-            Button {
-              isEditMenuPresented = true
-            } label: {
-              Text(Strings.BrowserMenu.editButtonTitle)
-                .font(.caption.weight(.semibold))
-                .padding(.vertical, 4)
-                .padding(.horizontal, 8)
-            }
-          }
-          .foregroundStyle(Color(braveSystemName: .textTertiary))
           QuickActionsView(actions: quickActions) { $action in
             handleAction($action)
           }
@@ -135,29 +120,6 @@ public struct BrowserMenu: View {
     .enableButtonScrollViewDragWorkaround()
     .background(Color(braveSystemName: .iosBrowserChromeBackgroundIos))
     .dynamicTypeSize(DynamicTypeSize.xSmall..<DynamicTypeSize.accessibility3)
-    .osAvailabilityModifiers { content in
-      // "Designed for iPad" VisionOS - FB16385402
-      //
-      // There is a bug unfortunately on "Designed for iPad" VisionOS apps in SwiftUI where a
-      // sheet presented on top of a popover will dismiss the popover before presenting the sheet
-      // (thus then dismissing the sheet since the underlying State/View hierarchy will dealloc)
-      //
-      // As a workaround, VisionOS will present a popover for the edit menu. The fixed frame
-      // is fine because iPad apps running on VisionOS have a fixed size (in both portrait and
-      // landscape forced orientations)
-      if ProcessInfo.processInfo.isiOSAppOnVisionOS {
-        content
-          .popover(isPresented: $isEditMenuPresented) {
-            CustomizeMenuView(model: model)
-              .frame(width: 600, height: 600)
-          }
-      } else {
-        content
-          .sheet(isPresented: $isEditMenuPresented) {
-            CustomizeMenuView(model: model)
-          }
-      }
-    }
     .onChange(of: isAdditionalActionsVisible) { _, newValue in
       if newValue {
         onShowAllActions?()
