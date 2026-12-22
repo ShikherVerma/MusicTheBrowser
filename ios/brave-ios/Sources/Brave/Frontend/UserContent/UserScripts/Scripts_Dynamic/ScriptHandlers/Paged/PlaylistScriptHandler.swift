@@ -21,10 +21,16 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
   static let scriptId = UUID().uuidString
   static let messageHandlerName = "\(scriptName)_\(messageUUID)"
   static let scriptSandbox: WKContentWorld = .page
-  static let userScript: WKUserScript? = {
+  static let userScript: WKUserScript? = makeUserScript(removesAds: true)
+  /// Fair Music Browser: the same script with its ad removal off, for a page where ad blocking is
+  /// off (Settings, "Block ads").
+  static let userScriptKeepingAds: WKUserScript? = makeUserScript(removesAds: false)
+
+  private static func makeUserScript(removesAds: Bool) -> WKUserScript? {
     guard var script = loadUserScript(named: scriptName) else {
       return nil
     }
+    script = script.replacingOccurrences(of: "$<removesAds>", with: "\(removesAds)")
 
     return WKUserScript(
       source: secureScript(
@@ -43,7 +49,7 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
       forMainFrameOnly: false,
       in: scriptSandbox
     )
-  }()
+  }
 
   func tab(
     _ tab: some TabState,

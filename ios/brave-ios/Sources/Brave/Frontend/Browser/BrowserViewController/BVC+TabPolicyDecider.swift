@@ -237,6 +237,9 @@ extension BrowserViewController: TabPolicyDecider {
           .requestBlocking: requestURL.isWebPage(includeDataURIs: false)
             && isAdBlockEnabled,
 
+          // Fair Music Browser: the page's own ads stay when ad blocking is off.
+          .playlistKeepsAds: !isAdBlockEnabled,
+
           // The tracker protection script
           // This script will track what is blocked and increase stats
           .trackerProtectionStats: requestURL.isWebPage(includeDataURIs: false)

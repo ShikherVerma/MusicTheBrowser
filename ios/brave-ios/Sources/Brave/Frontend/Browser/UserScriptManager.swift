@@ -108,6 +108,9 @@ class UserScriptManager {
     case mediaBackgroundPlay
     case playlistMediaSource
     case playlist
+    /// Fair Music Browser: not a script of its own. While it is on for a tab, `playlist` is
+    /// injected with its ad removal off (`PlaylistScriptHandler.userScriptKeepingAds`).
+    case playlistKeepsAds
     case nightMode
     case deAmp
     case requestBlocking
@@ -149,6 +152,7 @@ class UserScriptManager {
       case .nightMode: return DarkReaderScriptHandler.userScript
       case .playlist:
         return Preferences.UserScript.playlist.value ? PlaylistScriptHandler.userScript : nil
+      case .playlistKeepsAds: return nil
       case .youtubeQuality:
         return Preferences.UserScript.youtubeQuality.value
           ? YoutubeQualityScriptHandler.userScript : nil
@@ -218,7 +222,13 @@ class UserScriptManager {
 
       // Inject all scripts that are dynamic, but always enabled
       self.dynamicScripts.filter({ self.alwaysEnabledScripts.contains($0.key) }).forEach {
-        scriptController.addUserScript($0.value)
+        if $0.key == .playlist, scripts.contains(.playlistKeepsAds),
+          let script = PlaylistScriptHandler.userScriptKeepingAds
+        {
+          scriptController.addUserScript(script)
+        } else {
+          scriptController.addUserScript($0.value)
+        }
       }
 
       // Inject all optional scripts

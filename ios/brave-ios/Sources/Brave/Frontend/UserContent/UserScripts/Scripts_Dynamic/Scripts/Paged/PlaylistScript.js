@@ -395,6 +395,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
     /^(?:(?:www|m)\.)?youtube(?:-nocookie)?\.com$/.test(location.hostname) &&
     /^\/embed(?:\/|$)/.test(location.pathname);
   const playerHost = watchHost || embedHost;
+  // Off when the user turned "Block ads" off (`PlaylistScriptHandler.userScriptKeepingAds`). An ad
+  // is still never counted or kept as the song.
+  const removesAds = $<removesAds>;
 
   function watchID() {
     return watchHost && location.pathname === '/watch'
@@ -658,6 +661,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     function filter(value) {
       try {
         if (music && value?.contents) readQueueCredits(value.contents);
+        if (!removesAds) return value;
         const player = value?.playerResponse ?? value;
         if (!player?.videoDetails?.videoId || !player.playabilityStatus) return value;
         const keys = Object.keys(player).filter(key =>
@@ -750,6 +754,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
         event.stopImmediatePropagation();
       }
     }, true);
+    if (!removesAds) return;
     const breaks = new WeakMap();
     updateMarkedBreak = (media, ad) => {
       if (!!ad !== breaks.has(media)) skip(media, ad);
