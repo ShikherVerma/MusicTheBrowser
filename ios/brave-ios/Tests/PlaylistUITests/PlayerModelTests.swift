@@ -473,17 +473,31 @@ class PlayerModelTests: CoreDataTestCase {
   }
 
   /// fair-qa round 3, B6: Previous restarted a song at 0:00 but the Lock Screen kept counting
-  /// from the old position, because the restart's update equalled the song's first one.
+  /// from the old position, because the system drops an update within about 0.01 s of the last.
   func testEveryRestartReachesTheLockScreen() {
-    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: nil), 0)
-    let restart = FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (0, 1))
-    XCTAssertNotEqual(restart, 0)
-    XCTAssertEqual(restart, 0, accuracy: 0.01)
-    // Restarted again: different from the last update once more.
-    XCTAssertNotEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (restart, 1)), restart)
-    // A paused song or another position is sent as it is.
-    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 0, lastSent: (0, 0)), 0)
-    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(42, rate: 1, lastSent: (0, 1)), 42)
+    let start = Date(timeIntervalSinceReferenceDate: 0)
+    let later = start.addingTimeInterval(12)
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: nil, now: later), 0)
+    // Restarted 12 s after the song was sent at 0:00: just past the last position.
+    let restart = FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (0, 1, start), now: later)
+    XCTAssertEqual(restart, 0.05, accuracy: 0.001)
+    // Restarted again 12 s later: 0:00 is far enough from that one, and then past 0:00 again.
+    XCTAssertEqual(
+      FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (restart, 1, later), now: later + 12),
+      0
+    )
+    XCTAssertEqual(
+      FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (0, 1, later + 12), now: later + 24),
+      0.05,
+      accuracy: 0.001
+    )
+    // An update right after the last one, a paused song, or another position: sent as it is.
+    XCTAssertEqual(
+      FairPlaybackStart.lockScreenElapsed(0.2, rate: 1, lastSent: (0.18, 1, start), now: start + 0.02),
+      0.2
+    )
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 0, lastSent: (0, 0, start), now: later), 0)
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(42, rate: 1, lastSent: (0, 1, start), now: later), 42)
   }
 
   /// fair-qa round 3, F15: after a relaunch Music shows the song that was open, paused where it

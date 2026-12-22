@@ -29,18 +29,24 @@ enum FairPlaybackStart {
     savedOffset.isFinite && savedOffset > 0 ? savedOffset : nil
   }
 
+  /// What the Lock Screen was last sent: its position and rate at `date`.
+  typealias LockScreenPosition = (elapsed: TimeInterval, rate: Float, date: Date)
+
   /// The position sent to the Lock Screen for `elapsed` at `rate`. The system drops an update
-  /// equal to the last one it got, so a song restarted at 0:00 while it plays (Previous, a seek)
-  /// a while after it was sent at 0:00 playing would keep counting from its old position: the
-  /// same position at the same rate is sent a millisecond apart.
+  /// whose position is within about 0.01 s of the last one at the same rate, however long ago
+  /// that was: a song restarted at 0:00 while it plays (Previous, a seek) a while after it was
+  /// sent at 0:00 would keep counting from its old position. When the Lock Screen would be more
+  /// than a second off, the position goes 0.05 s past the last one, so the update is taken.
   static func lockScreenElapsed(
     _ elapsed: TimeInterval,
     rate: Float,
-    lastSent: (elapsed: TimeInterval, rate: Float)?
+    lastSent: LockScreenPosition?,
+    now: Date = .now
   ) -> TimeInterval {
-    guard rate > 0, let lastSent, lastSent.elapsed == elapsed, lastSent.rate == rate else {
-      return elapsed
-    }
-    return elapsed + 0.001
+    let step = 0.05
+    guard rate > 0, let lastSent, lastSent.rate == rate, abs(elapsed - lastSent.elapsed) < step
+    else { return elapsed }
+    let shown = lastSent.elapsed + Double(rate) * now.timeIntervalSince(lastSent.date)
+    return shown - elapsed > 1 ? lastSent.elapsed + step : elapsed
   }
 }

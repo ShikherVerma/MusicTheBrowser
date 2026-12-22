@@ -168,8 +168,8 @@ public final class PlayerModel: ObservableObject {
     ownsNowPlaying = false
     systemPlayerArtworkFetchTask?.cancel()
     remoteTargets.removeAll()
-    publishedPosition = nil
     MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+    lockScreenPosition = nil
     UIApplication.shared.endReceivingRemoteControlEvents()
   }
 
@@ -773,8 +773,6 @@ public final class PlayerModel: ObservableObject {
   /// Fair Music Browser: the song the player's current item plays. Until a newly selected song's
   /// item replaces it, the player still has the previous song's position and length.
   @MainActor private var playerItemID: PlaylistItem.ID?
-  /// Fair Music Browser: the position and rate last sent to the Lock Screen (`updateSystemPlayer`).
-  @MainActor private var publishedPosition: (elapsed: TimeInterval, rate: Float)?
   nonisolated private func updateCurrentItem(_ item: AVPlayerItem?) async {
     player.replaceCurrentItem(with: item)
     await MainActor.run {
@@ -979,6 +977,10 @@ public final class PlayerModel: ObservableObject {
   }
 
   private var systemPlayerArtworkFetchTask: Task<Void, Error>?
+  /// Fair Music Browser: the Lock Screen artwork of a song, once loaded (`updateSystemPlayer`).
+  @MainActor private var systemPlayerArtwork: (itemID: PlaylistItem.ID, artwork: MPMediaItemArtwork?)?
+  /// Fair Music Browser: what `updateSystemPlayer` last sent the Lock Screen.
+  @MainActor private var lockScreenPosition: FairPlaybackStart.LockScreenPosition?
 }
 
 extension AVPlayer {
@@ -1005,6 +1007,7 @@ extension PlayerModel {
     guard ownsNowPlaying else { return }
     guard let selectedItem else {
       MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+      lockScreenPosition = nil
       return
     }
 
@@ -1018,9 +1021,8 @@ extension PlayerModel {
     let elapsed = FairPlaybackStart.lockScreenElapsed(
       isLoaded ? currentTime : 0,
       rate: rate,
-      lastSent: publishedPosition
+      lastSent: lockScreenPosition
     )
-    publishedPosition = (elapsed, rate)
     let nowPlayingInfo: [String: Any] = [
       MPNowPlayingInfoPropertyAssetURL: selectedItem.pageSrc.asURL as Any,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
@@ -1049,9 +1051,15 @@ extension PlayerModel {
       $0.bookmarkCommand.isEnabled = false
     }
 
+    // Fair Music Browser: this is the one place the Lock Screen's info is set, so the artwork,
+    // which loads later, comes with the position as it is then, not as it was.
+    let artwork =
+      systemPlayerArtwork?.itemID == selectedItem.id ? systemPlayerArtwork?.artwork : nil
     MPNowPlayingInfoCenter.default().do {
-      $0.nowPlayingInfo = ($0.nowPlayingInfo ?? [:])
-        .merging(nowPlayingInfo, uniquingKeysWith: { $1 })
+      var info = ($0.nowPlayingInfo ?? [:]).merging(nowPlayingInfo, uniquingKeysWith: { $1 })
+      info[MPMediaItemPropertyArtwork] = artwork
+      $0.nowPlayingInfo = info
+      lockScreenPosition = (elapsed, rate, .now)
       $0.playbackState = isPlaying ? .playing : currentItem != nil ? .paused : .stopped
     }
 
@@ -1059,7 +1067,6 @@ extension PlayerModel {
     if loadArtwork, let assetURL = URL(string: selectedItem.mediaSrc),
       let pageURL = URL(string: selectedItem.pageSrc)
     {
-      MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyArtwork] = nil
       systemPlayerArtworkFetchTask?.cancel()
       systemPlayerArtworkFetchTask = Task { [weak self, id = selectedItem.id] in
         let thumbnailLoader = MediaThumbnailLoader()
@@ -1071,14 +1078,13 @@ extension PlayerModel {
         let image =
           thumbnailLoader.image
           ?? FairSleeve.renderedImage(title: parts.title, subtitle: parts.name, side: 600)
-        if let image {
-          let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in
+        let artwork = image.map { image in
+          MPMediaItemArtwork(boundsSize: image.size) { _ in
             image
           }
-          MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyArtwork] = artwork
-        } else {
-          MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyArtwork] = nil
         }
+        self?.systemPlayerArtwork = (id, artwork)
+        await self?.updateSystemPlayer()
       }
     }
   }
