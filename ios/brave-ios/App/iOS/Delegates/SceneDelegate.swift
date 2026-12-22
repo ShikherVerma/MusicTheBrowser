@@ -119,6 +119,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   /// A control widget shortcut that arrived before this window had a browser to open it in.
   private var pendingControlWidgetShortcut: WidgetShortcut?
 
+  /// Links that arrived while this window's profile was still loading; opened once it has loaded.
+  private var pendingURLContexts: Set<UIOpenURLContext> = []
+
   func scene(
     _ scene: UIScene,
     willConnectTo session: UISceneSession,
@@ -235,6 +238,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
     guard let scene = scene as? UIWindowScene else {
       Logger.module.error("[SCENE] - Scene is not a UIWindowScene")
+      return
+    }
+
+    // Resolving a link needs the loaded profile (URIFixup classifies with it).
+    if scene.browserViewController == nil {
+      pendingURLContexts.formUnion(contexts)
       return
     }
 
@@ -396,9 +405,11 @@ extension SceneDelegate {
 
     setupThemeObservation(on: browserViewController, windowScene: windowScene)
 
-    // Open shared URLs on launch if there are any
-    if !connectionOptions.urlContexts.isEmpty {
-      self.scene(windowScene, openURLContexts: connectionOptions.urlContexts)
+    // Open shared URLs on launch if there are any, and links that arrived while the profile loaded
+    let launchURLContexts = connectionOptions.urlContexts.union(pendingURLContexts)
+    pendingURLContexts = []
+    if !launchURLContexts.isEmpty {
+      self.scene(windowScene, openURLContexts: launchURLContexts)
     }
 
     if let shortcutItem = connectionOptions.shortcutItem {
