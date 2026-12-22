@@ -641,39 +641,20 @@ public final class PlayerModel: ObservableObject {
     }
   }
 
-  struct PlayerModelError: LocalizedError {
-    enum Reason {
-      case loadingStreamingURLFailed(PlaylistMediaStreamer.PlaybackError)
-      case unknown
-    }
-    var reason: Reason
-    var handler: (() -> Void)?
+  /// Fair Music Browser: songs skipped in a row because they couldn't play.
+  @MainActor private var consecutiveUnplayableSkips = 0
 
-    var errorDescription: String? {
-      // `errorDescription` is used for the title in SwiftUI's `alert` modifier
-      switch reason {
-      case .loadingStreamingURLFailed(.expired):
-        return Strings.PlayList.expiredAlertTitle
-      case .loadingStreamingURLFailed(.cannotLoadMedia):
-        return Strings.PlayList.sorryAlertTitle
-      default:
-        return Strings.Playlist.somethingWentWrong
-      }
+  /// Fair Music Browser: a song that can't play now (no copy on the phone and its stream can't
+  /// be found, or offline) is skipped, as a music app skips an unavailable song; its row and
+  /// Now Playing say "Not kept · Try again". After a whole queue of such songs playback stops.
+  @MainActor private func skipUnplayableItem() async {
+    consecutiveUnplayableSkips += 1
+    guard consecutiveUnplayableSkips < max(itemQueue.count, 1) else {
+      consecutiveUnplayableSkips = 0
+      return
     }
-
-    var failureReason: String? {
-      switch reason {
-      case .loadingStreamingURLFailed(.expired):
-        return Strings.PlayList.expiredAlertDescription
-      case .loadingStreamingURLFailed(.cannotLoadMedia):
-        return Strings.PlayList.loadResourcesErrorAlertDescription
-      default:
-        return nil
-      }
-    }
+    await playNextItem()
   }
-
-  @MainActor @Published var error: PlayerModelError?
 
   @MainActor func prepareToPlaySelectedItem(
     initialOffset: TimeInterval?,
@@ -696,20 +677,10 @@ public final class PlayerModel: ObservableObject {
     if playerItemToReplace == nil,
       Reachability.shared.status.connectionType == .offline
     {
-      // Completely offline with no local cache to fall back on, so surface error immediately instead
-      // of waiting on a doomed stream resolution.
-      if isPictureInPictureActive {
-        // Can't show any error in PiP, so skip to the next item
-        await playNextItem()
-      } else {
-        self.error = .init(
-          reason: .loadingStreamingURLFailed(.cannotLoadMedia),
-          handler: { [weak self] in
-            Task {
-              await self?.playNextItem()
-            }
-          }
-        )
+      // Completely offline with no local cache to fall back on: skip it instead of waiting on a
+      // doomed stream resolution.
+      if playImmediately {
+        await skipUnplayableItem()
       }
       return
     }
@@ -730,30 +701,17 @@ public final class PlayerModel: ObservableObject {
         }
       } catch {
         guard request == preparationID else { return }
-        if isPictureInPictureActive {
-          // Can't show any error in PiP, so skip to the next item
-          await playNextItem()
-        } else {
-          let reason: PlayerModelError.Reason = {
-            if let error = error as? PlaylistMediaStreamer.PlaybackError {
-              return .loadingStreamingURLFailed(error)
-            }
-            return .unknown
-          }()
-          self.error = .init(
-            reason: reason,
-            handler: { [weak self] in
-              Task {
-                await self?.playNextItem()
-              }
-            }
-          )
+        isLoadingStreamingURL = false
+        if playImmediately {
+          await skipUnplayableItem()
         }
+        return
       }
       guard request == preparationID else { return }
       isLoadingStreamingURL = false
     }
     if let playerItem = playerItemToReplace {
+      consecutiveUnplayableSkips = 0
       if let (_, _, duration) = try? await playerItem.asset.load(.isPlayable, .tracks, .duration) {
         guard request == preparationID else { return }
         self.duration = itemDurationForAssetDuration(duration)

@@ -151,6 +151,18 @@ public struct PlaylistInfo: Codable, Identifiable, Hashable, Equatable {
     return "https://m.youtube.com/watch?v=\(id)"
   }
 
+  /// Fair Music Browser: a YouTube player embedded in another page (`/embed`, `/embed/…`). It can
+  /// load its videos by API, so its address need not name the video; the player reports the
+  /// watch page.
+  public static func isEmbeddedPlayer(_ url: URL?) -> Bool {
+    guard let url, let host = url.host?.lowercased(), url.scheme == "https" else { return false }
+    let path = url.path(percentEncoded: false)
+    return [
+      "www.youtube.com", "youtube.com", "m.youtube.com", "www.youtube-nocookie.com",
+      "youtube-nocookie.com",
+    ].contains(host) && (path == "/embed" || path.hasPrefix("/embed/"))
+  }
+
   public static func fixSchemelessURLs(src: String, pageSrc: String) -> String {
     if src.hasPrefix("//") {
       return "\(URL(string: pageSrc)?.scheme ?? ""):\(src)"

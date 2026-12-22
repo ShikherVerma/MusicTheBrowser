@@ -34,6 +34,17 @@ class PlaylistPageMediaTrackerTests: XCTestCase {
     )
   }
 
+  // Fair Music Browser: the media that sounds is named, so a silent preview beside it isn't kept.
+  func testPlayingMessageNamesItsMedia() {
+    let event = PlaylistPageMediaEvent(scriptMessageBody: [
+      "fairPlayback": "playing",
+      "isAudible": true,
+      "mediaSrc": "blob:https://www.youtube.com/0b1c",
+    ])
+    XCTAssertEqual(event?.mediaSrc, "blob:https://www.youtube.com/0b1c")
+    XCTAssertNil(PlaylistPageMediaEvent(scriptMessageBody: ["fairPlayback": "playing"])?.mediaSrc)
+  }
+
   func testPlayingAndEndedMessagesParse() {
     XCTAssertEqual(
       PlaylistPageMediaEvent(scriptMessageBody: ["fairPlayback": "playing"])?.kind,

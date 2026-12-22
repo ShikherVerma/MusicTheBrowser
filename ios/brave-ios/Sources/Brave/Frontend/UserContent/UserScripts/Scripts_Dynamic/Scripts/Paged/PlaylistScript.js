@@ -115,6 +115,14 @@ window.__firefox__.includeOnce("Playlist", function($) {
           name = document.title;
         }
       }
+      // Fair Music Browser: a page that publishes its song in Media Session names it and its
+      // artist there ("Title – Artist", as the watch reporter writes it).
+      try {
+        const session = navigator.mediaSession?.metadata;
+        const title = String(session?.title || '').trim();
+        const artist = String(session?.artist || '').trim();
+        if (title) name = artist ? `${title} – ${artist}` : title;
+      } catch { /* Media Session is optional. */ }
 
       if (!type || type == "") {
         if (isVideoNode(target)) {
@@ -380,10 +388,26 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // also covers detached and shadow-DOM media).
   const watchHost = window === window.top &&
     /^(?:(?:www|m|music)\.)?youtube\.com$/.test(location.hostname);
+  // The same player embedded in another page (search results, articles) plays the same videos,
+  // so it is reported like a watch page and kept from that video's watch page. An embed can load
+  // its videos by API, so its address need not name the video that plays.
+  const embedHost = window !== window.top &&
+    /^(?:(?:www|m)\.)?youtube(?:-nocookie)?\.com$/.test(location.hostname) &&
+    /^\/embed(?:\/|$)/.test(location.pathname);
+  const playerHost = watchHost || embedHost;
 
   function watchID() {
     return watchHost && location.pathname === '/watch'
       ? new URLSearchParams(location.search).get('v') : null;
+  }
+
+  // The video that `media` plays: the watch page's, or the embedded player's own.
+  function playerVideoID(media) {
+    if (!embedHost) return watchID();
+    const id = location.pathname.slice('/embed/'.length);
+    // "/embed" alone (a player that loads videos by API) has no video in its address.
+    if (/^[\w-]{11}$/.test(id)) return id;
+    return mediaHints(media, true).data?.video_id ?? null;
   }
 
   // Optional page hints only. Playback, Media Session and saving must still
@@ -393,7 +417,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     try {
       for (let parent = media.parentElement; parent; parent = parent.parentElement) {
         if (/\bad[-_](?:showing|interrupting|playing)\b/i.test(parent.className)) hints.ad = parent;
-        if (watchHost && typeof parent.getVideoData === 'function') {
+        if (playerHost && typeof parent.getVideoData === 'function') {
           hints.player = parent;
           if (readMetadata) {
             const { video_id, title, author } = parent.getVideoData() ?? {};
@@ -438,6 +462,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
       const session = stale ? null : current;
       const page = previous?.page === current.page ? '' : current.page;
       const credit = queueCredits.get(id);
+      // An embedded player's song is kept from its watch page.
+      const pageSrc = embedHost ? `https://m.youtube.com/watch?v=${id}` : location.href;
       const title = String(credit?.title || session?.title || data?.title || page || '')
         .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim();
       const artist = String(credit?.artist || session?.artist || data?.author || '').replace(/ - Topic$/, '').trim();
@@ -451,7 +477,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       return {
         hasQueueCredit: !!credit,
         name: artist ? `${song} – ${artist}` : title,
-        src: node.currentSrc || node.src, pageSrc: location.href, pageTitle: title,
+        src: node.currentSrc || node.src, pageSrc, pageTitle: title,
         duration: clamp_duration(node.duration), mimeType: isVideoNode(node) ? 'video' : 'audio',
         detected: true, tagId: node.$<tagUUID>, invisible: false
       };
@@ -466,7 +492,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
           "isProtected": state.isProtected || !!(node.mediaKeys || node.webkitKeys),
           "isUserStarted": navigator.userActivation ? navigator.userActivation.hasBeenActive : true,
           "isAudible": isAudible(node),
-          "playedSeconds": state.seconds
+          "playedSeconds": state.seconds,
+          "mediaSrc": node.currentSrc || node.src || ""
         });
       })();
     }
@@ -501,6 +528,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
         state.lastTime = null;
         state.reported = false;
         state.isProtected = false;
+        // A new source starts sounding anew, so the browser hears which media plays.
+        state.isSounding = false;
       });
       // Assigning src reports a candidate before its duration is known. Refresh
       // the same direct source once WebKit has the content metadata.
@@ -518,7 +547,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       });
       node.addEventListener('timeupdate', () => {
         let now = node.currentTime;
-        const id = watchID();
+        const id = playerVideoID(node);
         const source = node.currentSrc || node.src;
         // A SPA can leave the watch route while its player keeps the same song
         // (YouTube Music's mini player). That is not a new song to count.
@@ -755,7 +784,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // Use the media that actually played, not a selector, queue item or preview.
     // Leave the site's own track commands alone if no queue API is available.
     function useAudiblePlayer({target: video}) {
-      const id = watchID();
+      const id = video instanceof HTMLMediaElement ? playerVideoID(video) : null;
       if (!(video instanceof HTMLMediaElement) || !id || video.paused || !isAudible(video) || mediaHints(video).ad) return;
       active = video;
       const session = navigator.mediaSession;
@@ -767,7 +796,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
       for (const [name, perform] of Object.entries(actions)) {
         try {
           session.setActionHandler(name, () => {
-            if (active === video && watchID() === id && !mediaHints(video).ad) perform();
+            if (active === video && playerVideoID(video) === id && !mediaHints(video).ad) perform();
           });
         } catch { /* WebKit may not expose all transport actions. */ }
       }
@@ -815,11 +844,13 @@ window.__firefox__.includeOnce("Playlist", function($) {
   setupTagNode();
   setupPlaybackReporter();
   try { preferTrackButtons(); } catch { /* Media Session is optional. */ }
-  if (watchHost) {
+  if (playerHost) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
     const features = [setupWatchPage, setupWatchPromotions];
-    if (location.hostname !== 'www.youtube.com') features.push(setupPlayerResponses, setupWatchRetry);
+    // An embedded player gets the same ad-free player data as the mobile watch page.
+    if (embedHost) features.push(setupPlayerResponses);
+    else if (location.hostname !== 'www.youtube.com') features.push(setupPlayerResponses, setupWatchRetry);
     for (const setup of features) {
       try { setup(); } catch { /* Keep the page's native behavior. */ }
     }

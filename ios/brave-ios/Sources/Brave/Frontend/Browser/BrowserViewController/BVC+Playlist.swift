@@ -75,8 +75,11 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
     // `tab` is nil when closed, along with the `.none` state and nil `item`
     guard let tab = tab else { return }
 
+    // A watch song belongs to the page showing it: the watch page itself, or the page with its
+    // embedded player.
     if let item, let watch = PlaylistInfo.watchPage(URL(string: item.pageSrc)),
-      watch != PlaylistInfo.watchPage(tab.visibleURL) { return }
+      watch != PlaylistInfo.watchPage(tab.visibleURL), watch != tab.playlist?.embeddedWatchPage
+    { return }
     if tab === tabManager.selectedTab {
       tab.playlistItemState = state
       tab.playlistItem = item
@@ -268,6 +271,31 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
     present(playlistController, animated: true)
   }
 
+  /// Starts the offline copy of a saved song. A stream that only exists inside its page (a `blob:`
+  /// URL) is found again on that page by a hidden web view first. When no copy can start, Browse
+  /// says the song isn't kept instead of "Keeping" forever.
+  func startKeepingCopy(of item: PlaylistInfo) {
+    guard let url = URL(string: item.src), url.scheme == "blob" else {
+      PlaylistManager.shared.autoDownload(item: item)
+      return
+    }
+    Task { @MainActor [self] in
+      let mediaStreamer = PlaylistMediaStreamer(
+        playerView: self.view,
+        webLoaderFactory: LivePlaylistWebLoaderFactory(
+          profile: self.profileController.profile
+        )
+      )
+      guard let newItem = try? await mediaStreamer.loadMediaStreamingAsset(item),
+        PlaylistManager.shared.canAutoDownload(item: newItem)
+      else {
+        self.fairBrowse.keepDidNotStart(item)
+        return
+      }
+      PlaylistManager.shared.autoDownload(item: newItem)
+    }
+  }
+
   func addToPlayListActivity(info: PlaylistInfo?, itemDetected: Bool) {
     if info == nil {
       addToPlayListActivityItem = nil
@@ -311,24 +339,7 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
           return
         }
 
-        if let url = URL(string: item.src), url.scheme == "blob" {
-          // Spawn a WebView to load the non-blob asset
-          Task { @MainActor [self] in
-            let mediaStreamer = PlaylistMediaStreamer(
-              playerView: self.view,
-              webLoaderFactory: LivePlaylistWebLoaderFactory(
-                profile: self.profileController.profile
-              )
-            )
-
-            do {
-              let newItem = try await mediaStreamer.loadMediaStreamingAsset(item)
-              PlaylistManager.shared.autoDownload(item: newItem)
-            } catch {}
-          }
-        } else {
-          PlaylistManager.shared.autoDownload(item: item)
-        }
+        self.startKeepingCopy(of: item)
 
         self.updatePlaylistURLBar(
           tab: self.tabManager.selectedTab,

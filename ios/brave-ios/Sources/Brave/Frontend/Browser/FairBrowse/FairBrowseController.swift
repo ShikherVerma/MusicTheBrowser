@@ -265,9 +265,23 @@ final class FairBrowseController {
   private func retry(_ item: PlaylistInfo) {
     failedItemIDs.remove(item.tagId)
     keepingItems[item.tagId] = item
-    PlaylistManager.shared.download(item: item)
+    // The saved item may hold a newer stream than the toast's copy.
+    let saved = PlaylistItem.getItem(uuid: item.tagId).map(PlaylistInfo.init(item:)) ?? item
+    browser?.startKeepingCopy(of: saved)
     dock.toast.show(.keeping(item, progress: nil))
     browser?.refreshFairURLBarStatus()
+  }
+
+  /// The copy of a song added from a page couldn't start: its stream couldn't be found on its
+  /// page (or offline copies are switched off). It isn't kept, and the field and the Music
+  /// button stop saying "Keeping".
+  func keepDidNotStart(_ item: PlaylistInfo) {
+    guard keepingItems[item.tagId] != nil else { return }
+    downloadStateChanged(id: item.tagId, state: .invalid, error: KeepError.noStream)
+  }
+
+  private enum KeepError: Error {
+    case noStream
   }
 
   // MARK: - Address field

@@ -234,22 +234,6 @@ struct PlaylistContentView: View {
       //   action even when the button is enabled.
       // .disabled(newPlaylistName.isEmpty)
     }
-    .alert(
-      isPresented: $playerModel.error.isPresented,
-      error: playerModel.error,
-      actions: { error in
-        Button {
-          error.handler?()
-        } label: {
-          Text(Strings.OKString)
-        }
-      },
-      message: { error in
-        if let reason = error.failureReason {
-          Text(reason)
-        }
-      }
-    )
     .sheet(isPresented: $isPopulatingNewPlaylist) {
       PopulateNewPlaylistView(destinationFolder: selectedFolderID)
         .presentationDetents([.medium, .large])

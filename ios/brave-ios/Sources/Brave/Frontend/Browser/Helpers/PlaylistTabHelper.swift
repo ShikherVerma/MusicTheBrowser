@@ -69,8 +69,14 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   // Fair Music Browser v2: what the gate kept, for the page-media lane.
   private var pageMediaTracker = PlaylistPageMediaTracker()
   /// Fair Music Browser: only media the user actually listened to is kept. Media that is merely
-  /// on the page (preload, muted autoplay) waits until the page plays audibly.
-  private var pagePlayedAudibly = false
+  /// on the page (preload, muted autoplay, a silent preview beside the song that plays) waits
+  /// until that media itself plays audibly. Sources heard since this page loaded.
+  private var heardMediaSources: Set<String> = []
+  /// Whether any media on this page has played with sound (a muted preview hasn't).
+  var hasHeardMedia: Bool { !heardMediaSources.isEmpty }
+  /// Fair Music Browser: the watch page of a video player embedded in this page (a search
+  /// result's player) whose song was kept or found kept; cleared when the page changes.
+  private(set) var embeddedWatchPage: String?
 
   init(tab: some TabState, delegate: PlaylistTabHelperDelegate?) {
     self.tab = tab
@@ -94,15 +100,21 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
   /// Processes a detected media item, updating the URL bar and prompting the
   /// user as needed. Shared by the legacy `PlaylistScript` and the
   /// `PlaylistJavaScriptFeature`, both of which deliver the same payload.
-  func processPlaylistInfo(item: PlaylistInfo?) {
+  /// `frameURL` is the document of a subframe that detected the media; nil for the main frame.
+  func processPlaylistInfo(item: PlaylistInfo?, frameURL: URL? = nil) {
     guard let tab = self.tab else { return }
 
     // If this URL is blocked from Playlist support, hide the add button.
     // YouTube swaps home/search/watch in-place, so also clear any prior state.
     let pageURL = tab.visibleURL ?? url
     // A watch page can preload the next track and reuse the same video for ads.
-    // Only the audible reporter can identify the element that actually played.
-    if delegate?.confirmsAutoAdd == true, PlaylistInfo.watchPage(pageURL) != nil { return }
+    // Only the audible reporter can identify the element that actually played. The same goes
+    // for a watch player embedded in another page.
+    if delegate?.confirmsAutoAdd == true,
+      PlaylistInfo.isEmbeddedPlayer(frameURL) || PlaylistInfo.watchPage(pageURL) != nil
+    {
+      return
+    }
     if isPlaylistBlocked(pageURL) {
       DispatchQueue.main.async { [weak self] in
         self?.delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
@@ -218,13 +230,15 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
       cancelPendingAutoAdd()
       return
     }
-    guard pagePlayedAudibly else {
-      // Fair Music Browser: nothing reported as heard since this URL loaded. Players that change
-      // the URL per track (?track=N) play on without a new 'playing' event, so ask the page.
-      Self.evaluateAudiblePlayback(in: tab) { [weak self] isAudible in
-        guard let self, self.pendingAutoAddWork == nil, self.pendingAutoAddItem != nil else { return }
+    guard heardMediaSources.contains(item.src) else {
+      // Fair Music Browser: this media wasn't reported as heard since this URL loaded. Players
+      // that change the URL per track (?track=N) play on without a new 'playing' event, so ask
+      // the page whether this media sounds now.
+      Self.evaluateAudiblePlayback(of: item.src, in: tab) { [weak self] isAudible in
+        guard let self, self.pendingAutoAddWork == nil, self.pendingAutoAddItem?.src == item.src
+        else { return }
         if isAudible {
-          self.pagePlayedAudibly = true
+          self.heardMediaSources.insert(item.src)
           self.resolveAutoAddDeadline()
         } else {
           self.scheduleAutoAddDeadline()
@@ -279,22 +293,27 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     PlaylistTabHelper.evaluateAdState(in: tab, completion: completion)
   }
 
-  /// Fair Music Browser: whether any media in the page's main frame is playing with sound now.
-  static func evaluateAudiblePlayback(in tab: (any TabState)?, completion: @escaping (Bool) -> Void) {
+  /// Fair Music Browser: whether the main frame's media playing `src` is playing with sound now.
+  static func evaluateAudiblePlayback(
+    of src: String,
+    in tab: (any TabState)?,
+    completion: @escaping (Bool) -> Void
+  ) {
     guard let tab else {
       completion(false)
       return
     }
-    tab.evaluateJavaScript(
-      functionName:
-        "[...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.muted && m.volume > 0)",
-      contentWorld: .defaultClient,
-      asFunction: false
-    ) { value, _ in
-      let isAudible = (value as? Bool) ?? false
-      DispatchQueue.main.async {
-        completion(isAudible)
-      }
+    Task { @MainActor in
+      let value = try? await tab.callAsyncJavaScript(
+        """
+        return [...document.querySelectorAll('audio,video')].some(m =>
+          (m.currentSrc === src || m.src === src) && !m.paused && !m.muted && m.volume > 0);
+        """,
+        arguments: ["src": src],
+        in: nil,
+        contentWorld: .defaultClient
+      )
+      completion((value as? Bool) ?? false)
     }
   }
 
@@ -395,17 +414,30 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     }
   }
 
-  func confirmWatchPlayback(_ body: [String: Any], event: PlaylistPageMediaEvent) {
+  /// A watch page's song played 10 s audibly. `frameURL` is the document of an embedded player
+  /// that reported it (another page's video, reported with its own watch page); nil for the main
+  /// frame.
+  func confirmWatchPlayback(
+    _ body: [String: Any],
+    event: PlaylistPageMediaEvent,
+    frameURL: URL? = nil
+  ) {
     guard let tab, let delegate, delegate.confirmsAutoAdd,
       Preferences.Playlist.autoAddDetectedMedia.value, !isPlaylistBlocked(tab.visibleURL),
       event.kind == .played, event.isAudible, !event.isProtected,
       event.playedSeconds >= PlaylistAutoAddGate.autoAddConfirmDelay,
       var item = PlaylistInfo.from(dictionary: body), !item.src.isEmpty,
       let scheme = URL(string: item.src)?.scheme, ["https", "blob"].contains(scheme),
-      let canonical = PlaylistInfo.watchPage(tab.visibleURL),
+      let canonical = PlaylistInfo.watchPage(
+        frameURL == nil ? tab.visibleURL : URL(string: item.pageSrc)
+      ),
+      frameURL == nil || PlaylistInfo.isEmbeddedPlayer(frameURL),
       PlaylistInfo.watchPage(URL(string: item.pageSrc)) == canonical
     else { return }
     item.pageSrc = canonical
+    if frameURL != nil {
+      embeddedWatchPage = canonical
+    }
     if let existing = PlaylistItem.savedWatchItem(canonicalPage: canonical) {
       if body["hasQueueCredit"] as? Bool == true, let uuid = existing.uuid,
         existing.name != item.name
@@ -437,7 +469,9 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     let pageSrc = tab.visibleURL?.absoluteString
     switch event.kind {
     case .playing:
-      pagePlayedAudibly = true
+      if let mediaSrc = event.mediaSrc, !mediaSrc.isEmpty {
+        heardMediaSources.insert(mediaSrc)
+      }
       delegate.pageMediaDidStartPlaying(tab: tab)
     case .played:
       guard
@@ -475,7 +509,8 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     }
     pageMediaTracker.pageDidChange(to: tab.visibleURL?.absoluteString)
     if !samePage {
-      pagePlayedAudibly = false
+      heardMediaSources.removeAll()
+      embeddedWatchPage = nil
     }
     delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
   }

@@ -85,14 +85,6 @@ public class CarPlayController {
     currentItemListTemplate?.updateSections(itemListTemplate.sections)
   }
 
-  @MainActor private func handlePlayerError() {
-    // Avoid showing error alerts so as not to distract the driver in scenarios where the where the user is the driver.
-    // Invoke the error's recovery handler which advances to the next item (for better user experience)
-    guard let error = player.error else { return }
-    error.handler?()
-    player.error = nil
-  }
-
   private var cancellables: Set<AnyCancellable> = []
   private func setUpPlayerBindings() {
     player.objectWillChange
@@ -100,7 +92,6 @@ public class CarPlayController {
       .sink { [weak self] in
         Task { @MainActor in
           await self?.updateItemList()
-          self?.handlePlayerError()
         }
       }
       .store(in: &cancellables)

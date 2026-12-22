@@ -44,6 +44,38 @@ struct MediaDownloadTask {
 
 public enum PlaylistDownloadError: Error {
   case uniquePathNotCreated
+  /// Fair Music Browser: the downloaded file isn't the song (`FairKeptCopy`).
+  case notTheSong
+}
+
+/// Fair Music Browser: a downloaded file stands for its song only if it has sound and isn't far
+/// shorter than the song. A page can hand over a silent preview clip of a few seconds in place
+/// of the song it plays; that clip is not kept as the song.
+public enum FairKeptCopy {
+  /// `declaredDuration` is the song's length as its page reported it (0 when unknown).
+  public static func isTheSong(
+    declaredDuration: TimeInterval,
+    copyDuration: TimeInterval,
+    hasAudio: Bool
+  ) -> Bool {
+    guard hasAudio else { return false }
+    guard declaredDuration.isFinite, declaredDuration >= 30, declaredDuration < 24 * 3600,
+      copyDuration.isFinite, copyDuration > 0
+    else { return true }
+    return copyDuration >= declaredDuration / 2
+  }
+
+  /// Reads the file at `url`. A file AVFoundation can't read is given the benefit of the doubt.
+  static func isTheSong(at url: URL, itemID: String) async -> Bool {
+    let declared = await MainActor.run { PlaylistItem.getItem(uuid: itemID)?.duration ?? 0 }
+    let asset = AVURLAsset(url: url)
+    guard let (tracks, duration) = try? await asset.load(.tracks, .duration) else { return true }
+    return isTheSong(
+      declaredDuration: declared,
+      copyDuration: duration.seconds,
+      hasAudio: tracks.contains { $0.mediaType == .audio }
+    )
+  }
 }
 
 public class PlaylistDownloadManager: PlaylistStreamDownloadManagerDelegate {
@@ -946,6 +978,9 @@ private class PlaylistFileDownloadManager: NSObject, URLSessionDownloadDelegate 
 
           try await AsyncFileManager.default.moveItem(at: temporaryLocation, to: path)
           do {
+            guard await FairKeptCopy.isTheSong(at: path, itemID: asset.id) else {
+              throw PlaylistDownloadError.notTheSong
+            }
             let cachedData = try path.bookmarkData()
 
             DispatchQueue.main.async {

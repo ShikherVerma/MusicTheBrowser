@@ -57,12 +57,15 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
       return
     }
 
+    // Fair Music Browser: the document of a subframe that sent the message (an embedded player).
+    let frameURL = message.frameInfo.isMainFrame ? nil : message.frameInfo.request.url
+
     // Fair Music Browser v2: the page's own playback, not a detected item.
     if let body = message.body as? [String: Any],
       let event = PlaylistPageMediaEvent(scriptMessageBody: body)
     {
-      if message.frameInfo.isMainFrame, event.kind == .played, body["src"] != nil {
-        tab.playlist?.confirmWatchPlayback(body, event: event)
+      if event.kind == .played, body["src"] != nil {
+        tab.playlist?.confirmWatchPlayback(body, event: event, frameURL: frameURL)
       }
       tab.playlist?.processPageMediaEvent(event)
       return
@@ -74,7 +77,7 @@ class PlaylistScriptHandler: NSObject, TabContentScript {
     }
 
     let info = (message.body as? [String: Any]).flatMap(PlaylistInfo.from(dictionary:))
-    tab.playlist?.processPlaylistInfo(item: info)
+    tab.playlist?.processPlaylistInfo(item: info, frameURL: frameURL)
   }
 }
 

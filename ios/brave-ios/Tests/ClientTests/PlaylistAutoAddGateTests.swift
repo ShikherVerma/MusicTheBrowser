@@ -30,6 +30,28 @@ class PlaylistAutoAddGateTests: XCTestCase {
     XCTAssertNil(PlaylistInfo.watchPage(URL(string: "https://m.youtube.com/results?v=dQw4w9WgXcQ")))
   }
 
+  // Fair Music Browser: a YouTube player embedded in another page (search results) reports its
+  // video's watch page, whatever its own address says.
+  func testEmbeddedPlayerIsRecognizedByItsAddress() {
+    for url in [
+      "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&enablejsapi=1",
+      "https://www.youtube.com/embed?enablejsapi=1&rel=0&autoplay=0&playsinline=1&hl=en-IN",
+      "https://www.youtube.com/embed/?enablejsapi=1&origin=https%3A%2F%2Fwww.google.com",
+      "https://www.youtube-nocookie.com/embed/videoseries?list=PL123",
+    ] {
+      XCTAssertTrue(PlaylistInfo.isEmbeddedPlayer(URL(string: url)), url)
+    }
+    for url in [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://example.com/embed/dQw4w9WgXcQ",
+      "http://www.youtube.com/embed/dQw4w9WgXcQ",
+      "https://music.youtube.com/embed/dQw4w9WgXcQ",
+      "https://www.youtube.com/embedded",
+    ] {
+      XCTAssertFalse(PlaylistInfo.isEmbeddedPlayer(URL(string: url)), url)
+    }
+  }
+
   func testConfirmDelayIsTenSeconds() {
     XCTAssertEqual(PlaylistAutoAddGate.autoAddConfirmDelay, 10)
   }

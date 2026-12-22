@@ -26,19 +26,23 @@ struct PlaylistPageMediaEvent: Equatable {
   var isAudible: Bool
   /// Audible seconds played outside a player ad.
   var playedSeconds: TimeInterval
+  /// The media's current source, so the browser keeps only media that itself was heard.
+  var mediaSrc: String?
 
   init(
     kind: Kind,
     isProtected: Bool,
     isUserStarted: Bool,
     isAudible: Bool,
-    playedSeconds: TimeInterval
+    playedSeconds: TimeInterval,
+    mediaSrc: String? = nil
   ) {
     self.kind = kind
     self.isProtected = isProtected
     self.isUserStarted = isUserStarted
     self.isAudible = isAudible
     self.playedSeconds = playedSeconds
+    self.mediaSrc = mediaSrc
   }
 
   /// Nil for every other `PlaylistScript` message (detected items, ready states).
@@ -51,7 +55,8 @@ struct PlaylistPageMediaEvent: Equatable {
       isProtected: body["isProtected"] as? Bool ?? false,
       isUserStarted: body["isUserStarted"] as? Bool ?? false,
       isAudible: body["isAudible"] as? Bool ?? false,
-      playedSeconds: body["playedSeconds"] as? Double ?? 0
+      playedSeconds: body["playedSeconds"] as? Double ?? 0,
+      mediaSrc: body["mediaSrc"] as? String
     )
   }
 }
