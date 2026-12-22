@@ -109,6 +109,30 @@ public class BraveSearchEngineUtilsTest {
                         .readString(BraveSearchEngineAdapter.PRIVATE_DSE_SHORTNAME, ""));
     }
 
+    private void assertEngineAfterLaunch(String expected) {
+        ChromeSharedPreferences.getInstance()
+                .writeString(
+                        BraveSearchEngineAdapter.STANDARD_DSE_SHORTNAME,
+                        OnboardingPrefManager.BRAVE);
+        BraveSearchEngineUtils.initializeDSEPrefsForTesting(mProfile);
+        assertEquals(
+                expected,
+                ChromeSharedPreferences.getInstance()
+                        .readString(BraveSearchEngineAdapter.STANDARD_DSE_SHORTNAME, ""));
+    }
+
+    @Test
+    public void testNeverChosenEngineBecomesGoogle() {
+        assertEngineAfterLaunch(GOOGLE_SEARCH_ENGINE);
+    }
+
+    @Test
+    public void testChosenEngineStays() {
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(BravePreferenceKeys.DEFAULT_SEARCH_ENGINE_CHANGED, true);
+        assertEngineAfterLaunch(OnboardingPrefManager.BRAVE);
+    }
+
     @Test
     public void testDefaultSearchEngineIsBraveWithSearchChoiceFlag() {
         // When SEARCH_CHOICE_SCREEN_INSTALL flag is set to true

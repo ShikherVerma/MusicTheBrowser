@@ -23,6 +23,7 @@ import org.chromium.components.search_engines.TemplateUrlService;
 
 public class BraveSearchEngineUtils {
     private static final String NOT_INITIALIZED = "notInitialized";
+    private static final String GOOGLE = "Google";
 
     /**
      * Applies Brave's default search engine the first time a regular profile is created, so that
@@ -155,7 +156,24 @@ public class BraveSearchEngineUtils {
         assert templateUrlService.isLoaded();
 
         initializeDSEPrefs(profile);
+        useGoogleUnlessChosen(profile);
         updateActiveDSE(profile, templateUrlService);
+    }
+
+    /**
+     * Music Browser: Google is the search engine of everyone who never picked one, in every country
+     * and in private mode. That includes people whose first version started with another.
+     */
+    private static void useGoogleUnlessChosen(Profile profile) {
+        SharedPreferencesManager preferences = ChromeSharedPreferences.getInstance();
+        if (preferences.readBoolean(BravePreferenceKeys.DEFAULT_SEARCH_ENGINE_CHANGED, false)
+                || preferences.readBoolean(
+                        BravePreferenceKeys.SEARCH_CHOICE_SCREEN_INSTALL, false)) {
+            return;
+        }
+        if (getTemplateUrlByShortName(profile, GOOGLE) == null) return;
+        preferences.writeString(BraveSearchEngineAdapter.STANDARD_DSE_SHORTNAME, GOOGLE);
+        preferences.writeString(BraveSearchEngineAdapter.PRIVATE_DSE_SHORTNAME, GOOGLE);
     }
 
     public static void setDSEPrefs(TemplateUrl templateUrl, Profile profile) {
@@ -187,5 +205,6 @@ public class BraveSearchEngineUtils {
     @VisibleForTesting
     static void initializeDSEPrefsForTesting(Profile profile) {
         initializeDSEPrefs(profile);
+        useGoogleUnlessChosen(profile);
     }
 }
