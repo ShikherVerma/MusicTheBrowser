@@ -180,6 +180,16 @@
     android:launchMode="singleTask"
     android:theme="@style/Theme.Chromium.Activity.Fullscreen" />
 
+<!-- Music Browser: our own player. -->
+<service
+    android:name="org.chromium.chrome.browser.playlist.FairPlaybackService"
+    android:foregroundServiceType="mediaPlayback"
+    android:exported="false">
+    <intent-filter>
+        <action android:name="androidx.media3.session.MediaSessionService"/>
+    </intent-filter>
+</service>
+
 <service
     android:name="com.brave.playlist.playback_service.VideoPlaybackService"
     android:foregroundServiceType="mediaPlayback"

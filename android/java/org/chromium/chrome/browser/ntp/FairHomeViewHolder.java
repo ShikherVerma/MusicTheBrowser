@@ -21,8 +21,8 @@ import com.bumptech.glide.RequestManager;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
+import org.chromium.chrome.browser.playlist.FairPlayer;
 import org.chromium.chrome.browser.playlist.FairRecentSongs;
-import org.chromium.chrome.browser.playlist.PlaylistHostActivity;
 import org.chromium.chrome.browser.playlist.PlaylistServiceFactoryAndroid;
 import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl;
 import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.PlaylistServiceObserverImplDelegate;
@@ -158,7 +158,7 @@ public final class FairHomeViewHolder extends RecyclerView.ViewHolder
             row.setContentDescription(item.name + ", " + metadata);
             name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             meta.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            row.setOnClickListener(view -> PlaylistHostActivity.openRecent(mActivity, item.id));
+            row.setOnClickListener(view -> playFrom(item.id));
             mRecent.addView(row);
             View rule = new View(mActivity);
             rule.setBackgroundColor(mActivity.getColor(R.color.divider_subtle));
@@ -179,6 +179,14 @@ public final class FairHomeViewHolder extends RecyclerView.ViewHolder
             }
         });
         mRecent.addView(all);
+    }
+
+    /** The songs shown here, from the one tapped. */
+    private void playFrom(String id) {
+        List<String> songs = new ArrayList<>();
+        for (PlaylistItem item : mItems) songs.add(item.id);
+        FairPlayer.get(mActivity)
+                .play(mActivity.getString(R.string.fair_recent_saves), songs, id, false);
     }
 
     private String metadata(PlaylistItem item) {
