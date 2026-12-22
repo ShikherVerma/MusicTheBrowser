@@ -35,6 +35,10 @@ public class MediaThumbnailLoader: ObservableObject {
       }
       return
     }
+    // Fair Music Browser: the picture shown is this song's or none, never the one loaded before.
+    await MainActor.run {
+      image = nil
+    }
     var source = SDImageCache.shared.imageFromCache(forKey: cacheKey)
     if source == nil {
       source = await OEmbedThumbnailFetcher.shared.oembedThumbnail(for: pageURL)
@@ -46,9 +50,9 @@ public class MediaThumbnailLoader: ObservableObject {
       // FIXME: Bring over HLSThumbnailGenerator to handle HLS stream thumbnails
       let generator = AVAssetImageGenerator(asset: AVURLAsset(url: assetURL))
       let cgImage = try await generator.image(at: .init(seconds: 3, preferredTimescale: 1)).image
-      try Task.checkCancellation()
       source = UIImage(cgImage: cgImage)
     }
+    try Task.checkCancellation()
     guard let source else { return }
     let square = FairArtwork.squared(source)
     await MainActor.run {

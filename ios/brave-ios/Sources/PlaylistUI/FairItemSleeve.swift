@@ -25,7 +25,8 @@ public struct FairItemSleeve: View {
 
   public var body: some View {
     FairSleeve(title: title, subtitle: subtitle, image: thumbnailLoader.image)
-      .task(id: pageURL) {
+      // A page that changes songs in place can name its new song before its media is known.
+      .task(id: [assetURL, pageURL]) {
         guard let assetURL, let pageURL else { return }
         try? await thumbnailLoader.loadThumbnail(assetURL: assetURL, pageURL: pageURL)
       }

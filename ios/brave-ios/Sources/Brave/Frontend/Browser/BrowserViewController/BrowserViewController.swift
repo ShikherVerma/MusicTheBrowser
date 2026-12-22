@@ -1985,9 +1985,10 @@ public class BrowserViewController: UIViewController {
 
     updateRewardsButtonState()
 
-    let playlistItem = tab.playlistItem
     DispatchQueue.main.async {
-      if let item = playlistItem {
+      // Fair Music Browser: read now, not before: a new address has cleared the previous song's
+      // item by now, and putting it back would give the page's next song that song's name and cover.
+      if let item = tab.playlistItem {
         if PlaylistItem.itemExists(uuid: item.tagId)
           || PlaylistItem.itemExists(pageSrc: item.pageSrc)
         {
