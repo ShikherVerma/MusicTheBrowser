@@ -727,6 +727,7 @@ public final class PlayerModel: ObservableObject {
       if playImmediately {
         pause()
       }
+      playerItemID = item.id
       await updateCurrentItem(playerItem)
       guard request == preparationID else { return }
       // Fair Music Browser: a song starts at 0:00 unless the caller resumes it (the song open
@@ -763,6 +764,9 @@ public final class PlayerModel: ObservableObject {
   private var currentItem: AVPlayerItem? {
     player.currentItem
   }
+  /// Fair Music Browser: the song the player's current item plays. Until a newly selected song's
+  /// item replaces it, the player still has the previous song's position and length.
+  @MainActor private var playerItemID: PlaylistItem.ID?
   nonisolated private func updateCurrentItem(_ item: AVPlayerItem?) async {
     player.replaceCurrentItem(with: item)
     await MainActor.run {
@@ -1000,13 +1004,15 @@ extension PlayerModel {
       await currentItem?.isVideoTrackAvailable == true ? .video : .audio
     guard ownsNowPlaying, selectedItem.id == selectedItemID else { return }
     let parts = FairTitle.split(selectedItem.name)
+    // A song just selected is at its start until its own item is in the player.
+    let isLoaded = playerItemID == selectedItem.id && currentItem != nil
     let nowPlayingInfo: [String: Any] = [
       MPNowPlayingInfoPropertyAssetURL: selectedItem.pageSrc.asURL as Any,
-      MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
+      MPNowPlayingInfoPropertyElapsedPlaybackTime: isLoaded ? currentTime : 0,
       MPNowPlayingInfoPropertyMediaType: mediaType.rawValue,
-      MPNowPlayingInfoPropertyPlaybackRate: player.rate,
+      MPNowPlayingInfoPropertyPlaybackRate: isLoaded ? player.rate : 0,
       MPMediaItemPropertyArtist: parts.name ?? selectedItem.pageSrc.asURL?.baseDomain ?? "",
-      MPMediaItemPropertyPlaybackDuration: duration.seconds ?? 0,
+      MPMediaItemPropertyPlaybackDuration: isLoaded ? (duration.seconds ?? 0) : selectedItem.duration,
       MPMediaItemPropertyTitle: parts.title,
     ]
 
@@ -1014,7 +1020,8 @@ extension PlayerModel {
       // Music Browser: iOS shows ±seconds instead of Previous/Next when skip is enabled.
       $0.skipBackwardCommand.isEnabled = false
       $0.skipForwardCommand.isEnabled = false
-      $0.previousTrackCommand.isEnabled = itemQueue.first != selectedItem.id
+      // Previous restarts the first song in the queue (`FairPlaybackStart`).
+      $0.previousTrackCommand.isEnabled = true
       $0.nextTrackCommand.isEnabled = itemQueue.last != selectedItem.id || repeatMode != .none
       $0.changeRepeatModeCommand.currentRepeatType = repeatMode.repeatType
       $0.changeShuffleModeCommand.currentShuffleType = isShuffleEnabled ? .items : .off
