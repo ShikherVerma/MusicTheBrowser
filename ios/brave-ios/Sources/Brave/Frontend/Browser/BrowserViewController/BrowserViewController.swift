@@ -2041,31 +2041,20 @@ public class BrowserViewController: UIViewController {
     }
   }
 
+  /// Fair Music Browser: the app has one tab, so a link from another app, the share sheet or
+  /// Shortcuts opens in it, and Back returns to the page it replaced. No address opens Home.
   func openURLInNewTab(_ url: URL?, isPrivate: Bool = false, isPrivileged: Bool) {
+    if let url, !isPrivileged {
+      finishEditingAndSubmit(url)
+      return
+    }
     dismissSearchInput()
-
+    let request = PrivilegedRequest(url: url ?? TabManager.ntpInteralURL) as URLRequest
     if let selectedTab = tabManager.selectedTab {
-      screenshotHelper.takeScreenshot(selectedTab)
-    }
-    let request: URLRequest?
-    if let url = url {
-      // If only empty tab present, the url will open in existing tab
-      // We also need to respect private browsing mode when opening URLs directly.
-      // If the only tab open is NTP, AND the private mode matches that of the tab request,
-      // only then we can open the tab directly.
-      if tabManager.isBrowserEmptyForCurrentMode
-        && tabManager.privateBrowsingManager.isPrivateBrowsing == isPrivate
-      {
-        finishEditingAndSubmit(url)
-        return
-      }
-      request = isPrivileged ? PrivilegedRequest(url: url) as URLRequest : URLRequest(url: url)
+      selectedTab.loadRequest(request)
     } else {
-      request = nil
+      tabManager.addTabAndSelect(request, isPrivate: isPrivate)
     }
-
-    tabManager.addTabAndSelect(request, isPrivate: isPrivate)
-
     updateScreenTimeUrl(url)
   }
 

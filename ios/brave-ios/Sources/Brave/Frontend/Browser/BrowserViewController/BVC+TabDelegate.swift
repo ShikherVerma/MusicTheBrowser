@@ -366,26 +366,33 @@ extension BrowserViewController: TabDelegate {
     }
     if let lookupMenu = builder.menu(for: .lookup) {
       // JavaScript selection does not work when WKWebView renders a PDF directly.
-      // Exclude the entire lookup menu to since we are not adding "Search with Brave".
-      let searchWithBrave: UIAction? =
+      // Exclude the entire lookup menu to since we are not adding the search action.
+      // Fair Music Browser: the action names the search engine that it uses.
+      let engine = profile.searchEngines.defaultEngine(
+        forType: tab.isPrivate ? .privateMode : .standard
+      )
+      let searchAction: UIAction? =
         tab.contentsMimeType == MIMEType.pdf
         ? nil
-        : UIAction(title: Strings.searchWithBrave) { [weak tab, weak self] _ in
-          tab?.evaluateJavaScript(
-            functionName: "getSelection().toString",
-            contentWorld: .defaultClient
-          ) {
-            result,
-            _ in
-            guard let tab, let selectedText = result as? String else { return }
-            self?.didSelectSearchWithBrave(selectedText, tab: tab)
+        : engine.map { engine in
+          UIAction(title: Self.searchSelectionTitle(engineName: engine.displayName)) {
+            [weak tab, weak self] _ in
+            tab?.evaluateJavaScript(
+              functionName: "getSelection().toString",
+              contentWorld: .defaultClient
+            ) {
+              result,
+              _ in
+              guard let tab, let selectedText = result as? String else { return }
+              self?.searchSelection(selectedText, with: engine, tab: tab)
+            }
           }
         }
       builder.replace(
         menu: .lookup,
         with: LookupMenuReplacement(
           lookupMenu: lookupMenu,
-          searchWebAction: searchWithBrave
+          searchWebAction: searchAction
         )
       )
     }
@@ -401,21 +408,24 @@ extension BrowserViewController: TabDelegate {
 }
 
 extension BrowserViewController {
-  private func didSelectSearchWithBrave(_ selectedText: String, tab: some TabState) {
-    let engine = profile.searchEngines.defaultEngine(
-      forType: tab.isPrivate ? .privateMode : .standard
-    )
+  /// Fair Music Browser: "Search with Google" for selected text: Brave's translated title, with the
+  /// engine's name in place of Brave's.
+  static func searchSelectionTitle(engineName: String) -> String {
+    Strings.searchWithBrave.replacingOccurrences(of: "Brave", with: engineName)
+  }
 
-    guard let url = engine?.searchURLForQuery(selectedText) else {
+  private func searchSelection(
+    _ selectedText: String,
+    with engine: OpenSearchEngine,
+    tab: some TabState
+  ) {
+    guard let url = engine.searchURLForQuery(selectedText) else {
       assertionFailure("If this returns nil, investigate why and add proper handling or commenting")
       return
     }
 
-    tabManager.addTabAndSelect(
-      URLRequest(url: url),
-      afterTab: tab,
-      isPrivate: tab.isPrivate
-    )
+    // Fair Music Browser: the app has one tab, so the results open in it and Back returns.
+    tab.loadRequest(URLRequest(url: url))
 
     if !privateBrowsingManager.isPrivateBrowsing {
       RecentSearch.addItem(type: .text, text: selectedText, websiteUrl: url.absoluteString)

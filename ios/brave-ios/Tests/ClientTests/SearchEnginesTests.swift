@@ -317,4 +317,10 @@ class SearchEnginesTests: XCTestCase {
       $0.shortName == OpenSearchEngine.EngineNames.qwant
     })!
   }
+
+  /// Fair Music Browser: the selected-text menu names the engine it searches with, never Brave.
+  @MainActor func testSelectedTextSearchNamesTheEngine() {
+    let title = BrowserViewController.searchSelectionTitle(engineName: "Google")
+    XCTAssertEqual(title, "Search with Google")
+  }
 }
