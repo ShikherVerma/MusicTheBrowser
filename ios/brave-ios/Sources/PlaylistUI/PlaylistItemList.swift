@@ -117,18 +117,11 @@ struct PlaylistItemList: View {
           }
           Divider()
           if let url = URL(string: item.pageSrc) {
+            // Fair Music Browser: one tab, so the song's page opens in Browse.
             Button {
               openTabURL(url)
             } label: {
-              Label(Strings.Playlist.openInNewTab, braveSystemImage: "leo.browser.mobile-tab-new")
-            }
-            Button {
-              openTabURL(url, privateMode: true)
-            } label: {
-              Label(
-                Strings.Playlist.openInNewPrivateTab,
-                braveSystemImage: "leo.product.private-window"
-              )
+              Label(Strings.FairMusicUI.openPage, systemImage: "safari")
             }
             ShareLink(item: url) {
               Label(Strings.Playlist.share, braveSystemImage: "leo.share.macos")

@@ -121,30 +121,16 @@ public class PlaylistCoordinator: NSObject {
     return PlaylistHostingController(
       player: player,
       delegate: .init(
-        openTabURL: { [weak browserController] url, isPrivate in
+        // Fair Music Browser: one tab and no private mode, so Music's links (a song's page,
+        // the sample) open in Browse's tab.
+        openTabURL: { [weak browserController] url, _ in
           guard let browserController else { return }
-          let isPrivate = Preferences.Privacy.privateBrowsingOnly.value ? true : isPrivate
-          let openTab: () -> Void = {
-            browserController.dismiss(animated: true)
-            browserController.openURLInNewTab(
-              url,
-              isPrivate: isPrivate,
-              isPrivileged: false
-            )
-          }
-
-          if isPrivate,
-            !browserController.privateBrowsingManager.isPrivateBrowsing,
-            Preferences.Privacy.privateBrowsingLock.value
-          {
-            browserController.askForLocalAuthentication { success, _ in
-              if success {
-                openTab()
-              }
-            }
-          } else {
-            openTab()
-          }
+          browserController.dismiss(animated: true)
+          browserController.navigateToInput(
+            url.absoluteString,
+            inNewTab: false,
+            switchingToPrivateMode: false
+          )
         },
         onDismissal: { [weak self, weak player] in
           guard let self else { return }

@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveUI
 import DesignSystem
 import Shared
 import UIKit
@@ -77,6 +78,18 @@ class SearchQuickEnginesViewController: UITableViewController {
     super.viewDidLoad()
 
     navigationItem.title = Strings.quickSearchEngines
+    // Fair Music Browser: beside Close and two buttons the title has little room on a 393 pt
+    // iPhone; it takes two lines (and shrinks) rather than being cut off.
+    navigationItem.titleView = UILabel().then {
+      $0.text = Strings.quickSearchEngines
+      $0.font = .preferredFont(for: .subheadline, weight: .semibold)
+      $0.numberOfLines = 2
+      $0.textAlignment = .center
+      $0.adjustsFontSizeToFitWidth = true
+      $0.minimumScaleFactor = 0.7
+      $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+      $0.accessibilityTraits = .header
+    }
 
     tableView.do {
       $0.register(

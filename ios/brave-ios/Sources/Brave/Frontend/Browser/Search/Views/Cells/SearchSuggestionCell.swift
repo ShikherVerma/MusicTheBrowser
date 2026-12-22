@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveStrings
 import BraveUI
 import Shared
 import UIKit
@@ -78,6 +79,9 @@ class SearchSuggestionCell: UICollectionViewCell, CollectionViewReusable {
     }
 
     openButton.addTarget(self, action: #selector(onOpenButtonPressed), for: .touchUpInside)
+    // Fair Music Browser: VoiceOver names the button that puts the suggestion in the address
+    // field to edit ("Edit, <suggestion>").
+    openButton.accessibilityLabel = Strings.edit
 
     registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
       self.setTheme()
@@ -90,6 +94,7 @@ class SearchSuggestionCell: UICollectionViewCell, CollectionViewReusable {
 
   func setTitle(_ title: String) {
     titleLabel.text = title
+    openButton.accessibilityValue = title
   }
 
   private func setTheme() {
