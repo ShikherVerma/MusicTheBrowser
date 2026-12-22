@@ -689,15 +689,15 @@ window.__firefox__.includeOnce("Playlist", function($) {
       return this.url?.startsWith(location.origin + '/youtubei/') ? result.then(filter) : result;
     };
 
-    // The first watch page may use an inline assignment instead of a request.
+    // The first watch page may use an inline assignment instead of a request. An empty value can
+    // come first, so every assignment is filtered.
     if (!Object.getOwnPropertyDescriptor(window, 'ytInitialPlayerResponse')) {
+      let response;
       Object.defineProperty(window, 'ytInitialPlayerResponse', {
         configurable: true,
-        set(value) {
-          Object.defineProperty(window, 'ytInitialPlayerResponse', {
-            value: filter(value), writable: true, enumerable: true, configurable: true,
-          });
-        },
+        enumerable: true,
+        get() { return response; },
+        set(value) { response = filter(value); },
       });
     }
   }

@@ -8,8 +8,9 @@ import XCTest
 /// Fair Music Browser: Settings' "Block ads" also governs the ad removal inside `PlaylistScript`.
 @MainActor final class PlaylistScriptAdBlockTests: XCTestCase {
 
-  /// What a watch page's own `JSON.parse` returns for its player data with an ad schedule.
-  private func parsedKeys(with script: WKUserScript?) async throws -> [String] {
+  /// What a watch page's own `JSON.parse` returns for its player data with an ad schedule, and what
+  /// the page reads back after assigning the same data inline (an empty value first).
+  private func parsedKeys(with script: WKUserScript?) async throws -> [[String]] {
     let configuration = WKWebViewConfiguration()
     let base = try XCTUnwrap(PlaylistScriptHandler.loadUserScript(named: "__firefox__"))
     configuration.userContentController.addUserScript(
@@ -41,23 +42,28 @@ import XCTest
     }
     let keys = try await webView.callAsyncJavaScript(
       """
-      return Object.keys(JSON.parse(JSON.stringify({
+      const data = {
         videoDetails: { videoId: 'hLQl3WQQoQ0' }, playabilityStatus: {},
         adPlacements: [1], playerAds: [1], adSlots: [1],
-      }))).sort()
+      };
+      window.ytInitialPlayerResponse = undefined;
+      window.ytInitialPlayerResponse = data;
+      return [JSON.parse(JSON.stringify(data)), window.ytInitialPlayerResponse]
+        .map(value => Object.keys(value).sort());
       """,
       contentWorld: .page
     )
-    return try XCTUnwrap(keys as? [String])
+    return try XCTUnwrap(keys as? [[String]])
   }
 
   func testTheAdScheduleIsRemovedWhileAdBlockingIsOn() async throws {
     let keys = try await parsedKeys(with: PlaylistScriptHandler.userScript)
-    XCTAssertEqual(keys, ["playabilityStatus", "videoDetails"])
+    XCTAssertEqual(keys, Array(repeating: ["playabilityStatus", "videoDetails"], count: 2))
   }
 
   func testTheAdScheduleStaysWhileAdBlockingIsOff() async throws {
     let keys = try await parsedKeys(with: PlaylistScriptHandler.userScriptKeepingAds)
-    XCTAssertEqual(keys, ["adPlacements", "adSlots", "playabilityStatus", "playerAds", "videoDetails"])
+    let whole = ["adPlacements", "adSlots", "playabilityStatus", "playerAds", "videoDetails"]
+    XCTAssertEqual(keys, [whole, whole])
   }
 }
