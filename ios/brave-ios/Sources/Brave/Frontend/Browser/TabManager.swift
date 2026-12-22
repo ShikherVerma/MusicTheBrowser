@@ -1698,26 +1698,16 @@ class TabManager: NSObject {
 
   // MARK: - Recently Closed
 
+  // Fair Music Browser: the app has one tab, so nothing is "recently closed": closed tabs aren't
+  // recorded, and what an older version recorded is removed at launch
+  // (`deleteOutdatedRecentlyClosed`).
+
   /// Function used to add the tab information to Recently Closed when it is removed
   /// - Parameter tab: The tab which is removed
-  func addTabToRecentlyClosed(_ tab: some TabState) {
-    if let savedItem = createRecentlyClosedFromActiveTab(tab) {
-      RecentlyClosed.insert(savedItem)
-    }
-  }
+  func addTabToRecentlyClosed(_ tab: some TabState) {}
 
   /// Adds a list of tabs that are to be closed to the recently closed list
-  func addTabsToRecentlyClosed(_ tabs: [any TabState]) {
-    var allRecentlyClosed: [SavedRecentlyClosed] = []
-
-    for tab in tabs {
-      if let savedItem = createRecentlyClosedFromActiveTab(tab) {
-        allRecentlyClosed.append(savedItem)
-      }
-    }
-
-    RecentlyClosed.insertAll(allRecentlyClosed)
-  }
+  func addTabsToRecentlyClosed(_ tabs: [any TabState]) {}
 
   /// Function to add all the tabs to recently closed before the list is removed entirely by
   /// Close All Tabs
@@ -1759,39 +1749,8 @@ class TabManager: NSObject {
 
   /// Function used to auto delete outdated Recently Closed Tabs
   func deleteOutdatedRecentlyClosed() {
-    // The time interval to remove Recently Closed 3 days
-    RecentlyClosed.deleteAll(olderThan: 3.days)
-  }
-
-  /// An internal function to create a RecentlyClosed item from a tab
-  /// Also handles the backforward list transfer
-  /// - Parameter tab: some TabState to be converted to Recently Closed
-  /// - Returns: Recently Closed item
-  private func createRecentlyClosedFromActiveTab(_ tab: some TabState) -> SavedRecentlyClosed? {
-    // Private Tabs can not be added to Recently Closed
-    if tab.isPrivate {
-      return nil
-    }
-
-    guard var recentlyClosedURL = tab.visibleURL ?? SessionTab.from(tabId: tab.id)?.url,
-      !recentlyClosedURL.isNewTabURL
-    else {
-      return nil
-    }
-
-    if let internalURL = InternalURL(recentlyClosedURL) {
-      // Convert any internal URLs to their real URL for the Recently Closed item
-      if let actualURL = internalURL.extractedUrlParam {
-        recentlyClosedURL = actualURL
-      }
-    }
-
-    return SavedRecentlyClosed(
-      url: recentlyClosedURL,
-      title: tab.displayTitle,
-      interactionState: tab.sessionData,
-      order: -1
-    )
+    // Fair Music Browser: all of them (one tab).
+    RecentlyClosed.removeAll()
   }
 }
 

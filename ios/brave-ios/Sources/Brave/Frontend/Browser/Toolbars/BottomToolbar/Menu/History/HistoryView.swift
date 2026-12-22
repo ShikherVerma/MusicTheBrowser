@@ -62,68 +62,6 @@ struct HistoryItemView: View {
   }
 }
 
-private struct RecentlyClosedTabsSection: View {
-  @FetchRequest(
-    entity: RecentlyClosed.entity(),
-    sortDescriptors: [.init(keyPath: \RecentlyClosed.dateAdded, ascending: false)]
-  ) private var recentlyClosedTabs: FetchedResults<RecentlyClosed>
-
-  @State private var isExpanded: Bool = false
-  var restoreTab: (RecentlyClosed) -> Void
-
-  var body: some View {
-    if !recentlyClosedTabs.isEmpty {
-      Section {
-        Button {
-          withAnimation {
-            isExpanded.toggle()
-          }
-        } label: {
-          Label {
-            HStack {
-              Text(Strings.History.historyRecentlyClosedTabs)
-                .foregroundStyle(Color(braveSystemName: .textPrimary))
-              Spacer()
-              Image(braveSystemName: "leo.carat.down")
-                .foregroundStyle(Color(braveSystemName: .iconDefault))
-                .rotationEffect(.degrees(isExpanded ? 180 : 0))
-            }
-          } icon: {
-            Image(braveSystemName: "leo.browser.mobile-recent-tabs")
-              .foregroundStyle(Color(braveSystemName: .iconDefault))
-          }
-          .padding(.vertical, 4)
-        }
-        if isExpanded {
-          ForEach(recentlyClosedTabs, id: \RecentlyClosed.objectID) { tab in
-            if let url = URL(string: tab.url) {
-              Button {
-                restoreTab(tab)
-              } label: {
-                HistoryItemView(title: tab.title, url: url, dateAdded: tab.dateAdded)
-              }
-            }
-          }
-          .onDelete { indexSet in
-            // Delete an individual info from recently closed
-            let tabsToRemove = indexSet.map { recentlyClosedTabs[$0] }
-            withAnimation {
-              for tab in tabsToRemove {
-                RecentlyClosed.remove(with: tab.url)
-              }
-            }
-          }
-        }
-      } header: {
-        // This is unfortunately needed to ensure there's proper padding at the top of the list
-        // most likely due to using UIAppearance defaults across the app to manage the navigation
-        // bar appearance
-        Color.clear
-      }
-    }
-  }
-}
-
 struct HistoryView: View {
   @Environment(\.dismiss) private var dismiss
 
@@ -135,13 +73,8 @@ struct HistoryView: View {
 
   var body: some View {
     NavigationStack {
+      // Fair Music Browser: no "Recently Closed Tabs" in an app with one tab.
       List {
-        if searchText.isEmpty {
-          RecentlyClosedTabsSection(restoreTab: { tab in
-            model.handleRecentlyClosedSelection(tab)
-          })
-          .environment(\.managedObjectContext, DataController.swiftUIContext)
-        }
         ForEach(model.items.elements, id: \.key) { section, nodes in
           Section {
             ForEach(nodes, id: \.self) { node in
