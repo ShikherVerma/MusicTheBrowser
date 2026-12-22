@@ -19,8 +19,10 @@ extension BrowserViewController {
       tab: tab,
       syncAPI: profileController.syncAPI,
       sendTabAPI: profileController.sendTabAPI,
-      feedDataSource: feedDataSource,
-      isBraveNewsAvailable: profileController.profile.prefs.isBraveNewsAvailable,
+      // Fair Music Browser: no "Add Source to Brave News", and no "Report a Broken Site", which
+      // sends the page's address to Brave.
+      feedDataSource: nil,
+      isBraveNewsAvailable: false,
       source: source,
       callbacks: .init(
         onToggleReaderMode: { [weak tab] in
@@ -33,7 +35,6 @@ extension BrowserViewController {
           self.addCustomSearchEngineForFocusedElement()
         },
         onDisplayCertificate: { [weak self] in self?.displayPageCertificateInfo() },
-        onShowSubmitReport: { [weak self] url in self?.showSubmitReportView(for: url) },
         onCleanUp: { [weak self] in
           onDismiss?()
           self?.showQueuedAlertIfAvailable()
