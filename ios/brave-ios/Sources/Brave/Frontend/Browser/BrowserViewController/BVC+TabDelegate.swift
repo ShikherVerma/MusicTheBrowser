@@ -41,69 +41,15 @@ extension BrowserViewController: TabDelegate {
       var actions = [UIAction]()
 
       if let currentTab = self.tabManager.selectedTab {
-        let isPrivate = currentTab.isPrivate
-
-        if !isPrivate {
-          let openNewTabAction = UIAction(
-            title: Strings.openNewTabButtonTitle,
-            image: UIImage(braveSystemNamed: "leo.browser.mobile-tab-new")
-          ) { _ in
-            self.addTab(url: url, inPrivateMode: false, currentTab: currentTab)
-          }
-
-          openNewTabAction.accessibilityLabel = "linkContextMenu.openInNewTab"
-          actions.append(openNewTabAction)
+        // Fair Music Browser: the app has one tab and no private mode, so a link opens in it.
+        let openAction = UIAction(
+          title: Strings.FairBrowse.menuOpen,
+          image: UIImage(braveSystemNamed: "leo.launch")
+        ) { [weak currentTab] _ in
+          currentTab?.loadRequest(URLRequest(url: url))
         }
-
-        let openNewPrivateTabAction = UIAction(
-          title: Strings.openNewPrivateTabButtonTitle,
-          image: UIImage(braveSystemNamed: "leo.product.private-window")
-        ) { [unowned self] _ in
-          if !isPrivate, Preferences.Privacy.privateBrowsingLock.value {
-            self.askForLocalAuthentication { [weak self] success, error in
-              if success {
-                self?.addTab(url: url, inPrivateMode: true, currentTab: currentTab)
-              }
-            }
-          } else {
-            self.addTab(url: url, inPrivateMode: true, currentTab: currentTab)
-          }
-        }
-        openNewPrivateTabAction.accessibilityLabel = "linkContextMenu.openInNewPrivateTab"
-
-        actions.append(openNewPrivateTabAction)
-
-        if UIApplication.shared.supportsMultipleScenes {
-          if !isPrivate {
-            let openNewWindowAction = UIAction(
-              title: Strings.openInNewWindowTitle,
-              image: UIImage(braveSystemNamed: "leo.window.tab-new")
-            ) { _ in
-              self.openInNewWindow(url: url, isPrivate: false)
-            }
-
-            openNewWindowAction.accessibilityLabel = "linkContextMenu.openInNewWindow"
-            actions.append(openNewWindowAction)
-          }
-
-          let openNewPrivateWindowAction = UIAction(
-            title: Strings.openInNewPrivateWindowTitle,
-            image: UIImage(braveSystemNamed: "leo.window.tab-private")
-          ) { _ in
-            if !isPrivate, Preferences.Privacy.privateBrowsingLock.value {
-              self.askForLocalAuthentication { [weak self] success, error in
-                if success {
-                  self?.openInNewWindow(url: url, isPrivate: true)
-                }
-              }
-            } else {
-              self.openInNewWindow(url: url, isPrivate: true)
-            }
-          }
-
-          openNewPrivateWindowAction.accessibilityLabel = "linkContextMenu.openInNewPrivateWindow"
-          actions.append(openNewPrivateWindowAction)
-        }
+        openAction.accessibilityLabel = "linkContextMenu.open"
+        actions.append(openAction)
 
         let copyAction = UIAction(
           title: Strings.copyLinkActionTitle,
@@ -475,30 +421,6 @@ extension BrowserViewController {
       RecentSearch.addItem(type: .text, text: selectedText, websiteUrl: url.absoluteString)
     }
   }
-  fileprivate func addTab(url: URL, inPrivateMode: Bool, currentTab: some TabState) {
-    let tab = self.tabManager.addTab(
-      URLRequest(url: url),
-      afterTab: currentTab,
-      isPrivate: inPrivateMode
-    )
-    if inPrivateMode && !privateBrowsingManager.isPrivateBrowsing {
-      self.tabManager.selectTab(tab)
-    } else {
-      // We're not showing the top tabs; show a toast to quick switch to the fresh new tab.
-      let toast = ButtonToast(
-        labelText: Strings.contextMenuButtonToastNewTabOpenedLabelText,
-        buttonText: Strings.contextMenuButtonToastNewTabOpenedButtonText,
-        completion: { [weak self, weak tab] buttonPressed in
-          guard let self, let tab else { return }
-          if buttonPressed {
-            self.tabManager.selectTab(tab)
-          }
-        }
-      )
-      self.show(toast: toast)
-    }
-    self.toolbarVisibilityViewModel.toolbarState = .expanded
-  }
 
   func suppressJSAlerts(tab: some TabState) {
     let script = """
@@ -658,17 +580,9 @@ extension BrowserViewController {
     createTabForOpeningURL url: URL,
     inBackground: Bool
   ) -> (any TabState)? {
-    let tab = tabManager.addTab(
-      afterTab: tab,
-      isPrivate: privateBrowsingManager.isPrivateBrowsing
-    )
-    if !inBackground {
-      if let selectedTab = tabManager.selectedTab {
-        screenshotHelper.takeScreenshot(selectedTab)
-      }
-      tabManager.selectTab(tab)
-    }
-    return tab
+    // Fair Music Browser: the app has one tab.
+    tab.loadRequest(URLRequest(url: url))
+    return nil
   }
 
   public func tab(
@@ -683,6 +597,13 @@ extension BrowserViewController {
       navigationURL.shouldRequestBeOpenedAsPopup()
     else {
       print("Denying popup from request: \(request); is user initiated: \(isUserInitiated)")
+      return nil
+    }
+
+    // Fair Music Browser: the app has one tab, so a page that asks for a new window opens in it.
+    // Only a window opened without an address (a script fills it in, then closes it) stays a popup.
+    if navigationURL.isWebPage(includeDataURIs: false) {
+      tab.loadRequest(request)
       return nil
     }
 

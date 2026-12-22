@@ -516,19 +516,7 @@ class BookmarksViewController: SiteTableViewController, ToolbarUrlActionsProtoco
         self.showEditBookmarkController(bookmark: bookmark)
       } else {
         if let url = URL(string: bookmark.url ?? "") {
-          let bookmarkClickEvent: (() -> Void)? = {
-            // Donate Custom Intent Open Bookmark List
-            if !self.isPrivateBrowsing {
-              ActivityShortcutManager.shared.donateCustomIntent(
-                for: .openBookmarks,
-                with: url.absoluteString
-              )
-            }
-
-            self.toolbarUrlActionsDelegate?.select(url: url, isUserDefinedURLNavigation: true)
-          }
-
-          dismiss(animated: true, completion: bookmarkClickEvent)
+          openBookmark(url: url)
         }
       }
     } else {
@@ -550,6 +538,20 @@ class BookmarksViewController: SiteTableViewController, ToolbarUrlActionsProtoco
         nextController.toolbarUrlActionsDelegate = toolbarUrlActionsDelegate
         self.navigationController?.pushViewController(nextController, animated: true)
       }
+    }
+  }
+
+  private func openBookmark(url: URL) {
+    dismiss(animated: true) {
+      // Donate Custom Intent Open Bookmark List
+      if !self.isPrivateBrowsing {
+        ActivityShortcutManager.shared.donateCustomIntent(
+          for: .openBookmarks,
+          with: url.absoluteString
+        )
+      }
+
+      self.toolbarUrlActionsDelegate?.select(url: url, isUserDefinedURLNavigation: true)
     }
   }
 
@@ -600,118 +602,52 @@ class BookmarksViewController: SiteTableViewController, ToolbarUrlActionsProtoco
       return nil
     }
 
-    var actionItemsMenu: UIMenu
+    // Fair Music Browser: the app has one tab, so a folder's bookmarks can't be opened at once.
+    guard !bookmarkItem.isFolder else { return nil }
 
-    if bookmarkItem.isFolder {
-      var actionChildren: [UIAction] = []
-      let urls: [URL] = self.getAllURLS(forFolder: bookmarkItem)
+    guard let bookmarkItemURL = URL(string: bookmarkItem.url ?? "") else { return nil }
 
-      if urls.count > 0 {
-        let openBatchURLAction = UIAction(
-          title: String(format: Strings.openAllBookmarks, urls.count),
-          image: UIImage(systemName: "arrow.up.forward.app"),
-          handler: UIAction.deferredActionHandler { _ in
-            self.toolbarUrlActionsDelegate?.batchOpen(urls)
-          }
-        )
-        actionChildren.append(openBatchURLAction)
+    let openAction = UIAction(
+      title: Strings.FairBrowse.menuOpen,
+      image: UIImage(braveSystemNamed: "leo.launch"),
+      handler: UIAction.deferredActionHandler { [unowned self] _ in
+        self.openBookmark(url: bookmarkItemURL)
       }
+    )
 
-      actionItemsMenu = UIMenu(title: "", identifier: nil, children: actionChildren)
-    } else {
-      guard let bookmarkItemURL = URL(string: bookmarkItem.url ?? "") else { return nil }
-
-      let openInNewTabAction = UIAction(
-        title: Strings.openNewTabButtonTitle,
-        image: UIImage(braveSystemNamed: "leo.browser.mobile-tab-new"),
-        handler: UIAction.deferredActionHandler { [unowned self] _ in
-          self.toolbarUrlActionsDelegate?.openInNewTab(
-            bookmarkItemURL,
-            isPrivate: isPrivateBrowsing
-          )
-          parent?.presentingViewController?.dismiss(animated: true)
-        }
-      )
-
-      let newPrivateTabAction = UIAction(
-        title: Strings.openNewPrivateTabButtonTitle,
-        image: UIImage(braveSystemNamed: "leo.product.private-window"),
-        handler: UIAction.deferredActionHandler { [unowned self] _ in
-          if !isPrivateBrowsing, Preferences.Privacy.privateBrowsingLock.value {
-            self.askForLocalAuthentication { [weak self] success, error in
-              if success {
-                self?.toolbarUrlActionsDelegate?.openInNewTab(bookmarkItemURL, isPrivate: true)
-                self?.parent?.presentingViewController?.dismiss(animated: true)
-              }
-            }
-          } else {
-            self.toolbarUrlActionsDelegate?.openInNewTab(bookmarkItemURL, isPrivate: true)
-            parent?.presentingViewController?.dismiss(animated: true)
-          }
-        }
-      )
-
-      let copyAction = UIAction(
-        title: Strings.copyLinkActionTitle,
-        image: UIImage(braveSystemNamed: "leo.copy"),
-        handler: UIAction.deferredActionHandler { [unowned self] _ in
-          self.toolbarUrlActionsDelegate?.copy(bookmarkItemURL)
-        }
-      )
-
-      let shareAction = UIAction(
-        title: Strings.shareLinkActionTitle,
-        image: UIImage(braveSystemNamed: "leo.share.macos"),
-        handler: UIAction.deferredActionHandler { [unowned self] _ in
-          self.toolbarUrlActionsDelegate?.share(bookmarkItemURL)
-        }
-      )
-
-      var newTabActionMenu: [UIAction] = [openInNewTabAction]
-
-      if !isPrivateBrowsing {
-        newTabActionMenu.append(newPrivateTabAction)
+    let copyAction = UIAction(
+      title: Strings.copyLinkActionTitle,
+      image: UIImage(braveSystemNamed: "leo.copy"),
+      handler: UIAction.deferredActionHandler { [unowned self] _ in
+        self.toolbarUrlActionsDelegate?.copy(bookmarkItemURL)
       }
+    )
 
-      let urlMenu = UIMenu(title: "", options: .displayInline, children: newTabActionMenu)
-      let linkMenu = UIMenu(
-        title: "",
-        options: .displayInline,
-        children: [copyAction, shareAction]
-      )
+    let shareAction = UIAction(
+      title: Strings.shareLinkActionTitle,
+      image: UIImage(braveSystemNamed: "leo.share.macos"),
+      handler: UIAction.deferredActionHandler { [unowned self] _ in
+        self.toolbarUrlActionsDelegate?.share(bookmarkItemURL)
+      }
+    )
 
-      actionItemsMenu = UIMenu(
-        title: bookmarkItemURL.absoluteString,
-        identifier: nil,
-        children: [urlMenu, linkMenu]
-      )
-    }
+    let urlMenu = UIMenu(title: "", options: .displayInline, children: [openAction])
+    let linkMenu = UIMenu(
+      title: "",
+      options: .displayInline,
+      children: [copyAction, shareAction]
+    )
+
+    let actionItemsMenu = UIMenu(
+      title: bookmarkItemURL.absoluteString,
+      identifier: nil,
+      children: [urlMenu, linkMenu]
+    )
 
     return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) {
       _ in
       return actionItemsMenu
     }
-  }
-
-  private func getAllURLS(forFolder rootFolder: Bookmarkv2) -> [URL] {
-    var urls: [URL] = []
-    guard rootFolder.isFolder else { return urls }
-    var children = bookmarkManager.getChildren(forFolder: rootFolder, includeFolders: true) ?? []
-
-    while !children.isEmpty {
-      let bookmarkItem = children.removeFirst()
-      if bookmarkItem.isFolder {
-        // Follow the order of bookmark manager
-        children.insert(
-          contentsOf: bookmarkManager.getChildren(forFolder: bookmarkItem, includeFolders: true)
-            ?? [],
-          at: 0
-        )
-      } else if let bookmarkItemURL = URL(string: bookmarkItem.url ?? "") {
-        urls.append(bookmarkItemURL)
-      }
-    }
-    return urls
   }
 }
 

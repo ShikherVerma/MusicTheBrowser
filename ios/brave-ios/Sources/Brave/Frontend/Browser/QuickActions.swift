@@ -9,8 +9,6 @@ import Shared
 import UIKit
 
 enum ShortcutType: String {
-  case newTab = "NewTab"
-  case newPrivateTab = "NewPrivateTab"
   case scanQRCode = "ScanQRCode"
 
   init?(fullType: String) {
@@ -67,45 +65,9 @@ public class QuickActions: NSObject {
     browserViewController: BrowserViewController
   ) {
     switch type {
-    case .newTab:
-      handleOpenNewTab(withBrowserViewController: browserViewController, isPrivate: false)
-    case .newPrivateTab:
-      browserViewController.stopTabToolbarLoading()
-
-      if Preferences.Privacy.lockWithPasscode.value {
-        handleOpenNewTab(withBrowserViewController: browserViewController, isPrivate: true)
-      } else {
-        if Preferences.Privacy.privateBrowsingLock.value {
-          guard let windowProtection = browserViewController.windowProtection else { return }
-          browserViewController.askForLocalAuthentication(
-            using: windowProtection,
-            viewType: .external
-          ) {
-            [weak self] success, _ in
-            if success {
-              self?.handleOpenNewTab(
-                withBrowserViewController: browserViewController,
-                isPrivate: true
-              )
-            }
-          }
-        } else {
-          handleOpenNewTab(withBrowserViewController: browserViewController, isPrivate: true)
-        }
-      }
     case .scanQRCode:
       handleScanQR(withBrowserViewController: browserViewController)
     }
-  }
-
-  fileprivate func handleOpenNewTab(
-    withBrowserViewController bvc: BrowserViewController,
-    isPrivate: Bool
-  ) {
-    bvc.openBlankNewTab(
-      attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-      isPrivate: isPrivate
-    )
   }
 
   fileprivate func dismissAlertPopupView() {
@@ -119,9 +81,8 @@ public class QuickActions: NSObject {
   }
 
   fileprivate func handleScanQR(withBrowserViewController bvc: BrowserViewController) {
-    // Open a new tab when Scan QR code is executed from quick long press action
-    // Need to stay in NTP while scanning QR code
-    bvc.openBlankNewTab(attemptLocationFieldFocus: false, isPrivate: false)
+    // Fair Music Browser: the scanned address opens in the one tab.
+    bvc.popToBVC(isAnimated: false)
     bvc.scanQRCode()
   }
 }

@@ -264,6 +264,10 @@ extension BackForwardListViewController: UITableViewDataSource {
 
 extension BackForwardListViewController: UITableViewDelegate {
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    openItem(at: indexPath)
+  }
+
+  private func openItem(at indexPath: IndexPath) {
     tabManager?.selectedTab?.goToBackForwardListItem(backForwardListData[indexPath.item])
     dismiss(animated: true, completion: nil)
   }
@@ -281,15 +285,12 @@ extension BackForwardListViewController: UITableViewDelegate {
 
     return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) {
       [unowned self] _ in
-      let openInNewTabAction = UIAction(
-        title: Strings.openNewTabButtonTitle,
-        image: UIImage(braveSystemNamed: "leo.browser.mobile-tab-new"),
-        handler: UIAction.deferredActionHandler { _ in
-          self.toolbarUrlActionsDelegate?.openInNewTab(
-            listItemURL,
-            isPrivate: self.isPrivateBrowsing
-          )
-          self.presentingViewController?.dismiss(animated: true)
+      // Fair Music Browser: the app has one tab, so an entry opens in it.
+      let openAction = UIAction(
+        title: Strings.FairBrowse.menuOpen,
+        image: UIImage(braveSystemNamed: "leo.launch"),
+        handler: UIAction.deferredActionHandler { [unowned self] _ in
+          self.openItem(at: indexPath)
         }
       )
 
@@ -308,8 +309,7 @@ extension BackForwardListViewController: UITableViewDelegate {
         }
       )
 
-      let newTabActionMenu: [UIAction] = [openInNewTabAction]
-      let urlMenu = UIMenu(title: "", options: .displayInline, children: newTabActionMenu)
+      let urlMenu = UIMenu(title: "", options: .displayInline, children: [openAction])
       let linkMenu = UIMenu(
         title: "",
         options: .displayInline,

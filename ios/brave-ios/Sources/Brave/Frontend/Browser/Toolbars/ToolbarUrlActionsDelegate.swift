@@ -8,6 +8,5 @@ protocol ToolbarUrlActionsDelegate: AnyObject {
   func openInNewTab(_ url: URL, isPrivate: Bool)
   func copy(_ url: URL)
   func share(_ url: URL)
-  func batchOpen(_ urls: [URL])
   func select(url: URL, isUserDefinedURLNavigation: Bool)
 }

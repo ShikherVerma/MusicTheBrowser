@@ -45,33 +45,6 @@ extension BrowserViewController {
     }
   }
 
-  @objc private func newTabKeyCommand() {
-    openBlankNewTab(
-      attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-      isPrivate: privateBrowsingManager.isPrivateBrowsing
-    )
-  }
-
-  @objc private func newPrivateTabKeyCommand() {
-    // NOTE: We cannot and should not distinguish between "new-tab" and "new-private-tab"
-    // when recording telemetry for key commands.
-    if !privateBrowsingManager.isPrivateBrowsing, Preferences.Privacy.privateBrowsingLock.value {
-      self.askForLocalAuthentication { [weak self] success, error in
-        if success {
-          self?.openBlankNewTab(
-            attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-            isPrivate: true
-          )
-        }
-      }
-    } else {
-      openBlankNewTab(
-        attemptLocationFieldFocus: Preferences.General.openKeyboardOnNTPSelection.value,
-        isPrivate: true
-      )
-    }
-  }
-
   @objc private func closeTabKeyCommand() {
     guard let currentTab = tabManager.selectedTab else {
       return
@@ -277,18 +250,6 @@ extension BrowserViewController {
         action: #selector(selectLocationBarKeyCommand),
         input: "l",
         modifierFlags: .command
-      ),
-      UIKeyCommand(
-        title: Strings.Hotkey.newTabTitle,
-        action: #selector(newTabKeyCommand),
-        input: "t",
-        modifierFlags: .command
-      ),
-      UIKeyCommand(
-        title: Strings.Hotkey.newPrivateTabTitle,
-        action: #selector(newPrivateTabKeyCommand),
-        input: "n",
-        modifierFlags: [.command, .shift]
       ),
     ]
 

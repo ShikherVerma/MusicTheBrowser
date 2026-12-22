@@ -158,9 +158,10 @@ extension Preferences {
       default: false
     )
     /// Whether or not open link in quickview mode
+    /// Fair Music Browser: off, the app has one tab.
     public static let openLinkInQuickViewMode: Option<Bool> = .init(
       key: "general.open-link-in-quickview-mode",
-      default: true
+      default: false
     )
     /// Whether or not brave has shown a prompt to users to confirm later continue opening links in QuickView
     public static let openLinkInQuickViewModeConfirmationShown: Option<Bool> = .init(

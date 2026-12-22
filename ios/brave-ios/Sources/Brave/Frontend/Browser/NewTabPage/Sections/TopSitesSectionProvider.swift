@@ -198,40 +198,15 @@ class TopSitesSectionProvider: NSObject, NTPObservableSectionProvider {
       let item = tiles[safe: indexPath.item]
     else { return nil }
 
-    let isPrivate = isPrivateBrowsing
     return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) {
       [unowned self] _ -> UIMenu? in
-      let openInNewTab = UIAction(
-        title: Strings.openNewTabButtonTitle,
+      // Fair Music Browser: the app has one tab, so a site opens in it.
+      let open = UIAction(
+        title: Strings.FairBrowse.menuOpen,
         handler: UIAction.deferredActionHandler { [weak self] _ in
-          self?.action(
-            .opened(
-              url: item.url,
-              isFavorite: item.isFavorite,
-              inNewTab: true,
-              switchingToPrivateMode: false
-            )
-          )
+          self?.action(.opened(url: item.url, isFavorite: item.isFavorite))
         }
       )
-      var urlChildren = [openInNewTab]
-      if !isPrivate {
-        urlChildren.append(
-          UIAction(
-            title: Strings.openNewPrivateTabButtonTitle,
-            handler: UIAction.deferredActionHandler { [weak self] _ in
-              self?.action(
-                .opened(
-                  url: item.url,
-                  isFavorite: item.isFavorite,
-                  inNewTab: true,
-                  switchingToPrivateMode: true
-                )
-              )
-            }
-          )
-        )
-      }
 
       let modeChildren: [UIAction]
       switch item.id {
@@ -267,7 +242,7 @@ class TopSitesSectionProvider: NSObject, NTPObservableSectionProvider {
       return UIMenu(
         title: item.title ?? "",
         children: [
-          UIMenu(title: "", options: .displayInline, children: urlChildren),
+          UIMenu(title: "", options: .displayInline, children: [open]),
           UIMenu(title: "", options: .displayInline, children: modeChildren),
         ]
       )

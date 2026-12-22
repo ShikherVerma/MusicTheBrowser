@@ -15,8 +15,6 @@ import Web
 
 enum HistoryItemSelection {
   case selectTab
-  case openInNewTab
-  case openInNewPrivateTab
   case copyLink
   case shareLink
 }
@@ -223,23 +221,6 @@ class HistoryModel: NSObject, ObservableObject {
 
       dismiss()
       toolbarUrlActionsDelegate?.select(url: node.url, isUserDefinedURLNavigation: false)
-    case .openInNewTab:
-      dismiss()
-      toolbarUrlActionsDelegate?.openInNewTab(node.url, isPrivate: false)
-    case .openInNewPrivateTab:
-      if !isPrivateBrowsing, Preferences.Privacy.privateBrowsingLock.value {
-        askForLocalAuthentication(.general) { [weak self] success, error in
-          guard let self = self else { return }
-
-          if success {
-            self.dismiss()
-            self.toolbarUrlActionsDelegate?.openInNewTab(node.url, isPrivate: true)
-          }
-        }
-      } else {
-        dismiss()
-        toolbarUrlActionsDelegate?.openInNewTab(node.url, isPrivate: true)
-      }
     case .copyLink:
       toolbarUrlActionsDelegate?.copy(node.url)
     case .shareLink:

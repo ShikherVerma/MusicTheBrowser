@@ -25,40 +25,15 @@ extension TopSitesViewController {
     switch section {
     case .topSites:
       guard let tile = tiles[safe: indexPath.item] else { return nil }
-      let isPrivate = privateBrowsingManager.isPrivateBrowsing
       return UIContextMenuConfiguration(identifier: indexPath as NSCopying, previewProvider: nil) {
         [unowned self] _ -> UIMenu? in
-        let openInNewTab = UIAction(
-          title: Strings.openNewTabButtonTitle,
+        // Fair Music Browser: the app has one tab, so a site opens in it.
+        let open = UIAction(
+          title: Strings.FairBrowse.menuOpen,
           handler: UIAction.deferredActionHandler { [weak self] _ in
-            self?.topSiteAction(
-              .opened(
-                url: tile.url,
-                isFavorite: tile.isFavorite,
-                inNewTab: true,
-                switchingToPrivateMode: false
-              )
-            )
+            self?.topSiteAction(.opened(url: tile.url, isFavorite: tile.isFavorite))
           }
         )
-
-        var urlChildren: [UIAction] = [openInNewTab]
-        if !isPrivate {
-          let openInNewPrivateTab = UIAction(
-            title: Strings.openNewPrivateTabButtonTitle,
-            handler: UIAction.deferredActionHandler { [weak self] _ in
-              self?.topSiteAction(
-                .opened(
-                  url: tile.url,
-                  isFavorite: tile.isFavorite,
-                  inNewTab: true,
-                  switchingToPrivateMode: true
-                )
-              )
-            }
-          )
-          urlChildren.append(openInNewPrivateTab)
-        }
 
         let modeChildren: [UIAction]
         switch tile.id {
@@ -95,7 +70,7 @@ extension TopSitesViewController {
           title: tile.title ?? tile.url.absoluteString,
           identifier: nil,
           children: [
-            UIMenu(title: "", options: .displayInline, children: urlChildren),
+            UIMenu(title: "", options: .displayInline, children: [open]),
             UIMenu(title: "", options: .displayInline, children: modeChildren),
           ]
         )

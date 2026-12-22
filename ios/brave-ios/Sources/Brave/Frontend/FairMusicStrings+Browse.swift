@@ -206,6 +206,13 @@ extension Strings {
       value: "Plays offline from now on",
       comment: "Toast line under 'Kept in Music'."
     )
+    static let menuOpen = NSLocalizedString(
+      "FairMusic.menu.open",
+      tableName: "FairMusic",
+      bundle: .module,
+      value: "Open",
+      comment: "Long-press menu action that opens a link, bookmark or history page."
+    )
     static let toastOpen = NSLocalizedString(
       "FairMusic.toast.open",
       tableName: "FairMusic",

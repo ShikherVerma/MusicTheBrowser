@@ -85,21 +85,11 @@ struct HistoryView: View {
               }
               .contextMenu {
                 Section {
+                  // Fair Music Browser: the app has one tab, so a page opens in it.
                   Button {
-                    model.handleHistoryItemSelection(.openInNewTab, node: node)
+                    model.handleHistoryItemSelection(.selectTab, node: node)
                   } label: {
-                    Label(Strings.openNewTabButtonTitle, systemImage: "plus.square.on.square")
-                  }
-
-                  if !model.isPrivateBrowsing {
-                    Button {
-                      model.handleHistoryItemSelection(.openInNewPrivateTab, node: node)
-                    } label: {
-                      Label(
-                        Strings.openNewPrivateTabButtonTitle,
-                        systemImage: "plus.square.fill.on.square.fill"
-                      )
-                    }
+                    Label(Strings.FairBrowse.menuOpen, braveSystemImage: "leo.launch")
                   }
                 }
                 Section {

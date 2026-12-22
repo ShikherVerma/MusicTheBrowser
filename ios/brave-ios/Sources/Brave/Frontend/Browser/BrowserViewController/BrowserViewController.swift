@@ -1848,22 +1848,7 @@ public class BrowserViewController: UIViewController {
   }
 
   private func updateApplicationShortcuts() {
-    let newTabItem = UIMutableApplicationShortcutItem(
-      type: "\(Bundle.main.bundleIdentifier ?? "").NewTab",
-      localizedTitle: Strings.quickActionNewTab,
-      localizedSubtitle: nil,
-      icon: UIApplicationShortcutIcon(templateImageName: "quick_action_new_tab"),
-      userInfo: [:]
-    )
-
-    let privateTabItem = UIMutableApplicationShortcutItem(
-      type: "\(Bundle.main.bundleIdentifier ?? "").NewPrivateTab",
-      localizedTitle: Strings.quickActionNewPrivateTab,
-      localizedSubtitle: nil,
-      icon: UIApplicationShortcutIcon(templateImageName: "quick_action_new_private_tab"),
-      userInfo: [:]
-    )
-
+    // Fair Music Browser: the app has one tab, so no New Tab or New Private Tab.
     var scanQRCodeItem: UIMutableApplicationShortcutItem?
     if !ProcessInfo.processInfo.isiOSAppOnVisionOS {
       scanQRCodeItem = UIMutableApplicationShortcutItem(
@@ -1875,13 +1860,7 @@ public class BrowserViewController: UIViewController {
       )
     }
 
-    UIApplication.shared.shortcutItems =
-      Preferences.Privacy.privateBrowsingOnly.value
-      ? [privateTabItem] : [newTabItem, privateTabItem]
-
-    if let scanQRCodeItem {
-      UIApplication.shared.shortcutItems?.append(scanQRCodeItem)
-    }
+    UIApplication.shared.shortcutItems = scanQRCodeItem.map { [$0] } ?? []
   }
 
   /// The method that executes the url and make changes in UI to reset the toolbars
@@ -2754,11 +2733,6 @@ extension BrowserViewController: ToolbarUrlActionsDelegate {
 
   func share(_ url: URL) {
     select(url, action: .share, isUserDefinedURLNavigation: false)
-  }
-
-  func batchOpen(_ urls: [URL]) {
-    let tabIsPrivate = tabManager.selectedTab?.isPrivate ?? false
-    self.tabManager.addTabsForURLs(urls, isPrivate: tabIsPrivate)
   }
 
   func select(url: URL, isUserDefinedURLNavigation: Bool) {
