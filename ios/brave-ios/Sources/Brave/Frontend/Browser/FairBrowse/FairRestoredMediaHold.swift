@@ -1,6 +1,5 @@
 // Copyright 2026 The Music Browser Authors. MPL-2.0.
 
-import Shared
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 import Web
@@ -18,23 +17,26 @@ extension TabDataValues {
 
 /// Fair Music Browser: a page brought back from the last session doesn't start sound by itself;
 /// like a music app, the app reopens paused. The page's media is suspended until the user
-/// touches the page or the tab shows another page. Then whatever the page started on its own is
+/// touches the page or the tab shows another site. Then whatever the page started on its own is
 /// paused, and the user's own play works as usual.
 final class FairRestoredMediaHold: NSObject, TabObserver {
   private weak var tab: (any TabState)?
-  /// The restored page; another page ends the hold.
-  private var heldPage: URL?
+  /// The restored page. Another site ends the hold; the restored site may still rewrite its own
+  /// address (a player's queue parameters) without the user.
+  private let heldPage: URL
   private let firstTouch = FirstTouchRecognizer(target: nil, action: nil)
 
-  /// Holds the media of `tab`, which is being restored.
-  static func hold(_ tab: some TabState) {
-    guard tab.fairRestoredMediaHold == nil else { return }
-    tab.fairRestoredMediaHold = FairRestoredMediaHold(tab: tab)
+  /// Holds the media of `tab`, which is restoring the web page `page` (Home and other internal
+  /// pages play nothing, so they aren't held).
+  static func hold(_ tab: some TabState, page: URL) {
+    guard tab.fairRestoredMediaHold == nil, ["http", "https"].contains(page.scheme ?? "")
+    else { return }
+    tab.fairRestoredMediaHold = FairRestoredMediaHold(tab: tab, page: page)
   }
 
-  private init(tab: some TabState) {
+  private init(tab: some TabState, page: URL) {
     self.tab = tab
-    heldPage = tab.visibleURL?.withoutFragment
+    heldPage = page
     super.init()
     tab.setAllMediaPlaybackSuspended(true)
     tab.addObserver(self)
@@ -65,16 +67,14 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
 
   func tabDidCommitNavigation(_ tab: some TabState) {
     // A new web content process starts unsuspended.
-    if heldPage == nil || tab.visibleURL?.withoutFragment == heldPage {
+    if tab.visibleURL?.host() == heldPage.host() {
       tab.setAllMediaPlaybackSuspended(true)
     }
   }
 
   func tabDidUpdateURL(_ tab: some TabState) {
-    let page = tab.visibleURL?.withoutFragment
-    if heldPage == nil {
-      heldPage = page
-    } else if page != heldPage {
+    // The restore itself may pass through no address first.
+    if let host = tab.visibleURL?.host(), host != heldPage.host() {
       release()
     }
   }
