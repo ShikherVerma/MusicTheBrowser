@@ -62,8 +62,11 @@ extension UIAlertController {
     noCallback: @escaping UIAlertActionCallback
   ) -> UIAlertController {
     let alert = UIAlertController(
-      title: Strings.restoreTabOnCrashAlertTitle,
-      message: Strings.restoreTabOnCrashAlertMessage,
+      // Fair Music Browser: Brave's translated text with this app's name.
+      title: Strings.restoreTabOnCrashAlertTitle
+        .replacingOccurrences(of: "Brave", with: "Fair Music"),
+      message: Strings.restoreTabOnCrashAlertMessage
+        .replacingOccurrences(of: "Brave", with: "Fair Music"),
       preferredStyle: .alert
     )
 
