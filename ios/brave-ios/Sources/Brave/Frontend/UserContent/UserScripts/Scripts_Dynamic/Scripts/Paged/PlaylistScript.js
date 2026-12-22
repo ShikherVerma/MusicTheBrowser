@@ -620,8 +620,54 @@ window.__firefox__.includeOnce("Playlist", function($) {
     let play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = $(function() {
       watch(this);
-      return play.call(this);
+      const started = play.call(this);
+      started?.catch?.(error => { if (error?.name === 'NotAllowedError') refusedMedia = this; });
+      return started;
     });
+  }
+
+  // A page brought back is held silent, so the song it starts by itself is refused.
+  // Some sites then lay a hint over the page that the next touch closes. WebKit often
+  // looks for what was tapped while the hint is still up and sends no click (Safari
+  // too): the first press of Play does nothing. If a tap after a refusal uncovers
+  // something and no click comes, what it uncovered gets the click.
+  let refusedMedia = null;
+  function setupFirstTapAfterRefusal() {
+    // Longer than iOS waits for a second tap before it sends a click.
+    const clickWait = 500;
+    const longestTap = 500, farthestTap = 10;
+    let tap = null;
+    window.addEventListener('touchstart', event => {
+      const touch = event.touches[0];
+      tap = refusedMedia && event.touches.length === 1
+        ? { node: event.composedPath()[0], x: touch.clientX, y: touch.clientY, time: event.timeStamp }
+        : null;
+    }, { capture: true, passive: true });
+    window.addEventListener('touchcancel', () => { tap = null; }, { capture: true, passive: true });
+    window.addEventListener('click', () => { tap = refusedMedia = null; }, true);
+    window.addEventListener('touchend', event => {
+      const ended = tap, touch = event.changedTouches[0];
+      if (!ended) return;
+      if (event.timeStamp - ended.time > longestTap
+          || Math.hypot(touch.clientX - ended.x, touch.clientY - ended.y) > farthestTap) {
+        tap = null;
+        return;
+      }
+      setTimeout(() => {
+        // The click came, or another touch did.
+        if (tap !== ended) return;
+        const media = refusedMedia;
+        tap = refusedMedia = null;
+        // The page handled the touch itself, or its song plays.
+        if (event.defaultPrevented || !media?.paused) return;
+        const node = document.elementFromPoint(ended.x, ended.y);
+        if (!node || node === ended.node) return;
+        node.dispatchEvent(new MouseEvent('click', {
+          bubbles: true, cancelable: true, composed: true, view: window,
+          clientX: ended.x, clientY: ended.y,
+        }));
+      }, clickWait);
+    }, { capture: true, passive: true });
   }
 
   // MARK: -----------------------------
@@ -949,6 +995,7 @@ window.__firefox__.includeOnce("Playlist", function($) {
   try { preferTrackButtons(); } catch { /* Media Session is optional. */ }
   try { setupWatchLinks(); } catch { /* The page's own handling. */ }
   try { setupStartOnFirstUnmute(); } catch { /* Playback is unchanged. */ }
+  try { setupFirstTapAfterRefusal(); } catch { /* The page's own handling. */ }
   if (playerHost) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
