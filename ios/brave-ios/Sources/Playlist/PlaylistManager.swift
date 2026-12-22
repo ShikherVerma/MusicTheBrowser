@@ -171,12 +171,13 @@ public class PlaylistManager: NSObject {
   }
 
   public func updateLastPlayed(item: PlaylistInfo, playTime: Double) {
-    let lastPlayedTime = Preferences.Playlist.playbackLeftOff.value ? playTime : 0.0
+    // Fair Music Browser: always saved, whatever the old "resume where left off" setting says;
+    // only the last played song uses it, after a relaunch.
     Preferences.Playlist.lastPlayedItemUrl.value = item.pageSrc
     PlaylistItem.updateLastPlayed(
       itemId: item.tagId,
       pageSrc: item.pageSrc,
-      lastPlayedOffset: lastPlayedTime
+      lastPlayedOffset: playTime
     )
   }
 

@@ -474,7 +474,6 @@ public final class PlayerModel: ObservableObject {
   @MainActor public func prepareItemQueue() async {
     let firstLoadAutoPlay = Preferences.Playlist.firstLoadAutoPlay.value
     let lastPlayedItemURL = Preferences.Playlist.lastPlayedItemUrl.value
-    let resumeFromLastTimePlayed = Preferences.Playlist.playbackLeftOff.value
 
     if !itemQueue.isEmpty {
       // Already prepared the queue, no need to do so again
@@ -506,13 +505,12 @@ public final class PlayerModel: ObservableObject {
           selectedFolderID = lastPlayedItemParentFolder.id
         }
         selectedItemID = lastPlayedItem.id
+        // Fair Music Browser: the song that was playing when the app closed is the only one that
+        // continues where it was (`FairPlaybackStart`).
+        seekToInitialTimestamp = FairPlaybackStart.relaunchOffset(lastPlayedItem.lastPlayedOffset)
         // Remake the item queue with the newly selected item
         makeItemQueue(selectedItemID: selectedItemID)
       } else {
-        // Start the first video in the queue if auto-play is enabled
-        if resumeFromLastTimePlayed, let selectedItem {
-          seekToInitialTimestamp = selectedItem.lastPlayedOffset
-        }
         selectedItemID = itemQueue.first
       }
     }
@@ -586,20 +584,18 @@ public final class PlayerModel: ObservableObject {
       return
     }
 
-    // If you attempt to play the previous item when on the first item in the queue just seek to
-    // the beginning of the video instead.
-    if currentItem.id == itemQueue.first {
+    // Fair Music Browser: a few seconds in, Previous goes back to this song's start; on the first
+    // song in the queue it always does.
+    switch FairPlaybackStart.previousAction(
+      currentTime: currentTime,
+      isFirstInQueue: currentItem.id == itemQueue.first
+    ) {
+    case .restartCurrent:
       await seek(to: 0)
-      return
+    case .previousItem:
+      selectedItemID = itemQueue[currentItemIndex - 1]
+      await self.prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true)
     }
-
-    // This should be safe as we've already checked if the selected item is the first in the queue
-    selectedItemID = itemQueue[currentItemIndex - 1]
-
-    await self.prepareToPlaySelectedItem(
-      initialOffset: seekToInitialTimestamp,
-      playImmediately: true
-    )
   }
 
   /// Whether or not calling `playNextItem` will result in playing anything
@@ -641,10 +637,7 @@ public final class PlayerModel: ObservableObject {
       // We'll set the selected item to the next item, or nil it out completely if we were never
       // able to set the player item at all due to an error meaning controls wouldn't work anyways
       self.selectedItemID = nextItemID
-      await prepareToPlaySelectedItem(
-        initialOffset: seekToInitialTimestamp,
-        playImmediately: true
-      )
+      await prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true)
     }
   }
 
@@ -760,7 +753,6 @@ public final class PlayerModel: ObservableObject {
       guard request == preparationID else { return }
       isLoadingStreamingURL = false
     }
-    let resumeFromLastTimePlayed = Preferences.Playlist.playbackLeftOff.value
     if let playerItem = playerItemToReplace {
       if let (_, _, duration) = try? await playerItem.asset.load(.isPlayable, .tracks, .duration) {
         guard request == preparationID else { return }
@@ -777,10 +769,11 @@ public final class PlayerModel: ObservableObject {
       }
       await updateCurrentItem(playerItem)
       guard request == preparationID else { return }
+      // Fair Music Browser: a song starts at 0:00 unless the caller resumes it (the song open
+      // when the app closed, a page handing over, a mid-song cache refresh). Brave's "resume
+      // where left off" and the saved offsets of other songs don't apply.
       if let initialOffset {
         await seek(to: initialOffset, accurately: true)
-      } else if resumeFromLastTimePlayed {
-        await seek(to: item.lastPlayedOffset, accurately: true)
       }
       if playImmediately, request == preparationID {
         play()
@@ -798,6 +791,7 @@ public final class PlayerModel: ObservableObject {
     return .seconds(duration.seconds)
   }
 
+  /// Saved so the song open when the app closes continues there on the next launch.
   @MainActor func persistPlaybackTimeForSelectedItem(_ time: TimeInterval) {
     guard let selectedItem else { return }
     PlaylistManager.shared.updateLastPlayed(item: .init(item: selectedItem), playTime: time)

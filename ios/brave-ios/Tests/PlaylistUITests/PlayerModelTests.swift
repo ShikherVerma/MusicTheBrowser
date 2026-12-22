@@ -337,26 +337,139 @@ class PlayerModelTests: CoreDataTestCase {
     XCTAssertEqual(playerModel.selectedFolderID, try XCTUnwrap(items[5].playlistFolder).id)
   }
 
-  /// Tests that we resume playback of an item based on where the user last played
+  /// Fair Music Browser: after a relaunch the song that was open continues where it was
   @MainActor func testResumingPlaybackFromLastPlayedOffset() async throws {
     let folder = try await addFolder()
     await addMockItems(count: 1, to: folder)
 
-    Preferences.Playlist.playbackLeftOff.value = true
-
     let item = try XCTUnwrap(PlaylistItem.getItems(parentFolder: folder).first)
-    await withCheckedContinuation { continuation in
-      item.lastPlayedOffset = 3
-      PlaylistItem.updateItem(.init(item: item)) { _ in
-        continuation.resume()
-      }
-    }
+    await setLastPlayedOffset(3, of: item)
+    Preferences.Playlist.lastPlayedItemUrl.value = item.pageSrc
 
     let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
     playerModel.selectedFolderID = folder.id
     await playerModel.prepareItemQueue()
 
     XCTAssertEqual(playerModel.currentTime, 3, accuracy: 0.1)
+  }
+
+  // MARK: - Fair Music Browser: songs start at 0:00
+
+  @MainActor private func setLastPlayedOffset(_ offset: TimeInterval, of item: PlaylistItem) async {
+    await withCheckedContinuation { continuation in
+      item.lastPlayedOffset = offset
+      PlaylistItem.updateItem(.init(item: item)) { _ in
+        continuation.resume()
+      }
+    }
+  }
+
+  /// A queue of the 10 s test video, each song with a saved offset of 6 s, and Brave's old
+  /// "resume where left off" preference on (as on existing installs).
+  @MainActor private func preparedModelWithSavedOffsets(
+    startingAt index: Int = 0
+  ) async throws -> (PlayerModel, [PlaylistItem]) {
+    Preferences.Playlist.playbackLeftOff.value = true
+    let folder = try await addFolder()
+    await addMockItems(count: 4, to: folder)
+    let items = PlaylistItem.getItems(parentFolder: folder)
+    for item in items { await setLastPlayedOffset(6, of: item) }
+    let playerModel = PlayerModel(
+      mediaStreamer: nil,
+      initialPlaybackInfo: .init(itemUUID: try XCTUnwrap(items[index].uuid), timestamp: 0)
+    )
+    playerModel.selectedFolderID = folder.id
+    await playerModel.prepareItemQueue()
+    XCTAssertEqual(playerModel.selectedItemID, items[index].id)
+    return (playerModel, items)
+  }
+
+  @MainActor func testNextStartsAtZeroDespiteASavedOffset() async throws {
+    let (playerModel, items) = try await preparedModelWithSavedOffsets()
+    await playerModel.seek(to: 4, accurately: true)
+    // The end of a song (autoplay) and the Lock Screen's Next call the same `playNextItem`.
+    await playerModel.playNextItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[1].id)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testPreviousStartsAtZeroDespiteASavedOffset() async throws {
+    let (playerModel, items) = try await preparedModelWithSavedOffsets(startingAt: 1)
+    await playerModel.seek(to: 1, accurately: true)
+    await playerModel.playPreviousItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[0].id)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testPreviousPastThreeSecondsRestartsTheSong() async throws {
+    let (playerModel, items) = try await preparedModelWithSavedOffsets(startingAt: 1)
+    await playerModel.seek(to: 5, accurately: true)
+    await playerModel.playPreviousItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[1].id)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testTappingASongStartsAtZero() async throws {
+    let (playerModel, items) = try await preparedModelWithSavedOffsets()
+    playerModel.selectedItemID = items[2].id
+    await playerModel.prepareToPlaySelectedItem(initialOffset: nil, playImmediately: false)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testRepeatAllStartsTheFirstSongAtZero() async throws {
+    let (playerModel, items) = try await preparedModelWithSavedOffsets(startingAt: 3)
+    playerModel.repeatMode = .all
+    await playerModel.seek(to: 4, accurately: true)
+    await playerModel.playNextItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[0].id)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testRelaunchKeepsOnlyTheOpenSongsPosition() async throws {
+    Preferences.Playlist.playbackLeftOff.value = false
+    let folder = try await addFolder()
+    await addMockItems(count: 4, to: folder)
+    let items = PlaylistItem.getItems(parentFolder: folder)
+    await setLastPlayedOffset(4, of: items[1])
+    await setLastPlayedOffset(6, of: items[2])
+    Preferences.Playlist.lastPlayedItemUrl.value = items[1].pageSrc
+
+    let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    await playerModel.prepareItemQueue()
+    XCTAssertEqual(playerModel.selectedItemID, items[1].id)
+    XCTAssertEqual(playerModel.currentTime, 4, accuracy: 0.1)
+
+    await playerModel.playNextItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[2].id)
+    XCTAssertEqual(playerModel.currentTime, 0, accuracy: 0.1)
+  }
+
+  @MainActor func testMidSongRefreshKeepsThePosition() async throws {
+    let (playerModel, _) = try await preparedModelWithSavedOffsets()
+    await playerModel.seek(to: 4, accurately: true)
+    // What the cache-refresh observer does: prepare again at the current position.
+    await playerModel.prepareToPlaySelectedItem(
+      initialOffset: playerModel.currentTime,
+      playImmediately: false
+    )
+    XCTAssertEqual(playerModel.currentTime, 4, accuracy: 0.1)
+  }
+
+  func testPreviousRule() {
+    XCTAssertEqual(
+      FairPlaybackStart.previousAction(currentTime: 10, isFirstInQueue: false),
+      .restartCurrent
+    )
+    XCTAssertEqual(
+      FairPlaybackStart.previousAction(currentTime: 1, isFirstInQueue: false),
+      .previousItem
+    )
+    XCTAssertEqual(
+      FairPlaybackStart.previousAction(currentTime: 1, isFirstInQueue: true),
+      .restartCurrent
+    )
+    XCTAssertNil(FairPlaybackStart.relaunchOffset(0))
+    XCTAssertEqual(FairPlaybackStart.relaunchOffset(60), 60)
   }
 
   /// Tests that playback is correctly saved when the app resigns being active
