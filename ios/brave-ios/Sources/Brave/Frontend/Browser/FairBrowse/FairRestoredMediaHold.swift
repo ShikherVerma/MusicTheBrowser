@@ -17,13 +17,15 @@ extension TabDataValues {
 
 /// Fair Music Browser: a page brought back from the last session doesn't start sound by itself;
 /// like a music app, the app reopens paused. The page's media is suspended until the user
-/// touches the page or the tab shows another site. Then whatever the page started on its own is
+/// touches the page or the tab loads another page. Then whatever the page started on its own is
 /// paused, and the user's own play works as usual.
 final class FairRestoredMediaHold: NSObject, TabObserver {
   private weak var tab: (any TabState)?
   /// The restored page. Another site ends the hold; the restored site may still rewrite its own
   /// address (a player's queue parameters) without the user.
   private let heldPage: URL
+  /// The restore itself has committed; a later page load (typed, a link) ends the hold.
+  private var didCommitRestore = false
   private let firstTouch = FirstTouchRecognizer(target: nil, action: nil)
 
   /// Holds the media of `tab`, which is restoring the web page `page` (Home and other internal
@@ -65,9 +67,16 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
 
   // MARK: - TabObserver
 
+  func tabDidStartNavigation(_ tab: some TabState) {
+    if didCommitRestore {
+      release()
+    }
+  }
+
   func tabDidCommitNavigation(_ tab: some TabState) {
     // A new web content process starts unsuspended.
-    if tab.visibleURL?.host() == heldPage.host() {
+    if !didCommitRestore {
+      didCommitRestore = true
       tab.setAllMediaPlaybackSuspended(true)
     }
   }
