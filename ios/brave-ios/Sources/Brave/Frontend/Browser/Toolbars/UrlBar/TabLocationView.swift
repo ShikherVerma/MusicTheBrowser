@@ -150,7 +150,27 @@ class TabLocationView: UIView {
     return roomWithTitle >= ceil(urlDisplayLabel.intrinsicContentSize.width)
   }
 
+  /// Fair Music Browser: a secure page's lock shows only while the whole address fits beside it
+  /// (the same rule as "Not Secure"); otherwise the address keeps its first letters. The room is
+  /// measured as if the lock were shown, so the answer is the same with the lock shown or hidden.
+  private var isAddressWholeBesideLock: Bool {
+    let lockWidth = secureContentStateButton.intrinsicContentSize.width
+    let roomWithLock =
+      urlLayoutGuide.layoutFrame.width - (secureContentStateButton.isHidden ? lockWidth : 0)
+    return roomWithLock >= ceil(urlDisplayLabel.intrinsicContentSize.width)
+  }
+
+  /// Whether a secure page shows its lock now.
+  private var showsSecureLock: Bool {
+    if case .secure = secureContentState, url?.scheme == "https", !isShowingKeptStatus {
+      return isAddressWholeBesideLock
+    }
+    return false
+  }
+
   private func updateLeadingItem() {
+    // Measured before the items hide: the lock's room depends on whether it shows now.
+    let showsLock = showsSecureLock
     // Hide all items
     leadingItemStackView.arrangedSubviews.forEach {
       $0.isHidden = true
@@ -159,7 +179,7 @@ class TabLocationView: UIView {
     if !secureContentState.shouldDisplayWarning {
       // Consider reader mode
       secureContentStateButton.configuration = secureContentStateButtonConfiguration
-      if case .secure = secureContentState, url?.scheme == "https", !isShowingKeptStatus {
+      if showsLock {
         secureContentStateButton.isHidden = false
       }
       // Fair Music Browser: the field shows only the lock, the host and the kept status (UX gate 2).
@@ -243,9 +263,16 @@ class TabLocationView: UIView {
 
   lazy var urlDisplayLabel: UILabel = {
     let urlDisplayLabel = DisplayURLLabel()
-    // The "Not Secure" title depends on the room the address gets (`isAddressWholeBeside`).
+    // The "Not Secure" title and the lock depend on the room the address gets
+    // (`isAddressWholeBeside`, `isAddressWholeBesideLock`).
     urlDisplayLabel.onLayout = { [weak self] in
-      self?.secureContentStateButton.setNeedsUpdateConfiguration()
+      guard let self else { return }
+      self.secureContentStateButton.setNeedsUpdateConfiguration()
+      if !self.secureContentState.shouldDisplayWarning,
+        self.secureContentStateButton.isHidden == self.showsSecureLock
+      {
+        self.updateLeadingItem()
+      }
     }
 
     // Prevent the field from compressing the toolbar buttons on the 4S in landscape.
