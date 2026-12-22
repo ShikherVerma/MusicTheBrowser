@@ -404,6 +404,7 @@ class ChromiumTabState: TabState, TabStateImpl {
   }
 
   func loadRequest(_ request: URLRequest) {
+    if PolicyDecision.hold(request, for: id) { return }
     webView?.load(request)
   }
 
