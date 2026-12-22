@@ -12,10 +12,10 @@ import os.log
 public actor AdblockResourceDownloader: Sendable {
   public static let shared = AdblockResourceDownloader()
 
-  /// All the different resources this downloader handles
-  static let handledResources: [BraveS3Resource] = {
-    return [.slimList]
-  }()
+  /// All the different resources this downloader handles. Fair Music Browser: none. Brave's list needs Brave's key,
+  /// and without it every build asked Brave's staging server and was refused. Ours come from
+  /// `FilterListCustomURLDownloader`.
+  static let handledResources: [BraveS3Resource] = []
 
   /// A list of old resources that need to be deleted so as not to take up the user's disk space
   private static let deprecatedResources: [BraveS3Resource] = {

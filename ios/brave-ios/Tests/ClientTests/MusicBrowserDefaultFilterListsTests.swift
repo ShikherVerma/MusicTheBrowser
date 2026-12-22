@@ -36,6 +36,16 @@ final class MusicBrowserDefaultFilterListsTests: XCTestCase {
     XCTAssertTrue(urls.contains(URL(string: "https://easylist.to/easylist/easylist.txt")!))
   }
 
+  /// Our builds aren't "official": Brave's developer settings (its staging server, a 10-minute interval) must not
+  /// come back with it.
+  func testListsUpdateFromTheirPublicSourcesEverySixHours() {
+    XCTAssertTrue(AdblockResourceDownloader.handledResources.isEmpty)
+    XCTAssertEqual(
+      ResourceDownloader<FilterListCustomURLDownloader.DownloadResource>.defaultFetchInterval,
+      6 * 60 * 60
+    )
+  }
+
   func testUrlsToAddSkipsExistingAndKeepsOrder() {
     let urls = MusicBrowserDefaultFilterLists.urls
     let userURL = URL(string: "https://example.com/my-list.txt")!

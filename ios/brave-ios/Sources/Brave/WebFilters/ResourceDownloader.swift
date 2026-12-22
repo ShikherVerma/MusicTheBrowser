@@ -27,9 +27,10 @@ actor ResourceDownloader<Resource: DownloadResourceInterface>: Sendable {
     case downloaded(CachedNetworkResource, Date)
   }
 
-  /// The default fetch interval used by this resource downloaded. In production its 6 hours, whereas in debug it's every 10 minutes.
-  private static var defaultFetchInterval: TimeInterval {
-    return AppConstants.isOfficialBuild ? 6.hours : 10.minutes
+  /// The default fetch interval used by this resource downloaded. Fair Music Browser: 6 hours in every build; ours
+  /// aren't "official", which left Brave's 10-minute developer interval on.
+  static var defaultFetchInterval: TimeInterval {
+    return 6.hours
   }
 
   /// The netowrk manager performing the requests
@@ -100,7 +101,6 @@ actor ResourceDownloader<Resource: DownloadResourceInterface>: Sendable {
       let networkResource = try await self.networkManager.downloadResource(
         with: resource.externalURL,
         resourceType: .cached(etag: etag),
-        checkLastServerSideModification: !AppConstants.isOfficialBuild,
         customHeaders: resource.headers
       )
 

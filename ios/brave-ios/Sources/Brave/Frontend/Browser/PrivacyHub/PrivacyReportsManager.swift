@@ -33,7 +33,7 @@ public struct PrivacyReportsManager {
   public static func scheduleProcessingBlockedRequests(isPrivateBrowsing: Bool) {
     saveBlockedResourcesTimer?.invalidate()
 
-    let timeInterval = AppConstants.isOfficialBuild ? 60.0 : 10.0
+    let timeInterval = 60.0
 
     saveBlockedResourcesTimer = Timer.scheduledTimer(withTimeInterval: timeInterval, repeats: true)
     { _ in
