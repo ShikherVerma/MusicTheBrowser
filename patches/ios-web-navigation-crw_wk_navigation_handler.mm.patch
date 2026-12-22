@@ -1,0 +1,21 @@
+diff --git a/ios/web/navigation/crw_wk_navigation_handler.mm b/ios/web/navigation/crw_wk_navigation_handler.mm
+index ec0b4b4e7d028a9f20130fe183643cdf59b3b7f1..51f7569d388bb24a2acc5e5e34f2f4853a85188b 100644
+--- a/ios/web/navigation/crw_wk_navigation_handler.mm
++++ b/ios/web/navigation/crw_wk_navigation_handler.mm
+@@ -2730,10 +2730,14 @@ - (void)webPageChangedWithContext:(web::NavigationContextImpl*)context
+   [self.delegate navigationHandlerDidStartLoading:self];
+   std::unique_ptr<web::NavigationItemImpl> item = context->ReleaseItem();
+   if (item && item->GetURL() != context->GetUrl()) {
+-    if (item->GetVirtualURL() == item->GetURL()) {
++    // Fair Music Browser: the URL goes first. SetVirtualURL keeps a virtual URL
++    // that differs from the URL at that moment, so after a redirect the other
++    // order froze the visible URL there for later history.replaceState calls.
++    const bool has_virtual_url = item->GetVirtualURL() != item->GetURL();
++    item->SetURL(context->GetUrl());
++    if (!has_virtual_url) {
+       item->SetVirtualURL(context->GetUrl());
+     }
+-    item->SetURL(context->GetUrl());
+   }
+   self.navigationManagerImpl->CommitPendingItem(std::move(item));
+   if (context->IsLoadingHtmlString()) {
