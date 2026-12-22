@@ -93,6 +93,13 @@ static_library("browser") {
     "//base",
     "//brave/components/brave_shields/core/common/adblock",
   ]
+
+  if (is_android) {
+    deps += [
+      "//brave/components/resources:static_resources",
+      "//ui/base",
+    ]
+  }
 }
 
 source_set("unit_tests") {

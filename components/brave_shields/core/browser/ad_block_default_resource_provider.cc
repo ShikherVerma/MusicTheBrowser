@@ -12,10 +12,25 @@
 #include "base/task/thread_pool.h"
 #include "brave/components/brave_component_updater/browser/dat_file_util.h"
 #include "brave/components/brave_shields/core/browser/ad_block_component_installer.h"
+#include "build/build_config.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "components/grit/brave_components_resources.h"
+#include "ui/base/resource/resource_bundle.h"
+#endif  // BUILDFLAG(IS_ANDROID)
 
 namespace {
 
 constexpr char kAdBlockResourcesFilename[] = "resources.json";
+
+#if BUILDFLAG(IS_ANDROID)
+// Music Browser: the component with these scripts needs Brave's services key,
+// so it never arrives here. Without them the lists' script rules do nothing.
+std::string GetBundledResources() {
+  return ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+      IDR_FAIR_ADBLOCK_RESOURCES_JSON);
+}
+#endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace
 
@@ -75,6 +90,13 @@ void AdBlockDefaultResourceProvider::OnComponentReady(
 void AdBlockDefaultResourceProvider::LoadResources(
     base::OnceCallback<void(AdblockResourceStorageBox)> cb) {
   base::FilePath resources_path = GetResourcesPath();
+#if BUILDFLAG(IS_ANDROID)
+  auto read_resources =
+      resources_path.empty()
+          ? base::BindOnce(&GetBundledResources)
+          : base::BindOnce(&brave_component_updater::GetDATFileAsString,
+                           resources_path);
+#else
   if (resources_path.empty()) {
     // If the path is not ready yet, run the callback with empty resources to
     // avoid blocking filter data loads.
@@ -82,11 +104,12 @@ void AdBlockDefaultResourceProvider::LoadResources(
     std::move(cb).Run(std::move(empty_storage));
     return;
   }
+  auto read_resources = base::BindOnce(
+      &brave_component_updater::GetDATFileAsString, resources_path);
+#endif  // BUILDFLAG(IS_ANDROID)
 
   base::ThreadPool::PostTaskAndReplyWithResult(
-      FROM_HERE, {base::MayBlock()},
-      base::BindOnce(&brave_component_updater::GetDATFileAsString,
-                     resources_path),
+      FROM_HERE, {base::MayBlock()}, std::move(read_resources),
       base::BindOnce(
           [](base::OnceCallback<void(AdblockResourceStorageBox)> cb,
              const std::string& resources_json) {
