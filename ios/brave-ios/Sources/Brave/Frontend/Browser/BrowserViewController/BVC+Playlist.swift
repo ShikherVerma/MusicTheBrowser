@@ -331,9 +331,11 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
         completion: ((_ didAddItem: Bool) -> Void)?
       ) in
       PlaylistItem.addItem(item, folderUUID: folderUUID, cachedData: nil) {
-        // Music Browser: a successful new creation consumes one lifetime save.
+        // Fair Music Browser: a new song holds its free slot while its copy is made.
         let created = PlaylistItem.itemExists(uuid: item.tagId)
-        if !isUndoRemove { FairSaveCount.shared.finish(id: reservationID, created: created) }
+        if !isUndoRemove {
+          FairSaveCount.shared.finish(id: reservationID, itemID: created ? item.tagId : nil)
+        }
         guard let self, created else {
           completion?(false)
           return
@@ -407,7 +409,7 @@ extension BrowserViewController: PlaylistTabHelperDelegate {
             title: Strings.cancelButtonTitle,
             style: .cancel,
             handler: { _ in
-              if !isUndoRemove { FairSaveCount.shared.finish(id: reservationID, created: false) }
+              if !isUndoRemove { FairSaveCount.shared.finish(id: reservationID, itemID: nil) }
               completion?(false)
             }
           )

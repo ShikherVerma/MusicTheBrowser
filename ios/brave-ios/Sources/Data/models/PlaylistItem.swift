@@ -378,6 +378,13 @@ final public class PlaylistItem: NSManagedObject, CRUD, Identifiable {
     count() ?? 0
   }
 
+  /// Fair Music Browser: songs whose copy is on the phone (the free limit counts these). A song
+  /// without a copy holds nil or empty data.
+  public static func keptCount() -> Int {
+    count(predicate: NSPredicate(format: "cachedData != nil AND cachedData != %@", NSData()))
+      ?? 0
+  }
+
   public static func itemExists(pageSrc: String) -> Bool {
     if let count = PlaylistItem.count(predicate: NSPredicate(format: "pageSrc == %@", pageSrc)),
       count > 0

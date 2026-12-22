@@ -70,7 +70,7 @@ struct PlaylistSidebarListHeader: View {
   var selectedFolder: PlaylistFolder
   var onPlayAll: (Bool) -> Void
 
-  // Music Browser: show the lifetime count only near the free limit.
+  // Music Browser: show the free songs left only near the free limit.
   @ObservedObject private var saves = FairSaveCount.shared
   @ObservedObject private var unlock = FairUnlock.shared
   @ObservedObject private var status = FairLibraryStatus.shared

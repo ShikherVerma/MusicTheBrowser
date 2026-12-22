@@ -1,41 +1,64 @@
 // Copyright 2026 The Music Browser Authors. MPL-2.0.
 
 import Combine
+import CoreData
 import Data
 import Foundation
-import Preferences
-import Security
 
-// Music Browser: reservations keep concurrent detector callbacks within the limit.
-// Undo-remove is not a new save and does not reserve or consume a song.
+// Fair Music Browser: the free limit counts the songs kept in the library now (owner 22 Dec:
+// things people keep and reuse count what exists now). A song counts once its copy is on the
+// phone; failed, duplicate and "needs internet" rows don't, and deleting a song gives its slot
+// back. Songs whose copy is still being made hold their slot, and reservations keep concurrent
+// detector callbacks within the limit. Nothing already kept is ever removed or locked over the
+// limit: only new saves are refused. Undo-remove is not a new save and reserves nothing.
+// The lifetime counter of earlier builds (`Preferences.Playlist.savedSongCount` and its Keychain
+// copy) stays in storage untouched and gates nothing.
 public struct FairSaveBudget {
-  public private(set) var count: Int
+  /// Songs whose copy is on the phone now.
+  public private(set) var keptCount: Int
+  /// Saves whose add is in flight.
   private var pending: Set<String> = []
+  /// Added songs whose copy is still being made.
+  private var keeping: Set<String> = []
 
-  public init(count: Int) { self.count = max(0, count) }
+  public init(keptCount: Int) { self.keptCount = max(0, keptCount) }
 
   public mutating func reserve(id: String, limit: Int, unlocked: Bool) -> Bool {
-    guard !pending.contains(id), unlocked || count + pending.count < limit else { return false }
+    guard !pending.contains(id),
+      unlocked || keptCount + keeping.count + pending.count < limit
+    else { return false }
     pending.insert(id)
     return true
   }
 
-  public mutating func finish(id: String, created: Bool) {
+  /// The add for `id` finished. `keepingItemID` is the new song, whose copy now holds the slot;
+  /// nil when nothing was created.
+  public mutating func finish(id: String, keepingItemID: String?) {
     guard pending.remove(id) != nil else { return }
-    if created { count += 1 }
+    if let keepingItemID { keeping.insert(keepingItemID) }
+  }
+
+  /// A song's copy ended. A kept copy counts at once, before the library is counted again.
+  public mutating func copyEnded(itemID: String, kept: Bool) {
+    guard keeping.remove(itemID) != nil else { return }
+    if kept { keptCount += 1 }
+  }
+
+  /// The library was counted again (a copy finished, a song was deleted).
+  public mutating func libraryCounted(keptCount: Int) {
+    self.keptCount = max(0, keptCount)
   }
 
   public func containsPending(id: String) -> Bool { pending.contains(id) }
-  public var hasPendingSaves: Bool { !pending.isEmpty }
 }
 
 @MainActor
 public final class FairSaveCount: ObservableObject {
   public static let shared = FairSaveCount()
+  /// Songs kept in the library now: the number Settings, the unlock sheet and the library show.
   @Published public private(set) var count: Int
   private var budget: FairSaveBudget
-  private var hasReadKeychain = false
-  private let service = "com.shikherverma.musicbrowser.fair"
+  private var cancellables: Set<AnyCancellable> = []
 
   public var limit: Int {
     #if DEBUG
@@ -46,67 +69,45 @@ public final class FairSaveCount: ObservableObject {
   }
 
   private init() {
-    let initial = max(Preferences.Playlist.savedSongCount.value, PlaylistItem.count())
-    count = initial
-    budget = FairSaveBudget(count: initial)
-    reconcileKeychain()
-    Preferences.Playlist.savedSongCount.value = count
+    let kept = PlaylistItem.keptCount()
+    count = kept
+    budget = FairSaveBudget(keptCount: kept)
+    // Copies finish and songs are deleted on background contexts; count after each save.
+    NotificationCenter.default.publisher(for: .NSManagedObjectContextDidSave)
+      .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+      .sink { [weak self] _ in
+        MainActor.assumeIsolated { self?.countLibrary() }
+      }
+      .store(in: &cancellables)
+    PlaylistManager.shared.downloadStateChanged
+      .receive(on: RunLoop.main)
+      .sink { [weak self] change in
+        guard change.state != .inProgress else { return }
+        MainActor.assumeIsolated {
+          self?.budget.copyEnded(itemID: change.id, kept: change.state == .cached)
+          self?.publish()
+        }
+      }
+      .store(in: &cancellables)
   }
 
-  private var query: [String: Any] {
-    [kSecClass as String: kSecClassGenericPassword,
-     kSecAttrService as String: service,
-     kSecAttrAccount as String: "savedSongCount",
-     kSecAttrSynchronizable as String: false]
+  private func countLibrary() {
+    budget.libraryCounted(keptCount: PlaylistItem.keptCount())
+    publish()
   }
 
-  // Never overwrite the reinstall-proof copy until a read succeeded. A locked or
-  // unavailable Keychain leaves the local counter intact and is retried next save.
-  private func reconcileKeychain() {
-    guard !hasReadKeychain else { return }
-    var read = query
-    read[kSecReturnData as String] = true
-    read[kSecMatchLimit as String] = kSecMatchLimitOne
-    var result: CFTypeRef?
-    let status = SecItemCopyMatching(read as CFDictionary, &result)
-    if status == errSecSuccess {
-      guard let data = result as? Foundation.Data,
-        let string = String(data: data, encoding: .utf8), let stored = Int(string), stored >= 0
-      else { return }
-      count = max(count, stored)
-      // Reconciliation only runs before reservations are made.
-      budget = FairSaveBudget(count: count)
-    } else if status != errSecItemNotFound {
-      return
-    }
-    hasReadKeychain = true
-    persist()
-  }
-
-  private func persist() {
-    Preferences.Playlist.savedSongCount.value = count
-    guard hasReadKeychain else { return }
-    let attributes: [String: Any] = [
-      kSecValueData as String: Foundation.Data(String(count).utf8),
-      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-    ]
-    let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-    if status == errSecItemNotFound {
-      _ = SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil)
-    }
+  private func publish() {
+    if count != budget.keptCount { count = budget.keptCount }
   }
 
   public func reserve(id: String, unlocked: Bool) -> Bool {
-    // Retry a previously unavailable Keychain only when nothing is in flight.
-    if !hasReadKeychain && !budget.hasPendingSaves { reconcileKeychain() }
-    return budget.reserve(id: id, limit: limit, unlocked: unlocked)
+    budget.reserve(id: id, limit: limit, unlocked: unlocked)
   }
 
   public func isPending(id: String) -> Bool { budget.containsPending(id: id) }
 
-  public func finish(id: String, created: Bool) {
-    budget.finish(id: id, created: created)
-    count = budget.count
-    persist()
+  /// The add for reservation `id` finished; `itemID` is the song it created, if any.
+  public func finish(id: String, itemID: String?) {
+    budget.finish(id: id, keepingItemID: itemID)
   }
 }
