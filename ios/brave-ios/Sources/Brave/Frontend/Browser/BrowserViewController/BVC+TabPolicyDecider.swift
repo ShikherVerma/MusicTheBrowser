@@ -71,6 +71,8 @@ extension BrowserViewController: TabPolicyDecider {
     guard let requestURL = request.url else {
       return .cancel
     }
+    // Fair Music Browser: a page brought back by Back or Forward doesn't start sound by itself.
+    FairRestoredMediaHold.navigationRequested(tab, to: requestURL, info: requestInfo)
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
 
     // Handle internal:// urls

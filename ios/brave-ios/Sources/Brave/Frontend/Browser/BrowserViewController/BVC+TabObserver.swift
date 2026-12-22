@@ -35,6 +35,7 @@ extension BrowserViewController: TabObserver {
 
   public func tabDidStartNavigation(_ tab: some TabState) {
     tab.contentBlocker?.clearPageStats()
+    FairRestoredMediaHold.navigationDidStart(tab)
 
     let visibleURL = tab.visibleURL
 

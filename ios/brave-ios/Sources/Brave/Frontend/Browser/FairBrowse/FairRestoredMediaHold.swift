@@ -8,17 +8,28 @@ extension TabDataValues {
   private struct FairRestoredMediaHoldKey: TabDataKey {
     static var defaultValue: FairRestoredMediaHold?
   }
-  /// Fair Music Browser: set while a page brought back from the last session waits for the user.
+  /// Fair Music Browser: set while a page brought back from the last session, or by Back or
+  /// Forward, waits for the user.
   var fairRestoredMediaHold: FairRestoredMediaHold? {
     get { self[FairRestoredMediaHoldKey.self] }
     set { self[FairRestoredMediaHoldKey.self] = newValue }
   }
+
+  private struct FairBackForwardPageKey: TabDataKey {
+    static var defaultValue: URL?
+  }
+  /// Fair Music Browser: the page a Back or Forward goes to, until its navigation starts.
+  fileprivate var fairBackForwardPage: URL? {
+    get { self[FairBackForwardPageKey.self] }
+    set { self[FairBackForwardPageKey.self] = newValue }
+  }
 }
 
-/// Fair Music Browser: a page brought back from the last session doesn't start sound by itself;
-/// like a music app, the app reopens paused. The page's media is suspended until the user
-/// touches the page or the tab loads another page. Then whatever the page started on its own is
-/// paused, and the user's own play works as usual.
+/// Fair Music Browser: a page brought back from the last session, or by Back or Forward, doesn't
+/// start sound by itself; like a music app, the app reopens paused, and going back never takes
+/// over from Music. The page's media is suspended until the user touches the page or the tab
+/// loads another page. Then whatever the page started on its own is paused, and the user's own
+/// play works as usual.
 final class FairRestoredMediaHold: NSObject, TabObserver {
   private weak var tab: (any TabState)?
   /// The restored page. Another site ends the hold; the restored site may still rewrite its own
@@ -30,13 +41,28 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
   /// for media it plays later) until each one is resumed. The hold resumes as often as it suspended.
   private var suspensions = 0
   private let firstTouch = FirstTouchRecognizer(target: nil, action: nil)
+  private var isReleased = false
 
   /// Holds the media of `tab`, which is restoring the web page `page` (Home and other internal
-  /// pages play nothing, so they aren't held).
+  /// pages play nothing, so they aren't held). A hold still waiting ends first.
   static func hold(_ tab: some TabState, page: URL) {
-    guard tab.fairRestoredMediaHold == nil, ["http", "https"].contains(page.scheme ?? "")
-    else { return }
+    guard ["http", "https"].contains(page.scheme ?? "") else { return }
+    tab.fairRestoredMediaHold?.release()
     tab.fairRestoredMediaHold = FairRestoredMediaHold(tab: tab, page: page)
+  }
+
+  /// A main-frame navigation is asked for. Back and Forward are held once they start loading
+  /// a page (`navigationDidStart`); a step within the same page never starts loading, so the
+  /// page's song carries on.
+  static func navigationRequested(_ tab: some TabState, to page: URL, info: WebRequestInfo) {
+    guard info.isMainFrame else { return }
+    tab.fairBackForwardPage = info.navigationType == .backForward ? page : nil
+  }
+
+  static func navigationDidStart(_ tab: some TabState) {
+    guard let page = tab.fairBackForwardPage else { return }
+    tab.fairBackForwardPage = nil
+    hold(tab, page: page)
   }
 
   private init(tab: some TabState, page: URL) {
@@ -65,7 +91,8 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
   }
 
   private func release() {
-    guard let tab else { return }
+    guard !isReleased, let tab else { return }
+    isReleased = true
     tab.pauseAllMediaPlayback()
     for _ in 0..<suspensions {
       tab.setAllMediaPlaybackSuspended(false)
@@ -73,7 +100,9 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
     suspensions = 0
     firstTouch.view?.removeGestureRecognizer(firstTouch)
     tab.removeObserver(self)
-    tab.fairRestoredMediaHold = nil
+    if tab.fairRestoredMediaHold === self {
+      tab.fairRestoredMediaHold = nil
+    }
   }
 
   // MARK: - TabObserver
