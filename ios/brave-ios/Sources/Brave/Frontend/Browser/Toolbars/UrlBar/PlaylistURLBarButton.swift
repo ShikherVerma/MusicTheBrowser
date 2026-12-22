@@ -31,6 +31,20 @@ class PlaylistURLBarButton: UIButton {
   // Fair Music Browser v2: "Keeping" / "Kept" / "Not kept" in words, not a Playlist glyph.
   private let fairStatus = FairKeptStatusLabel()
 
+  /// Fair Music Browser: whether the status shows its words beside its sign
+  /// (`FairKeptStatusLabel.showsWords`).
+  var fairShowsStatusWords: Bool {
+    get { fairStatus.showsWords }
+    set {
+      guard newValue != fairStatus.showsWords else { return }
+      fairStatus.showsWords = newValue
+      invalidateIntrinsicContentSize()
+    }
+  }
+
+  /// Fair Music Browser: the room the status's words take, shown or not.
+  var fairStatusWordsWidth: CGFloat { fairStatus.wordsWidth }
+
   private func menuSwappingAction(
     title: String,
     image: UIImage?,

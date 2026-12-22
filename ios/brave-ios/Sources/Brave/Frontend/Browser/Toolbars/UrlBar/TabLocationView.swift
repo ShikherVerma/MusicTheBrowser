@@ -138,6 +138,9 @@ class TabLocationView: UIView {
     return configuration
   }
 
+  /// The reload button's width at the current text size (`updateForTraitCollection`).
+  private var reloadButtonWidth: CGFloat = 44
+
   /// Whether the last security configuration showed the "Not Secure" title beside its icon.
   private var isSecurityTitleShown = false
 
@@ -158,6 +161,26 @@ class TabLocationView: UIView {
     let roomWithLock =
       urlLayoutGuide.layoutFrame.width - (secureContentStateButton.isHidden ? lockWidth : 0)
     return roomWithLock >= ceil(urlDisplayLabel.intrinsicContentSize.width)
+  }
+
+  /// Fair Music Browser: the kept status shows its words ("Kept", "Not kept") only while the whole
+  /// address fits beside them (the same rule as "Not Secure"); otherwise its sign alone, so the
+  /// site's name isn't cut. The room is measured as if the words were shown, so the answer is the
+  /// same with the words shown or hidden.
+  private var isAddressWholeBesideStatusWords: Bool {
+    let wordsWidth = playlistButton.fairStatusWordsWidth
+    let roomWithWords =
+      urlLayoutGuide.layoutFrame.width - (playlistButton.fairShowsStatusWords ? 0 : wordsWidth)
+    return roomWithWords >= ceil(urlDisplayLabel.intrinsicContentSize.width)
+  }
+
+  /// Fair Music Browser: Reload shows only while the whole address fits beside it (the same rule as
+  /// the lock); Stop always shows while the page loads. The room is measured as if Reload were
+  /// shown.
+  private var isAddressWholeBesideReload: Bool {
+    let roomWithReload =
+      urlLayoutGuide.layoutFrame.width - (reloadButton.isHidden ? reloadButtonWidth : 0)
+    return roomWithReload >= ceil(urlDisplayLabel.intrinsicContentSize.width)
   }
 
   /// Whether a secure page shows its lock now.
@@ -273,6 +296,11 @@ class TabLocationView: UIView {
       {
         self.updateLeadingItem()
       }
+      let showsStatusWords = self.isAddressWholeBesideStatusWords
+      if self.playlistButton.fairShowsStatusWords != showsStatusWords {
+        self.playlistButton.fairShowsStatusWords = showsStatusWords
+      }
+      self.updateReloadButtonVisibility()
     }
 
     // Prevent the field from compressing the toolbar buttons on the 4S in landscape.
@@ -566,6 +594,7 @@ class TabLocationView: UIView {
       for: 44,
       compatibleWith: toolbarTraitCollection
     )
+    reloadButtonWidth = width
     reloadButton.snp.remakeConstraints {
       $0.width.equalTo(width)
     }
@@ -575,7 +604,8 @@ class TabLocationView: UIView {
   }
 
   private func updateReloadButtonVisibility() {
-    reloadButton.isHidden = url == nil || (isShowingKeptStatus && !loading)
+    reloadButton.isHidden =
+      url == nil || (!loading && (isShowingKeptStatus || !isAddressWholeBesideReload))
   }
 
   private func updateColors() {

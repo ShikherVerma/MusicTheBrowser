@@ -8,7 +8,8 @@ import UIKit
 
 // Fair Music Browser v2: the address field's lasting record of the page's song, in the slot
 // before reload (DESIGN 3.5, `09-states.png`): a neutral ring while keeping, a check and "Kept",
-// or a slashed circle and "Not kept". Words, not colour alone, once the outcome is known.
+// or a slashed circle and "Not kept". Words, not colour alone, once the outcome is known; where
+// the address needs their room the sign shows alone (`showsWords`).
 final class FairKeptStatusLabel: UIView {
   enum Status: Equatable {
     case keeping, kept, notKept
@@ -38,6 +39,23 @@ final class FairKeptStatusLabel: UIView {
     }
   }
 
+  /// The words beside the sign. The address field hides them when the whole address wouldn't
+  /// fit beside them (`TabLocationView`); the button's accessibility label still says them.
+  var showsWords = true {
+    didSet {
+      guard showsWords != oldValue else { return }
+      update()
+    }
+  }
+
+  /// The room the words take beside the sign, whether they show or not.
+  var wordsWidth: CGFloat {
+    guard let status, status != .keeping else { return 0 }
+    let text = status.title as NSString
+    return ceil(text.size(withAttributes: [.font: label.font as Any]).width) + stackSpacing
+  }
+
+  private let stackSpacing: CGFloat = 3
   private let ring = UIActivityIndicatorView(style: .medium)
   private let glyph = UIImageView()
   private let label = UILabel()
@@ -58,7 +76,7 @@ final class FairKeptStatusLabel: UIView {
     stack.axis = .horizontal
     stack.alignment = .center
     // Tight, so "music.youtube.com ✓ Kept" fits the round chip.
-    stack.spacing = 3
+    stack.spacing = stackSpacing
     stack.translatesAutoresizingMaskIntoConstraints = false
     addSubview(stack)
     NSLayoutConstraint.activate([
@@ -95,7 +113,7 @@ final class FairKeptStatusLabel: UIView {
     label.text = status?.title
     // Fair Music Browser v3: while keeping, the ring alone, so the address keeps its room (the
     // button's accessibility label still says "Keeping").
-    label.isHidden = status == .keeping
+    label.isHidden = status == .keeping || !showsWords
     // Fair Music Browser v3 "Sleeve": "✓ Kept" in the terracotta accent.
     label.textColor =
       status == .kept ? FairSleeveTheme.accentUIColor : UIColor(braveSystemName: .textSecondary)
