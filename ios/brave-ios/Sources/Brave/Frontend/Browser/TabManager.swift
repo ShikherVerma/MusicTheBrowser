@@ -1611,6 +1611,8 @@ class TabManager: NSObject {
   }
 
   func restoreTab(_ tab: some TabState) {
+    // Fair Music Browser: a page from the last session doesn't start sound by itself.
+    FairRestoredMediaHold.hold(tab)
     guard let sessionTab = SessionTab.from(tabId: tab.id) else {
       if let tabURL = tab.visibleURL {
         let request =

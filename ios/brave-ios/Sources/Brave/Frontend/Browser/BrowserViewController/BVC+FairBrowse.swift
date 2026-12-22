@@ -54,6 +54,10 @@ extension BrowserViewController {
 
   /// One audio source at a time (DESIGN 3.2): a page that starts playing pauses the library.
   func pageMediaDidStartPlaying(tab: any TabState) {
+    if let hold = tab.fairRestoredMediaHold {
+      hold.pageStartedPlaying()
+      return
+    }
     guard tab === tabManager.selectedTab else { return }
     fairBrowse.pageMediaDidStartPlaying()
   }
@@ -88,6 +92,7 @@ extension BrowserViewController {
 
   /// Music closed: the mini player in Browse follows the player model that survived, if any.
   func fairMusicDidClose() {
+    fairBrowse.musicDidClose()
     fairBrowse.refreshMiniPlayer()
     // Songs may have been deleted in Music: the record's label is the newest one left.
     FairMusicButtonModel.shared.refreshLabel()

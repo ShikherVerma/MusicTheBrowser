@@ -221,6 +221,10 @@ public class AnyTabState: TabState {
     await tab.requestMediaPlaybackState()
   }
 
+  public func setAllMediaPlaybackSuspended(_ suspended: Bool) {
+    tab.setAllMediaPlaybackSuspended(suspended)
+  }
+
   public func updateScripts() {
     tab.updateScripts()
   }

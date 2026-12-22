@@ -28,12 +28,15 @@ extension PlayerModel {
 /// above the address field in Browse. A turning record with the song's sleeve as its label, the
 /// title in serif, the artist, pause and next, and a terracotta line for the position. It draws
 /// nothing while `fairShowsMiniPlayer` is false. A tap on its body calls `onOpen` (Now Playing).
+/// In Music, while a page plays, it shows the page's song instead (`FairPagePlayback`): pause or
+/// play, and a tap on its body goes back to the page.
 public struct FairMiniPlayer: View {
   @ObservedObject var playerModel: PlayerModel
   private let inBrowse: Bool
   var onOpen: () -> Void
 
   @ObservedObject private var session = FairPlaybackSession.shared
+  @ObservedObject private var page = FairPagePlayback.shared
   @State private var currentTime: TimeInterval = 0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -49,7 +52,11 @@ public struct FairMiniPlayer: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      if playerModel.fairShowsMiniPlayer, !inBrowse || playerModel.isPlaying, let selectedItem {
+      if !inBrowse, let song = page.song {
+        bar(for: song)
+      } else if playerModel.fairShowsMiniPlayer, !inBrowse || playerModel.isPlaying,
+        let selectedItem
+      {
         bar(for: selectedItem)
       }
     }
@@ -72,48 +79,17 @@ public struct FairMiniPlayer: View {
   private func bar(for item: PlaylistItem) -> some View {
     let parts = FairTitle.split(item.name)
     return HStack(spacing: 12) {
-      Button(action: onOpen) {
-        HStack(spacing: 12) {
-          FairRecord(isSpinning: playerModel.isPlaying) {
-            FairItemSleeve(
-              title: parts.title,
-              assetURL: URL(string: item.mediaSrc),
-              pageURL: URL(string: item.pageSrc)
-            )
-          }
-          .frame(width: 46, height: 46)
-          VStack(alignment: .leading, spacing: 1) {
-            Text(parts.title)
-              .fairSerif(17)
-              .foregroundStyle(FairSleeveTheme.ink)
-              .lineLimit(1)
-            if !dynamicTypeSize.isAccessibilitySize, let line = subtitle(name: parts.name) {
-              Text(line)
-                .font(.subheadline)
-                .foregroundStyle(FairSleeveTheme.inkSecondary)
-                .lineLimit(1)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .contentShape(.rect)
-      }
-      .buttonStyle(.plain)
-      .accessibilityElement(children: .combine)
-      Button {
+      songButton(
+        title: parts.title,
+        subtitle: subtitle(name: parts.name),
+        isPlaying: playerModel.isPlaying,
+        assetURL: URL(string: item.mediaSrc),
+        pageURL: URL(string: item.pageSrc),
+        action: onOpen
+      )
+      playPauseButton(isPlaying: playerModel.isPlaying) {
         playerModel.isPlaying.toggle()
-      } label: {
-        Label(
-          playerModel.isPlaying
-            ? Strings.Playlist.accessibilityPause : Strings.Playlist.accessibilityPlay,
-          systemImage: playerModel.isPlaying ? "pause.fill" : "play.fill"
-        )
-        .labelStyle(.iconOnly)
-        .font(.system(size: 22))
-        .frame(width: 44, height: 48)
-        .contentShape(.rect)
       }
-      .accessibilityAddTraits(!playerModel.isPlaying ? .startsMediaSession : [])
       Button {
         Task { await playerModel.playNextItem() }
       } label: {
@@ -125,36 +101,7 @@ public struct FairMiniPlayer: View {
       }
       .disabled(!playerModel.canPlayNextItem)
     }
-    .buttonStyle(.plain)
-    .foregroundStyle(FairSleeveTheme.ink)
-    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .padding(.leading, 10)
-    .padding(.trailing, 8)
-    .frame(minHeight: 66)
-    .background(FairSleeveTheme.raised)
-    // The position: a terracotta line on the card's bottom edge, inset from the corners.
-    .overlay(alignment: .bottom) {
-      GeometryReader { proxy in
-        ZStack(alignment: .leading) {
-          Rectangle().fill(FairSleeveTheme.line)
-          Rectangle()
-            .fill(FairSleeveTheme.accent)
-            .frame(width: proxy.size.width * progressFraction)
-        }
-      }
-      .frame(height: 2)
-      .padding(.horizontal, 18)
-      .padding(.bottom, 1)
-      .accessibilityHidden(true)
-    }
-    .clipShape(.rect(cornerRadius: 18))
-    .overlay {
-      RoundedRectangle(cornerRadius: 18).strokeBorder(FairSleeveTheme.line, lineWidth: 1)
-    }
-    .shadow(color: Color(red: 0.16, green: 0.09, blue: 0.03).opacity(0.22), radius: 14, y: 10)
-    .padding(.horizontal, 10)
-    .padding(.top, 6)
-    .padding(.bottom, 8)
+    .modifier(MiniPlayerCard(progressFraction: progressFraction))
     .task(id: playerModel.isPlayerInForeground) {
       if !playerModel.isPlayerInForeground { return }
       currentTime = playerModel.currentTime
@@ -162,5 +109,118 @@ public struct FairMiniPlayer: View {
         currentTime = time
       }
     }
+  }
+
+  /// The page's song (`FairPagePlayback`): its sleeve, title and artist (or the site), pause or
+  /// play. A tap on the body shows the page.
+  private func bar(for song: FairPagePlayback.Song) -> some View {
+    let parts = FairTitle.split(song.name)
+    let artist = song.artist ?? parts.name
+    return HStack(spacing: 12) {
+      songButton(
+        title: parts.title,
+        subtitle: artist ?? song.pageURL?.host(),
+        isPlaying: song.isPlaying,
+        assetURL: song.mediaURL ?? song.pageURL,
+        pageURL: song.pageURL,
+        action: { page.showPage() }
+      )
+      playPauseButton(isPlaying: song.isPlaying) {
+        page.togglePlayback()
+      }
+    }
+    .padding(.trailing, 44)
+    .modifier(MiniPlayerCard(progressFraction: nil))
+  }
+
+  private func songButton(
+    title: String,
+    subtitle: String?,
+    isPlaying: Bool,
+    assetURL: URL?,
+    pageURL: URL?,
+    action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      HStack(spacing: 12) {
+        FairRecord(isSpinning: isPlaying) {
+          FairItemSleeve(title: title, assetURL: assetURL, pageURL: pageURL)
+        }
+        .frame(width: 46, height: 46)
+        VStack(alignment: .leading, spacing: 1) {
+          Text(title)
+            .fairSerif(17)
+            .foregroundStyle(FairSleeveTheme.ink)
+            .lineLimit(1)
+          if !dynamicTypeSize.isAccessibilitySize, let subtitle {
+            Text(subtitle)
+              .font(.subheadline)
+              .foregroundStyle(FairSleeveTheme.inkSecondary)
+              .lineLimit(1)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func playPauseButton(isPlaying: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Label(
+        isPlaying ? Strings.Playlist.accessibilityPause : Strings.Playlist.accessibilityPlay,
+        systemImage: isPlaying ? "pause.fill" : "play.fill"
+      )
+      .labelStyle(.iconOnly)
+      .font(.system(size: 22))
+      .frame(width: 44, height: 48)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(!isPlaying ? .startsMediaSession : [])
+  }
+}
+
+/// The mini player's floating card: paper, a hairline and a soft shadow, with the position as a
+/// terracotta line on its bottom edge when `progressFraction` is known.
+private struct MiniPlayerCard: ViewModifier {
+  var progressFraction: CGFloat?
+
+  func body(content: Content) -> some View {
+    content
+      .buttonStyle(.plain)
+      .foregroundStyle(FairSleeveTheme.ink)
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      .padding(.leading, 10)
+      .padding(.trailing, 8)
+      .frame(minHeight: 66)
+      .background(FairSleeveTheme.raised)
+      // The position: a terracotta line on the card's bottom edge, inset from the corners.
+      .overlay(alignment: .bottom) {
+        if let progressFraction {
+          GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+              Rectangle().fill(FairSleeveTheme.line)
+              Rectangle()
+                .fill(FairSleeveTheme.accent)
+                .frame(width: proxy.size.width * progressFraction)
+            }
+          }
+          .frame(height: 2)
+          .padding(.horizontal, 18)
+          .padding(.bottom, 1)
+          .accessibilityHidden(true)
+        }
+      }
+      .clipShape(.rect(cornerRadius: 18))
+      .overlay {
+        RoundedRectangle(cornerRadius: 18).strokeBorder(FairSleeveTheme.line, lineWidth: 1)
+      }
+      .shadow(color: Color(red: 0.16, green: 0.09, blue: 0.03).opacity(0.22), radius: 14, y: 10)
+      .padding(.horizontal, 10)
+      .padding(.top, 6)
+      .padding(.bottom, 8)
   }
 }

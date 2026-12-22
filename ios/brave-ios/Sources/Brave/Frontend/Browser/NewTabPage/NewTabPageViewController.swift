@@ -111,6 +111,8 @@ protocol NewTabPageDelegate: AnyObject {
   func openFairMusic(_ item: PlaylistInfo?)
   // Fair Music Browser v2: Home's "Showing … · Change" opens the Language screen.
   func openFairLanguage()
+  /// Fair Music Browser: Home's "Play a free sample song".
+  func playFairSampleSong()
   func navigateToInput(_ input: String, inNewTab: Bool, switchingToPrivateMode: Bool)
   func handleTopSiteAction(action: TopSiteAction)
   func brandedImageCalloutActioned(_ state: BrandedImageCalloutState)
@@ -219,6 +221,9 @@ class NewTabPageViewController: UIViewController {
           },
           openLanguage: { [weak self] in
             self?.delegate?.openFairLanguage()
+          },
+          playSample: { [weak self] in
+            self?.delegate?.playFairSampleSong()
           }
         )
       ),

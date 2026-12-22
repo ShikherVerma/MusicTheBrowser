@@ -8,10 +8,12 @@ import Data
 import DesignSystem
 import Playlist
 import PlaylistUI
+import Preferences
 import Strings
 import SwiftUI
 import UIKit
 import Web
+import WebKit
 
 /// Fair Music Browser v2: why the page's song isn't kept (the address field's "Not kept").
 enum FairNotKeptReason: Equatable {
@@ -61,9 +63,16 @@ final class FairBrowseController {
   private var miniPlayerHost: UIHostingController<FairMiniPlayer>?
   private let musicButton = FairMusicButtonModel.shared
   private weak var miniPlayerModel: PlayerModel?
-  /// A page started playing, so the library paused and the mini player hides until Music is
-  /// next opened (DESIGN 3.2).
+  /// A page started playing, so the library paused and the mini player hides until the library
+  /// plays again (DESIGN 3.2).
   private var isMiniPlayerYieldedToPage = false
+  /// While Music is open: follows the page's song for Music's mini player (`FairPagePlayback`).
+  private var pagePlaybackTask: Task<Void, Never>?
+  /// The page's media is suspended by Music's mini player's pause (a real pause once Music
+  /// closes).
+  private var isPageSuspendedFromMusic = false
+  /// The free sample song plays once its page has loaded (the Home button says "Play").
+  private var playsSampleWhenLoaded = false
 
   init() {
     dock = FairBrowseDock()
@@ -102,6 +111,23 @@ final class FairBrowseController {
     // Home and the page re-inset when the dock grows or shrinks (UX r2).
     dock.onHeightChange = { [weak browser] in
       browser?.view.setNeedsLayout()
+    }
+    // Music's mini player shows and controls the page's song (`FairPagePlayback`).
+    let pagePlayback = FairPagePlayback.shared
+    pagePlayback.onTogglePlayback = { [weak self] in
+      self?.togglePagePlaybackFromMusic()
+    }
+    pagePlayback.onShowPage = { [weak self] in
+      guard let music = self?.browser?.presentedViewController as? PlaylistHostingController
+      else { return }
+      music.dismiss(animated: true)
+    }
+    pagePlayback.onLibraryWillPlay = { [weak self] in
+      self?.libraryWillPlay()
+    }
+    // A library from before the first-kept toast existed has nothing left to teach.
+    if PlaylistItem.count() > 0 {
+      Preferences.FairBrowse.didShowFirstKeptToast.value = true
     }
 
     PlaylistManager.shared.downloadProgressUpdated
@@ -224,7 +250,8 @@ final class FairBrowseController {
         // Teach the first save once. Subsequent saves must not move the
         // page's controls or take a tap meant for the next song.
         pendingKeptBadges += 1
-        if FairSaveCount.shared.count == 1 {
+        if !Preferences.FairBrowse.didShowFirstKeptToast.value {
+          Preferences.FairBrowse.didShowFirstKeptToast.value = true
           dock.toast.show(.kept(item))
         } else {
           if case .keeping(let shown, _) = dock.toast.model.kind, shown.tagId == id {
@@ -418,28 +445,183 @@ final class FairBrowseController {
     refreshMiniPlayer()
   }
 
-  /// The one rating ask (DESIGN 4.8): between songs, when a page's kept song ends.
+  /// The one rating ask (DESIGN 4.8): after a page's kept song ends, once nothing plays any
+  /// more. A page that goes straight on to its next song is still mid-listening, so the ask
+  /// waits for a later song's end.
   func pageSongEnded() {
-    FairReviewPrompt.askAfterPageSongEnded(
-      keptSongs: FairSaveCount.shared.count,
-      isSheetPresented: browser?.presentedViewController != nil
-    )
+    guard let tab = browser?.tabManager.selectedTab else { return }
+    Task { @MainActor [weak self] in
+      try? await Task.sleep(for: .seconds(4))
+      guard let self, let browser = self.browser, browser.tabManager.selectedTab === tab,
+        await tab.requestMediaPlaybackState() != .playing,
+        PlaylistCoordinator.shared.playerModel?.isPlaying != true
+      else { return }
+      FairReviewPrompt.askAfterPageSongEnded(
+        keptSongs: FairSaveCount.shared.count,
+        isSheetPresented: browser.presentedViewController != nil
+      )
+    }
   }
 
-  /// One audio source at a time (DESIGN 3.2): starting the library pauses the page.
+  /// Opening Music never stops what plays (the page keeps playing and Music's mini player shows
+  /// it). A song is handed to Music only when the page isn't playing it.
   private func openMusic(_ item: PlaylistInfo?) {
-    browser?.tabManager.selectedTab?.pauseAllMediaPlayback()
-    browser?.openFairMusic(item)
+    guard let item, let tab = browser?.tabManager.selectedTab else {
+      browser?.openFairMusic(nil)
+      return
+    }
+    Task { @MainActor [weak self] in
+      let isPagePlaying = await tab.requestMediaPlaybackState() == .playing
+      self?.browser?.openFairMusic(isPagePlaying ? nil : item)
+    }
   }
 
   /// Opening Music answers "was it kept?": the toast goes and the badge clears.
   func musicWillOpen() {
-    // Music pauses the page (`PlaylistCoordinator.getPlaylistController`), so the library may
-    // take the audio back and the mini player can return when Music closes (DESIGN 3.2).
-    isMiniPlayerYieldedToPage = false
     pendingKeptBadges = 0
     UserDefaults.standard.set(0, forKey: FairModeStrings.unseenKeptCountKey)
     dock.toast.hide(animated: false)
+    followPagePlaybackForMusic()
+  }
+
+  /// Music closed: a song paused from Music's mini player is paused on the page.
+  func musicDidClose() {
+    pagePlaybackTask?.cancel()
+    pagePlaybackTask = nil
+    FairPagePlayback.shared.update(nil)
+    if isPageSuspendedFromMusic, let tab = browser?.tabManager.selectedTab {
+      tab.pauseAllMediaPlayback()
+      tab.setAllMediaPlaybackSuspended(false)
+    }
+    isPageSuspendedFromMusic = false
+  }
+
+  /// While Music is open, publishes the page's song each second for Music's mini player: what
+  /// the page plays (or Music paused), named by the page's Media Session, else its kept item,
+  /// else its title.
+  private func followPagePlaybackForMusic() {
+    pagePlaybackTask?.cancel()
+    pagePlaybackTask = Task { @MainActor [weak self] in
+      while !Task.isCancelled {
+        await self?.publishPageSong()
+        try? await Task.sleep(for: .seconds(1))
+      }
+    }
+  }
+
+  private func publishPageSong() async {
+    guard let tab = browser?.tabManager.selectedTab else {
+      FairPagePlayback.shared.update(nil)
+      return
+    }
+    let state = await tab.requestMediaPlaybackState()
+    let isPlaying = state == .playing
+    // A page whose media never sounded (a muted preview) isn't playing a song.
+    guard tab.playlist?.hasHeardMedia == true,
+      isPlaying || (state == .suspended && isPageSuspendedFromMusic)
+    else {
+      FairPagePlayback.shared.update(nil)
+      return
+    }
+    let session =
+      try? await tab.callAsyncJavaScript(
+        """
+        const m = navigator.mediaSession && navigator.mediaSession.metadata;
+        return m ? [String(m.title || ''), String(m.artist || '')] : null;
+        """,
+        arguments: [:],
+        in: nil,
+        contentWorld: .defaultClient
+      ) as? [String]
+    let pageURL = tab.visibleURL
+    let item = tab.playlistItem
+    let sessionTitle = session?.first?.trimmingCharacters(in: .whitespaces) ?? ""
+    let sessionArtist = session?.last?.trimmingCharacters(in: .whitespaces) ?? ""
+    let name: String
+    let artist: String?
+    if !sessionTitle.isEmpty {
+      name = sessionTitle
+      artist = sessionArtist.isEmpty ? nil : sessionArtist
+    } else if let item, !item.name.isEmpty {
+      name = item.name
+      artist = nil
+    } else {
+      name = tab.title ?? pageURL?.host() ?? ""
+      artist = nil
+    }
+    let watchPage = PlaylistInfo.watchPage(pageURL) ?? tab.playlist?.embeddedWatchPage
+    FairPagePlayback.shared.update(
+      .init(
+        name: name,
+        artist: artist,
+        pageURL: watchPage.flatMap(URL.init(string:)) ?? pageURL,
+        mediaURL: item.flatMap { URL(string: $0.src) },
+        isPlaying: isPlaying
+      )
+    )
+  }
+
+  /// Music's mini player's pause and play for the page's song. Pausing suspends the page's media,
+  /// so play resumes the same media where it was.
+  private func togglePagePlaybackFromMusic() {
+    guard let tab = browser?.tabManager.selectedTab else { return }
+    isPageSuspendedFromMusic.toggle()
+    tab.setAllMediaPlaybackSuspended(isPageSuspendedFromMusic)
+    Task { @MainActor [weak self] in await self?.publishPageSong() }
+  }
+
+  /// One audio source at a time (DESIGN 3.2): the library starting a song pauses the page, and
+  /// the mini player in Browse follows the library again.
+  private func libraryWillPlay() {
+    if let tab = browser?.tabManager.selectedTab {
+      tab.pauseAllMediaPlayback()
+      if isPageSuspendedFromMusic {
+        tab.setAllMediaPlaybackSuspended(false)
+      }
+    }
+    isPageSuspendedFromMusic = false
+    FairPagePlayback.shared.update(nil)
+    if isMiniPlayerYieldedToPage {
+      isMiniPlayerYieldedToPage = false
+      refreshMiniPlayer()
+    }
+  }
+
+  // MARK: - Sample song
+
+  /// Home's "Play a free sample song": opens the sample page and plays its song once loaded.
+  func playSampleSong() {
+    playsSampleWhenLoaded = true
+    browser?.navigateToInput(
+      Self.samplePageURL.absoluteString,
+      inNewTab: false,
+      switchingToPrivateMode: false
+    )
+  }
+
+  /// Called when the selected tab finished loading a page. On the sample page, after the Play
+  /// button, plays its first song (waiting up to 15 s for the page's player to get it).
+  func pageDidFinishLoading(_ tab: some TabState) {
+    guard playsSampleWhenLoaded else { return }
+    playsSampleWhenLoaded = false
+    guard let url = tab.visibleURL, url.host() == Self.samplePageURL.host(),
+      url.path() == Self.samplePageURL.path()
+    else { return }
+    Task { @MainActor in
+      _ = try? await tab.callAsyncJavaScript(
+        """
+        for (let i = 0; i < 60; i++) {
+          const media = [...document.querySelectorAll('audio,video')].find(m => m.currentSrc || m.src);
+          if (media) { await media.play().catch(() => {}); return true; }
+          await new Promise(resolve => setTimeout(resolve, 250));
+        }
+        return false;
+        """,
+        arguments: [:],
+        in: nil,
+        contentWorld: .defaultClient
+      )
+    }
   }
 
   private var isMusicShowing: Bool {
@@ -453,6 +635,16 @@ final class FairBrowseController {
     let defaults = UserDefaults.standard
     let unseen = defaults.integer(forKey: FairModeStrings.unseenKeptCountKey)
     defaults.set(unseen + pendingKeptBadges, forKey: FairModeStrings.unseenKeptCountKey)
+  }
+}
+
+extension Preferences {
+  final class FairBrowse {
+    /// The toast that teaches the first kept song ("Kept in Music") has been shown.
+    static let didShowFirstKeptToast = Option<Bool>(
+      key: "fair.browse.didShowFirstKeptToast",
+      default: false
+    )
   }
 }
 

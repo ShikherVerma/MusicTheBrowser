@@ -272,6 +272,9 @@ public protocol TabState: AnyObject {
   func pauseAllMediaPlayback()
   /// Requests the playback status of media in the web view.
   func requestMediaPlaybackState() async -> MediaPlaybackState
+  /// Suspends or resumes all media playback in the web view; suspended media resumes where it
+  /// was, and media that starts while suspended waits.
+  func setAllMediaPlaybackSuspended(_ suspended: Bool)
 
   // MARK: - Chromium specific
   func updateScripts()

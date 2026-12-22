@@ -27,6 +27,8 @@ final class FairHomeSectionProvider: NSObject, NTPObservableSectionProvider, NSF
     var navigate: (String) -> Void
     /// Opens the Language screen ("Showing … · Change").
     var openLanguage: () -> Void
+    /// Opens the free sample song's page and plays it.
+    var playSample: () -> Void
   }
 
   var sectionDidChange: (() -> Void)?
@@ -267,7 +269,7 @@ private struct FairHomeView: View {
   /// First run's one filled button: plays our CC0 sample so "Kept in Music" shows within seconds.
   private var sampleButton: some View {
     Button {
-      actions.navigate(FairBrowseController.samplePageURL.absoluteString)
+      actions.playSample()
     } label: {
       HStack(spacing: 32) {
         Text(Strings.FairBrowse.homeSample)

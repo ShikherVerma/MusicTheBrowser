@@ -2840,6 +2840,10 @@ extension BrowserViewController: NewTabPageDelegate {
     openPlaylist(tab: nil, item: item)
   }
 
+  func playFairSampleSong() {
+    fairBrowse.playSampleSong()
+  }
+
   // Fair Music Browser v2: the Language screen as its own sheet, from Home.
   func openFairLanguage() {
     let controller = UIHostingController(rootView: NavigationStack { FairLanguageView() })

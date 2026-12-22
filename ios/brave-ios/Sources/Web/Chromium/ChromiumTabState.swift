@@ -567,6 +567,10 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView?.internalWebView?.pauseAllMediaPlayback()
   }
 
+  func setAllMediaPlaybackSuspended(_ suspended: Bool) {
+    webView?.internalWebView?.setAllMediaPlaybackSuspended(suspended)
+  }
+
   func requestMediaPlaybackState() async -> MediaPlaybackState {
     let state = await webView?.internalWebView?.requestMediaPlaybackState() ?? .none
     return switch state {

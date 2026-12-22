@@ -102,13 +102,8 @@ public class PlaylistCoordinator: NSObject {
     initialItem: PlaylistInfo?,
     initialItemPlaybackOffset: Double
   ) -> UIViewController {
-
-    // If background playback is enabled (on iPhone), tabs will continue to play media
-    // Even if another controller is presented and even when PIP is enabled in playlist.
-    // Therefore we need to stop the page/tab from playing when using playlist.
-    // On iPad, media will continue to play with or without the background play setting.
-    tab?.pauseAllMediaPlayback()
-
+    // Fair Music Browser: opening Music never stops the page's song; Music's mini player shows
+    // it (`FairPagePlayback`), and the page pauses only when the library starts playing.
     let mediaStreamer = PlaylistMediaStreamer(
       playerView: browserController!.view,
       webLoaderFactory: LivePlaylistWebLoaderFactory(profile: profile)

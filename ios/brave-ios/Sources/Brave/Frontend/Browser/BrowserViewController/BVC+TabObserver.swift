@@ -172,6 +172,10 @@ extension BrowserViewController: TabObserver {
     }
 
     recordFinishedPageLoadP3A()
+
+    if tab === tabManager.selectedTab {
+      fairBrowse.pageDidFinishLoading(tab)
+    }
   }
 
   public func tab(_ tab: some TabState, didFailNavigationWithError error: any Error) {
