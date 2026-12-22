@@ -848,9 +848,12 @@ window.__firefox__.includeOnce("Playlist", function($) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
     const features = [setupWatchPage, setupWatchPromotions];
-    // An embedded player gets the same ad-free player data as the mobile watch page.
-    if (embedHost) features.push(setupPlayerResponses);
-    else if (location.hostname !== 'www.youtube.com') features.push(setupPlayerResponses, setupWatchRetry);
+    // An embedded player keeps its own player data: without its ad schedule it can wait
+    // for a break that never comes and never load the song. Its marked breaks are muted
+    // and skipped instead.
+    if (!embedHost && location.hostname !== 'www.youtube.com') {
+      features.push(setupPlayerResponses, setupWatchRetry);
+    }
     for (const setup of features) {
       try { setup(); } catch { /* Keep the page's native behavior. */ }
     }
