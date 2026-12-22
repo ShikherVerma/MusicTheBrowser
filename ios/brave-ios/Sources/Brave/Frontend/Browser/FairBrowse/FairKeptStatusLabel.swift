@@ -7,9 +7,10 @@ import Strings
 import UIKit
 
 // Fair Music Browser v2: the address field's lasting record of the page's song, in the slot
-// before reload (DESIGN 3.5, `09-states.png`): a neutral ring while keeping, a check and "Kept",
-// or a slashed circle and "Not kept". Words, not colour alone, once the outcome is known; where
-// the address needs their room the sign shows alone (`showsWords`).
+// before reload (DESIGN 3.5, `09-states.png`): a neutral ring while keeping, a check when kept, or
+// a slashed circle when not kept. The sign shows alone at every width, so the site's name keeps
+// its room (fair-qa round 5); the button's accessibility label says "Keeping", "Kept" or
+// "Not kept".
 final class FairKeptStatusLabel: UIView {
   enum Status: Equatable {
     case keeping, kept, notKept
@@ -39,26 +40,8 @@ final class FairKeptStatusLabel: UIView {
     }
   }
 
-  /// The words beside the sign. The address field hides them when the whole address wouldn't
-  /// fit beside them (`TabLocationView`); the button's accessibility label still says them.
-  var showsWords = true {
-    didSet {
-      guard showsWords != oldValue else { return }
-      update()
-    }
-  }
-
-  /// The room the words take beside the sign, whether they show or not.
-  var wordsWidth: CGFloat {
-    guard let status, status != .keeping else { return 0 }
-    let text = status.title as NSString
-    return ceil(text.size(withAttributes: [.font: label.font as Any]).width) + stackSpacing
-  }
-
-  private let stackSpacing: CGFloat = 3
   private let ring = UIActivityIndicatorView(style: .medium)
   private let glyph = UIImageView()
-  private let label = UILabel()
 
   override init(frame: CGRect) {
     super.init(frame: frame)
@@ -68,15 +51,10 @@ final class FairKeptStatusLabel: UIView {
     ring.hidesWhenStopped = true
     ring.color = UIColor(braveSystemName: .textSecondary)
     glyph.contentMode = .scaleAspectFit
-    label.textColor = UIColor(braveSystemName: .textSecondary)
-    label.adjustsFontForContentSizeCategory = false
-    label.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-    let stack = UIStackView(arrangedSubviews: [ring, glyph, label])
+    let stack = UIStackView(arrangedSubviews: [ring, glyph])
     stack.axis = .horizontal
     stack.alignment = .center
-    // Tight, so "music.youtube.com ✓ Kept" fits the round chip.
-    stack.spacing = stackSpacing
     stack.translatesAutoresizingMaskIntoConstraints = false
     addSubview(stack)
     NSLayoutConstraint.activate([
@@ -86,37 +64,19 @@ final class FairKeptStatusLabel: UIView {
       stack.bottomAnchor.constraint(equalTo: bottomAnchor),
       glyph.widthAnchor.constraint(equalToConstant: 16),
       glyph.heightAnchor.constraint(equalToConstant: 16),
+      // As wide as the glyph, so the address doesn't move when keeping ends.
+      ring.widthAnchor.constraint(equalToConstant: 16),
+      ring.heightAnchor.constraint(equalToConstant: 16),
     ])
 
-    updateFont()
     update()
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
-      (self: FairKeptStatusLabel, _: UITraitCollection) in
-      self.updateFont()
-    }
   }
 
   @available(*, unavailable)
   required init?(coder: NSCoder) { fatalError() }
 
-  private func updateFont() {
-    // The field's text caps where Brave caps the address field.
-    label.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(
-      for: .systemFont(ofSize: FairType.bodyCompact01.size),
-      maximumPointSize: 22,
-      compatibleWith: traitCollection
-    )
-  }
-
   private func update() {
     isHidden = status == nil
-    label.text = status?.title
-    // Fair Music Browser v3: while keeping, the ring alone, so the address keeps its room (the
-    // button's accessibility label still says "Keeping").
-    label.isHidden = status == .keeping || !showsWords
-    // Fair Music Browser v3 "Sleeve": "✓ Kept" in the terracotta accent.
-    label.textColor =
-      status == .kept ? FairSleeveTheme.accentUIColor : UIColor(braveSystemName: .textSecondary)
     switch status {
     case .keeping:
       glyph.isHidden = true

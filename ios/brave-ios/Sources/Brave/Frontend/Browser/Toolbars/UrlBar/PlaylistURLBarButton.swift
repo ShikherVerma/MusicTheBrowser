@@ -28,22 +28,9 @@ class PlaylistURLBarButton: UIButton {
   }
 
   var menuActionHandler: ((MenuAction) -> Void)?
-  // Fair Music Browser v2: "Keeping" / "Kept" / "Not kept" in words, not a Playlist glyph.
+  // Fair Music Browser v2: the Keeping / Kept / Not kept sign, not a Playlist glyph; VoiceOver
+  // says the words (`accessibilityLabel`).
   private let fairStatus = FairKeptStatusLabel()
-
-  /// Fair Music Browser: whether the status shows its words beside its sign
-  /// (`FairKeptStatusLabel.showsWords`).
-  var fairShowsStatusWords: Bool {
-    get { fairStatus.showsWords }
-    set {
-      guard newValue != fairStatus.showsWords else { return }
-      fairStatus.showsWords = newValue
-      invalidateIntrinsicContentSize()
-    }
-  }
-
-  /// Fair Music Browser: the room the status's words take, shown or not.
-  var fairStatusWordsWidth: CGFloat { fairStatus.wordsWidth }
 
   private func menuSwappingAction(
     title: String,
@@ -222,7 +209,8 @@ class PlaylistURLBarButton: UIButton {
   override var intrinsicContentSize: CGSize {
     guard fairStatus.status != nil else { return super.intrinsicContentSize }
     let size = fairStatus.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
-    return CGSize(width: size.width + 12, height: max(size.height, 44))
+    // The sign and its 4 pt on each side (the constraints in `init`).
+    return CGSize(width: size.width + 8, height: max(size.height, 44))
   }
 
   private func updateForTraitCollection() {

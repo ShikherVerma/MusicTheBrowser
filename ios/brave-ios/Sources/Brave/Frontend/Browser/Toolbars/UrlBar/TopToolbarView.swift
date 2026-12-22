@@ -527,10 +527,9 @@ class TopToolbarView: UIView, ToolbarProtocol {
       locationView.translationState = translationState
     }
     let playlistButtonState = toolbarState.playlistButtonState
-    if locationView.playlistButton.buttonState != playlistButtonState {
-      locationView.playlistButton.buttonState = playlistButtonState
+    if locationView.playlistButtonState != playlistButtonState {
+      locationView.playlistButtonState = playlistButtonState
     }
-    locationView.isShowingKeptStatus = FairKeptStatusLabel.Status(playlistButtonState) != nil
     let walletButtonState = toolbarState.walletButtonState
     if locationView.walletButton.buttonState != walletButtonState {
       locationView.walletButton.buttonState = walletButtonState

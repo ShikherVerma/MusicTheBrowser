@@ -48,7 +48,6 @@ class TabLocationView: UIView {
 
   var url: URL? {
     didSet {
-      updateLeadingItem()
       updateURLBarWithText()
       setNeedsUpdateConstraints()
     }
@@ -56,24 +55,23 @@ class TabLocationView: UIView {
 
   var secureContentState: SecureContentState = .unknown {
     didSet {
-      updateLeadingItem()
+      updateShownItems()
     }
   }
 
-  /// Fair Music Browser v3: a secure page's lock and the reload button step aside while the field
-  /// shows the song's kept status, so the host and "✓ Kept" fit a 393 pt wide phone too (Sleeve
-  /// A1). Warnings always show, and so does Stop while the page loads.
-  var isShowingKeptStatus = false {
-    didSet {
-      guard isShowingKeptStatus != oldValue else { return }
-      updateLeadingItem()
-      updateReloadButtonVisibility()
+  /// Fair Music Browser: the page song's status (`PlaylistURLBarButton`). While it shows, a secure
+  /// page's lock and Reload step aside (`FairAddressBarItems`).
+  var playlistButtonState: PlaylistURLBarButton.State {
+    get { playlistButton.buttonState }
+    set {
+      playlistButton.buttonState = newValue
+      updateShownItems()
     }
   }
 
   var loading: Bool = false {
     didSet {
-      updateReloadButtonVisibility()
+      updateShownItems()
       if loading {
         reloadButton.setImage(UIImage(braveSystemNamed: "leo.close"), for: .normal)
         reloadButton.accessibilityLabel = Strings.tabToolbarStopButtonAccessibilityLabel
@@ -85,6 +83,10 @@ class TabLocationView: UIView {
   }
 
   private var secureContentStateButtonConfiguration: UIButton.Configuration {
+    securityConfiguration(showsWords: shownItems.showsSecurityWords)
+  }
+
+  private func securityConfiguration(showsWords: Bool) -> UIButton.Configuration {
     let clampedTraitCollection = traitCollection.clampingSizeCategory(maximum: .accessibilityLarge)
     var configuration = UIButton.Configuration.plain()
     configuration.preferredSymbolConfigurationForImage = .init(
@@ -94,23 +96,17 @@ class TabLocationView: UIView {
     configuration.buttonSize = .small
     configuration.imagePadding = 4
     // A bit extra on the leading edge for visual spacing
-    configuration.contentInsets = .init(top: 0, leading: 0, bottom: 0, trailing: 8)
-
-    let titleFont = UIFont.preferredFont(
-      forTextStyle: .subheadline,
-      compatibleWith: clampedTraitCollection
+    configuration.contentInsets = .init(
+      top: 0,
+      leading: TabLocationViewUX.spacing,
+      bottom: 0,
+      trailing: TabLocationViewUX.spacing
     )
-    var title = AttributedString(Strings.tabToolbarNotSecureTitle)
-    title.font = titleFont
-    let titleWidth =
-      (Strings.tabToolbarNotSecureTitle as NSString).size(withAttributes: [.font: titleFont]).width
-      + configuration.imagePadding
 
-    // Hide the title with mixed content due to a WebKit bug (https://bugs.webkit.org/show_bug.cgi?id=258711)
-    // which fails to update `hasOnlySecureContent` even when promoting all http content.
-    let isTitleVisible =
-      !traitCollection.preferredContentSizeCategory.isAccessibilityCategory && bounds.width > 250
-      && secureContentState != .mixedContent && isAddressWholeBeside(securityTitleWidth: titleWidth)
+    var title = AttributedString(Strings.tabToolbarNotSecureTitle)
+    title.font = securityWordsFont
+    // Fair Music Browser: whether "Not Secure" shows is decided by `FairAddressBarItems`.
+    let isTitleVisible = showsWords
 
     switch secureContentState {
     case .localhost:
@@ -134,88 +130,76 @@ class TabLocationView: UIView {
       configuration.baseForegroundColor = UIColor(braveSystemName: .iconDefault)
       configuration.image = UIImage(braveSystemNamed: "leo.info.filled")
     }
-    isSecurityTitleShown = configuration.attributedTitle != nil
     return configuration
+  }
+
+  private var securityWordsFont: UIFont {
+    .preferredFont(
+      forTextStyle: .subheadline,
+      compatibleWith: traitCollection.clampingSizeCategory(maximum: .accessibilityLarge)
+    )
   }
 
   /// The reload button's width at the current text size (`updateForTraitCollection`).
   private var reloadButtonWidth: CGFloat = 44
 
-  /// Whether the last security configuration showed the "Not Secure" title beside its icon.
-  private var isSecurityTitleShown = false
+  /// Fair Music Browser: what the bar shows now (`FairAddressBarItems`).
+  private var shownItems = FairAddressBarItems(
+    showsSecuritySign: false,
+    showsSecurityWords: false,
+    showsReloadOrStop: false
+  )
 
-  /// Fair Music Browser: the "Not Secure" title shows only while the whole address still fits
-  /// beside it; otherwise the warning icon shows alone. The room is measured as if the title were
-  /// shown, so the answer is the same with the title shown or hidden.
-  private func isAddressWholeBeside(securityTitleWidth: CGFloat) -> Bool {
-    let roomWithTitle =
-      urlLayoutGuide.layoutFrame.width - (isSecurityTitleShown ? 0 : securityTitleWidth)
-    return roomWithTitle >= ceil(urlDisplayLabel.intrinsicContentSize.width)
-  }
+  /// The bar width `shownItems` was decided for.
+  private var shownItemsBarWidth: CGFloat = 0
 
-  /// Fair Music Browser: a secure page's lock shows only while the whole address fits beside it
-  /// (the same rule as "Not Secure"); otherwise the address keeps its first letters. The room is
-  /// measured as if the lock were shown, so the answer is the same with the lock shown or hidden.
-  private var isAddressWholeBesideLock: Bool {
-    let lockWidth = secureContentStateButton.intrinsicContentSize.width
-    let roomWithLock =
-      urlLayoutGuide.layoutFrame.width - (secureContentStateButton.isHidden ? lockWidth : 0)
-    return roomWithLock >= ceil(urlDisplayLabel.intrinsicContentSize.width)
-  }
+  /// Sizes the security sign without touching the shown button.
+  private let securitySizingButton = UIButton(configuration: .plain())
 
-  /// Fair Music Browser: the kept status shows its words ("Kept", "Not kept") only while the whole
-  /// address fits beside them (the same rule as "Not Secure"); otherwise its sign alone, so the
-  /// site's name isn't cut. The room is measured as if the words were shown, so the answer is the
-  /// same with the words shown or hidden.
-  private var isAddressWholeBesideStatusWords: Bool {
-    let wordsWidth = playlistButton.fairStatusWordsWidth
-    let roomWithWords =
-      urlLayoutGuide.layoutFrame.width - (playlistButton.fairShowsStatusWords ? 0 : wordsWidth)
-    return roomWithWords >= ceil(urlDisplayLabel.intrinsicContentSize.width)
-  }
-
-  /// Fair Music Browser: Reload shows only while the whole address fits beside it (the same rule as
-  /// the lock); Stop always shows while the page loads. The room is measured as if Reload were
-  /// shown.
-  private var isAddressWholeBesideReload: Bool {
-    let roomWithReload =
-      urlLayoutGuide.layoutFrame.width - (reloadButton.isHidden ? reloadButtonWidth : 0)
-    return roomWithReload >= ceil(urlDisplayLabel.intrinsicContentSize.width)
-  }
-
-  /// Whether a secure page shows its lock now.
-  private var showsSecureLock: Bool {
-    if case .secure = secureContentState, url?.scheme == "https", !isShowingKeptStatus {
-      return isAddressWholeBesideLock
+  /// Fair Music Browser: decides what the bar shows from its inputs (`FairAddressBarItems`) and
+  /// applies it. Called when an input changes: the address, the page's security, loading or song
+  /// state, the text size, or the bar's width. Never measures the laid-out bar.
+  private func updateShownItems() {
+    securitySizingButton.configuration = securityConfiguration(showsWords: false)
+    let wordsWidth =
+      ceil(
+        (Strings.tabToolbarNotSecureTitle as NSString)
+          .size(withAttributes: [.font: securityWordsFont]).width
+      ) + (securitySizingButton.configuration?.imagePadding ?? 0)
+    let inputs = FairAddressBarItems.Inputs(
+      hasAddress: url != nil,
+      securityState: secureContentState,
+      isHTTPS: url?.scheme == "https",
+      isLoading: loading,
+      hasKeptStatus: FairKeptStatusLabel.Status(playlistButton.buttonState) != nil,
+      allowsSecurityWords: !traitCollection.preferredContentSizeCategory.isAccessibilityCategory,
+      addressWidth: urlDisplayLabel.isHidden ? 0 : ceil(urlDisplayLabel.intrinsicContentSize.width),
+      barWidth: shownItemsBarWidth,
+      leadingInset: TabLocationViewUX.spacing,
+      securitySignWidth: ceil(securitySizingButton.intrinsicContentSize.width),
+      securityWordsWidth: wordsWidth,
+      reloadWidth: reloadButtonWidth,
+      statusWidth: playlistButton.buttonState == .none
+        ? 0 : ceil(playlistButton.intrinsicContentSize.width)
+    )
+    let items = FairAddressBarItems.make(inputs)
+    shownItems = items
+    let configuration = secureContentStateButtonConfiguration
+    if secureContentStateButton.configuration != configuration {
+      secureContentStateButton.configuration = configuration
     }
-    return false
+    // Fair Music Browser: the field shows only the security sign, the host, the kept status and
+    // Reload (UX gate 2): no reader mode or translate.
+    setHidden(readerModeButton, true)
+    setHidden(translateButton, true)
+    setHidden(secureContentStateButton, !items.showsSecuritySign)
+    setHidden(reloadButton, !items.showsReloadOrStop)
   }
 
-  private func updateLeadingItem() {
-    // Measured before the items hide: the lock's room depends on whether it shows now.
-    let showsLock = showsSecureLock
-    // Hide all items
-    leadingItemStackView.arrangedSubviews.forEach {
-      $0.isHidden = true
+  private func setHidden(_ view: UIView, _ isHidden: Bool) {
+    if view.isHidden != isHidden {
+      view.isHidden = isHidden
     }
-
-    if !secureContentState.shouldDisplayWarning {
-      // Consider reader mode
-      secureContentStateButton.configuration = secureContentStateButtonConfiguration
-      if showsLock {
-        secureContentStateButton.isHidden = false
-      }
-      // Fair Music Browser: the field shows only the lock, the host and the kept status (UX gate 2).
-      readerModeButton.isHidden = true
-
-      // Consider brave translate
-      translateButton.isHidden = true
-      return
-    }
-
-    // Display security status
-    secureContentStateButton.configuration = secureContentStateButtonConfiguration
-    secureContentStateButton.isHidden = false
   }
 
   deinit {
@@ -227,7 +211,7 @@ class TabLocationView: UIView {
       return readerModeButton.readerModeState
     }
     set(newReaderModeState) {
-      defer { updateLeadingItem() }
+      defer { updateShownItems() }
       if newReaderModeState != self.readerModeButton.readerModeState {
         let wasHidden = leadingItemView == nil
         self.readerModeButton.readerModeState = newReaderModeState
@@ -258,7 +242,7 @@ class TabLocationView: UIView {
       return translateButton.translateState
     }
     set(state) {
-      defer { updateLeadingItem() }
+      defer { updateShownItems() }
       if state != self.translateButton.translateState {
         let wasHidden = leadingItemView == nil
         self.translateButton.translateState = state
@@ -286,23 +270,6 @@ class TabLocationView: UIView {
 
   lazy var urlDisplayLabel: UILabel = {
     let urlDisplayLabel = DisplayURLLabel()
-    // The "Not Secure" title and the lock depend on the room the address gets
-    // (`isAddressWholeBeside`, `isAddressWholeBesideLock`).
-    urlDisplayLabel.onLayout = { [weak self] in
-      guard let self else { return }
-      self.secureContentStateButton.setNeedsUpdateConfiguration()
-      if !self.secureContentState.shouldDisplayWarning,
-        self.secureContentStateButton.isHidden == self.showsSecureLock
-      {
-        self.updateLeadingItem()
-      }
-      let showsStatusWords = self.isAddressWholeBesideStatusWords
-      if self.playlistButton.fairShowsStatusWords != showsStatusWords {
-        self.playlistButton.fairShowsStatusWords = showsStatusWords
-      }
-      self.updateReloadButtonVisibility()
-    }
-
     // Prevent the field from compressing the toolbar buttons on the 4S in landscape.
     urlDisplayLabel.setContentCompressionResistancePriority(
       UILayoutPriority(rawValue: 250),
@@ -474,13 +441,16 @@ class TabLocationView: UIView {
     }
 
     urlDisplayLabel.snp.makeConstraints {
-      $0.center.equalToSuperview().priority(.low)
+      // Centred only while the whole name still fits: weaker than the label's own width (250).
+      $0.centerX.equalToSuperview().priority(249)
+      $0.centerY.equalToSuperview().priority(.low)
       $0.leading.greaterThanOrEqualTo(urlLayoutGuide)
       $0.trailing.lessThanOrEqualTo(urlLayoutGuide)
     }
 
     leadingItemStackView.snp.makeConstraints {
-      $0.leading.equalToSuperview().offset(TabLocationViewUX.spacing * 2)
+      // The security sign adds its own space before it; without one a long name gets that room.
+      $0.leading.equalToSuperview().offset(TabLocationViewUX.spacing)
       $0.top.bottom.equalToSuperview()
     }
 
@@ -490,7 +460,7 @@ class TabLocationView: UIView {
     }
 
     urlLayoutGuide.snp.makeConstraints {
-      $0.leading.greaterThanOrEqualTo(TabLocationViewUX.spacing * 2)
+      $0.leading.greaterThanOrEqualTo(TabLocationViewUX.spacing)
       $0.leading.equalTo(leadingItemStackView.snp.trailing).priority(.medium)
       $0.trailing.equalTo(trailingTabOptionsStackView.snp.leading)
       $0.top.bottom.equalTo(self)
@@ -558,9 +528,14 @@ class TabLocationView: UIView {
   }
 
   override func layoutSubviews() {
+    // The bar's width is an input of what it shows. The toolbar gives it, whatever the bar shows,
+    // so this decides once per new width, before the subviews are laid out.
+    if bounds.width != shownItemsBarWidth {
+      shownItemsBarWidth = bounds.width
+      updateShownItems()
+    }
     super.layoutSubviews()
 
-    secureContentStateButton.setNeedsUpdateConfiguration()
     let progressBarInset = contentView.bounds.height / 2
     if progressBarInset != appliedProgressBarInset {
       appliedProgressBarInset = progressBarInset
@@ -601,11 +576,7 @@ class TabLocationView: UIView {
     voiceSearchButton.snp.remakeConstraints {
       $0.width.equalTo(width)
     }
-  }
-
-  private func updateReloadButtonVisibility() {
-    reloadButton.isHidden =
-      url == nil || (!loading && (isShowingKeptStatus || !isAddressWholeBesideReload))
+    updateShownItems()
   }
 
   private func updateColors() {
@@ -698,7 +669,6 @@ class TabLocationView: UIView {
       urlDisplayLabel.text = ""
     }
 
-    updateReloadButtonVisibility()
     voiceSearchButton.isHidden = (url != nil) || !speechRecognizer.isVoiceSearchAvailable
     placeholderLabel.isHidden = url != nil
     urlDisplayLabel.isHidden = url == nil
@@ -710,6 +680,7 @@ class TabLocationView: UIView {
       placeholderLabel.isHidden = false
       urlDisplayLabel.isHidden = true
     }
+    updateShownItems()
   }
 
   /// Fair Music Browser v2: "Open a result and press play" in place of the host at AX3+ sizes,
