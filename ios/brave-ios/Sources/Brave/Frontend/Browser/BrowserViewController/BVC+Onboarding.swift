@@ -6,7 +6,6 @@
 import BraveCore
 import BraveShields
 import BraveUI
-import BraveVPN
 import Onboarding
 import Preferences
 import Shared
@@ -26,7 +25,6 @@ extension BrowserViewController {
 
   func showNTPOnboarding() {
     Preferences.AppState.shouldDeferPromotedPurchase.value = false
-    iapObserver.savedPromotedProduct = nil
 
     if !isSearchContainerVisible,
       tabManager.selectedTab?.visibleURL?.displayURL == nil,
@@ -37,15 +35,6 @@ extension BrowserViewController {
         showPrivacyReportsOnboardingIfNeeded()
       }
     }
-  }
-
-  private func triggerPromotedInAppPurchase(product: Product?) {
-    guard let product else {
-      return
-    }
-
-    navigationHelper.openVPNBuyScreen(iapObserver: iapObserver)
-    BraveVPN.activatePaymentTypeForStoredPromotion(product: product)
   }
 
   private func showPrivacyReportsOnboardingIfNeeded() {

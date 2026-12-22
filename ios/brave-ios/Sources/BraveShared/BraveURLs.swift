@@ -19,31 +19,6 @@ extension URL {
     public static let termsOfUse = URL(string: "https://www.brave.com/terms_of_use")!
     public static let privacyFeatures = URL(string: "https://brave.com/privacy-features/")!
     public static let support = URL(string: "https://support.brave.app")!
-    public static let braveVPNFaq = URL(
-      string: "https://support.brave.app/hc/en-us/articles/360045045952"
-    )!
-    public static let braveVPNLinkReceiptProd = URL(
-      string:
-        "https://account.brave.com/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
-    )!
-    public static let braveVPNLinkReceiptStaging = URL(
-      string:
-        "https://account.bravesoftware.com/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
-    )!
-    public static let braveVPNLinkReceiptDev = URL(
-      string:
-        "https://account.brave.software/?intent=connect-receipt&product=vpn&mtm_campaign=linking-ios"
-    )!
-    public static let braveVPNRefreshCredentials = URL(
-      string:
-        "https://account.brave.com/?intent=recover&product=vpn&ux=mobile&mtm_campaign=refresh-ios"
-    )!
-    public static let braveVPNCheckoutURL = URL(
-      string: "https://account.brave.com/?intent=checkout&product=vpn&mtm_campaign=iap-ios"
-    )!
-    public static let braveVPNLearnMoreURL = URL(
-      string: "https://brave.com/firewall-vpn/"
-    )!
     public static let safeBrowsingHelp = URL(
       string: "https://support.brave.app/hc/en-us/articles/15222663599629-Safe-Browsing-in-Brave"
     )!

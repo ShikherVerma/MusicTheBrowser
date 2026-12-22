@@ -29,7 +29,6 @@ var package = Package(
     .library(name: "BraveWidgetsModels", targets: ["BraveWidgetsModels"]),
     .library(name: "Strings", targets: ["Strings"]),
     .library(name: "BraveStrings", targets: ["BraveStrings"]),
-    .library(name: "BraveVPN", targets: ["BraveVPN"]),
     .library(name: "BraveNews", targets: ["BraveNews"]),
     .library(name: "AIChat", targets: ["AIChat"]),
     .library(name: "BraveStore", targets: ["BraveStore"]),
@@ -67,7 +66,6 @@ var package = Package(
     .package(url: "https://github.com/apple/swift-algorithms", from: "1.0.0"),
     .package(url: "https://github.com/devxoul/Then", from: "2.7.0"),
     .package(name: "Swift-BigInt", path: "../third_party/swift-bigint"),
-    .package(url: "https://github.com/GuardianFirewall/GuardianConnect", exact: "2.1.1"),
     .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "0.6.0"),
     .package(
       url: "https://github.com/venmo/Static",
@@ -94,7 +92,6 @@ var package = Package(
         "Then",
         "BrowserIntentsModels",
         "BraveWidgetsModels",
-        "BraveVPN",
         "BraveNews",
         "AIChat",
         "BraveStore",
@@ -262,7 +259,7 @@ var package = Package(
     .target(
       name: "Growth",
       dependencies: [
-        "BraveVPN", "Shared", "BraveShared", "Strings", "SnapKit", "CertificateUtilities",
+        "BraveUI", "Shared", "BraveShared", "Strings", "SnapKit", "CertificateUtilities",
         .product(name: "OrderedCollections", package: "swift-collections"),
       ],
       plugins: ["LoggerPlugin"]
@@ -388,22 +385,6 @@ var package = Package(
     ),
     .target(name: "TestHelpers", dependencies: ["Data", "BraveShared"]),
     .target(
-      name: "BraveVPN",
-      dependencies: [
-        "BraveCore",
-        "BraveStore",
-        "BraveStrings",
-        "SnapKit",
-        "Then",
-        "Data",
-        "GuardianConnect",
-        "BraveUI",
-        .product(name: "Lottie", package: "lottie-spm"),
-      ],
-      resources: [.copy("Resources/vpncheckmark.json")],
-      plugins: ["LoggerPlugin"]
-    ),
-    .target(
       name: "BraveNews",
       dependencies: [
         "BraveCore",
@@ -519,10 +500,6 @@ var package = Package(
       dependencies: ["BraveShared", "Preferences"]
     ),
     .testTarget(
-      name: "BraveVPNTests",
-      dependencies: ["BraveVPN", "BraveShared", "GuardianConnect"]
-    ),
-    .testTarget(
       name: "BraveWalletTests",
       dependencies: [
         "BraveWallet",
@@ -562,7 +539,7 @@ var package = Package(
     .testTarget(name: "PrivateCDNTests", dependencies: ["PrivateCDN"]),
     .testTarget(
       name: "GrowthTests",
-      dependencies: ["Growth", "Shared", "BraveShared", "BraveVPN"]
+      dependencies: ["Growth", "Shared", "BraveShared"]
     ),
     .target(
       name: "PlaylistUI",
@@ -581,8 +558,8 @@ var package = Package(
     .target(
       name: "BrowserMenu",
       dependencies: [
-        "DesignSystem", "BraveUI", "Preferences", "Strings", "BraveStrings", "BraveVPN",
-        "GuardianConnect", "BraveWallet", "BraveShields",
+        "DesignSystem", "BraveUI", "Preferences", "Strings", "BraveStrings",
+        "BraveWallet", "BraveShields",
       ]
     ),
     .target(

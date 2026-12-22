@@ -46,13 +46,7 @@ class BraveSkusAccountLink {
 
   @MainActor
   static func injectLocalStorage(tab: some TabState) async {
-    if let vpnSubscriptionProductId = Preferences.VPN.subscriptionProductId.value,
-      let product = BraveStoreProduct(rawValue: vpnSubscriptionProductId)
-    {
-      await BraveSkusAccountLink.injectLocalStorage(tab: tab, product: product)
-    }
-
-    // Fair Music Browser: 2.5.19. No Leo subscription receipt is ever injected.
+    // Fair Music Browser: 2.5.19. No VPN or Leo subscription receipt is ever injected.
 
     if let originSubscriptionProductId = Preferences.BraveOrigin.purchaseProductId.value,
       let product = BraveStoreProduct(rawValue: originSubscriptionProductId)

@@ -102,7 +102,8 @@ public enum NavigationPath: Equatable {
   private static func handleDeepLink(_ link: DeepLink, with bvc: BrowserViewController) {
     switch link {
     case .vpnCrossPlatformPromo:
-      bvc.presentVPNInAppEventCallout()
+      // Fair Music Browser: no VPN; the deep link does nothing.
+      break
     case .braveLeo:
       // Fair Music Browser: 2.5.19. Leo is not part of this app; the deep link does nothing.
       break
