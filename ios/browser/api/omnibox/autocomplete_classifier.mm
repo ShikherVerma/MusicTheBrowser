@@ -93,7 +93,11 @@ BraveIOSAutocompleteMatchType BraveTypeFromMatchType(
 + (BraveIOSAutocompleteMatch*)classify:(NSString*)text {
   std::vector<ProfileIOS*> profiles =
       GetApplicationContext()->GetProfileManager()->GetLoadedProfiles();
-  ProfileIOS* last_used_profile = profiles.at(0);
+  // A link can reach the app while it launches, before the profile is loaded.
+  if (profiles.empty()) {
+    return nil;
+  }
+  ProfileIOS* last_used_profile = profiles.front();
 
   AutocompleteClassifier* classifier =
       ios::AutocompleteClassifierFactory::GetForProfile(last_used_profile);
