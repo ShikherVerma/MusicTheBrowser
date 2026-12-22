@@ -814,6 +814,86 @@ window.__firefox__.includeOnce("Playlist", function($) {
     document.addEventListener('volumechange', useAudiblePlayer, true);
   }
 
+  // Fair Music Browser: a tap on something whose own target is one video's watch page (a link, or
+  // a result that names the page as its address) opens that page, as a link does, instead of a
+  // player overlaid on the page. The watch page handles the video's ads; a player embedded in
+  // another page can only mute them. Anything else, or anything unexpected, is left to the page.
+  function setupWatchLinks() {
+    if (window !== window.top || playerHost) return;
+    function videoID(value) {
+      if (typeof value !== 'string' || !/^https?:\/\/[^/]*youtu/i.test(value)) return null;
+      try {
+        const url = new URL(value);
+        const host = url.hostname.replace(/^(?:www|m|music)\./, '');
+        const id = host === 'youtube.com' && url.pathname === '/watch' ? url.searchParams.get('v')
+          : host === 'youtu.be' ? url.pathname.slice(1) : null;
+        return /^[\w-]{11}$/.test(id ?? '') ? id : null;
+      } catch {
+        return null;
+      }
+    }
+    window.addEventListener('click', event => {
+      try {
+        if (!event.isTrusted || event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey) return;
+        // The nearest element that names a target decides: the tapped one or a close ancestor.
+        for (let node = event.target, depth = 0; node instanceof Element && depth < 6;
+             node = node.parentElement, depth++) {
+          const targets = new Map();
+          for (const value of [node.href, ...[...node.attributes].map(({value}) => value)]) {
+            const id = videoID(typeof value === 'string' ? value : null);
+            if (id && !targets.has(id)) targets.set(id, value);
+          }
+          if (!targets.size) {
+            // A link to anywhere else is the page's own.
+            if (node.hasAttribute('href')) return;
+            continue;
+          }
+          // One video only: a card that leads to several is left to the page.
+          for (const link of node.querySelectorAll('a[href]')) {
+            const id = videoID(link.href);
+            if (id && !targets.has(id)) targets.set(id, link.href);
+          }
+          if (targets.size !== 1) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          location.assign([...targets.values()][0]);
+          return;
+        }
+      } catch { /* The page's own handling. */ }
+    }, true);
+  }
+
+  // Fair Music Browser: a page that starts its song muted (it may not start sound without a tap)
+  // is heard from the user's first unmute. Early in the song that unmute starts the song from
+  // 0:00, as pressing play would. Not after a seek, with a start time in the address, on a live
+  // stream, on a feed's preview (a player site's page other than a watch page), or for media
+  // that was ever audible.
+  function setupStartOnFirstUnmute() {
+    const rewindBeforeSeconds = 20;
+    const started = new WeakMap();
+    const onFeed = () => playerHost && !watchID();
+    const hasStartTime = () => /[?&#](?:t|start|time_continue)=/.test(location.href);
+    document.addEventListener('loadstart', ({target}) => started.delete(target), true);
+    document.addEventListener('playing', ({target}) => {
+      if (target instanceof HTMLMediaElement && !started.has(target)) {
+        started.set(target, { canRewind: !isAudible(target) });
+      }
+    }, true);
+    document.addEventListener('seeking', ({target}) => {
+      const state = started.get(target);
+      if (state) state.canRewind = false;
+    }, true);
+    document.addEventListener('volumechange', ({target}) => {
+      const state = started.get(target);
+      if (!state || !isAudible(target)) return;
+      const rewind = state.canRewind && target.currentTime < rewindBeforeSeconds &&
+        Number.isFinite(target.duration) && !onFeed() && !hasStartTime();
+      state.canRewind = false;
+      if (rewind) target.currentTime = 0;
+    }, true);
+  }
+
   // The lock screen and Control Center show ±seconds instead of Previous/Next
   // when a page offers both. A music browser prefers the track buttons, so
   // seek handlers only apply while no track handler is set. Any site.
@@ -844,6 +924,8 @@ window.__firefox__.includeOnce("Playlist", function($) {
   setupTagNode();
   setupPlaybackReporter();
   try { preferTrackButtons(); } catch { /* Media Session is optional. */ }
+  try { setupWatchLinks(); } catch { /* The page's own handling. */ }
+  try { setupStartOnFirstUnmute(); } catch { /* Playback is unchanged. */ }
   if (playerHost) {
     // Run the standards-based reporter first. A read-only page hook or missing
     // API must not disable playback, saving or the other optional features.
