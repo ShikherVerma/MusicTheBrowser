@@ -76,9 +76,11 @@ final class FairLibraryStatus: ObservableObject {
     updateOffscreenKeepingCount()
   }
 
-  /// Reads the cache state of songs not seen yet this session.
+  /// Reads the cache state of songs not seen yet this session, and again of songs last read
+  /// without a copy: a copy that finished just before the read can still look missing there.
   func load(_ items: [PlaylistItem]) async {
-    for uuid in items.compactMap(\.uuid) where cacheStates[uuid] == nil {
+    for uuid in items.compactMap(\.uuid)
+    where cacheStates[uuid] == nil || (cacheStates[uuid] == .invalid && !failedIDs.contains(uuid)) {
       cacheStates[uuid] = await PlaylistManager.shared.cacheState(for: uuid)
     }
     updateOffscreenKeepingCount()

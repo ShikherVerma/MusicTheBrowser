@@ -378,6 +378,17 @@ final public class PlaylistItem: NSManagedObject, CRUD, Identifiable {
     count() ?? 0
   }
 
+  /// Fair Music Browser: the song's length as stored, read without registering the item in the
+  /// view context (a download that finishes right after must not meet a stale copy of it there).
+  public static func storedDuration(uuid: String) -> TimeInterval? {
+    let request = NSFetchRequest<NSDictionary>(entityName: "PlaylistItem")
+    request.predicate = NSPredicate(format: "uuid == %@", uuid)
+    request.propertiesToFetch = ["duration"]
+    request.resultType = .dictionaryResultType
+    request.fetchLimit = 1
+    return (try? DataController.viewContext.fetch(request))?.first?["duration"] as? TimeInterval
+  }
+
   /// Fair Music Browser: songs whose copy is on the phone (the free limit counts these). A song
   /// without a copy holds nil or empty data.
   public static func keptCount() -> Int {

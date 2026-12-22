@@ -67,7 +67,7 @@ public enum FairKeptCopy {
 
   /// Reads the file at `url`. A file AVFoundation can't read is given the benefit of the doubt.
   static func isTheSong(at url: URL, itemID: String) async -> Bool {
-    let declared = await MainActor.run { PlaylistItem.getItem(uuid: itemID)?.duration ?? 0 }
+    let declared = await MainActor.run { PlaylistItem.storedDuration(uuid: itemID) ?? 0 }
     let asset = AVURLAsset(url: url)
     guard let (tracks, duration) = try? await asset.load(.tracks, .duration) else { return true }
     return isTheSong(
