@@ -671,14 +671,16 @@ private class PlaylistHLSDownloadManager: NSObject, AVAssetDownloadDelegate {
                 uuid: asset.id,
                 pageSrc: asset.pageSrc,
                 cachedData: cachedData
-              )
-              self.delegate?.onDownloadStateChanged(
-                streamDownloader: self,
-                id: asset.id,
-                state: .cached,
-                displayName: nil,
-                error: nil
-              )
+              ) {
+                // Fair Music Browser: said once the copy can be read, so the player finds it.
+                self.delegate?.onDownloadStateChanged(
+                  streamDownloader: self,
+                  id: asset.id,
+                  state: .cached,
+                  displayName: nil,
+                  error: nil
+                )
+              }
             }
           } catch {
             Logger.module.error("Failed to create bookmarkData for download URL.")
@@ -988,14 +990,16 @@ private class PlaylistFileDownloadManager: NSObject, URLSessionDownloadDelegate 
                 uuid: asset.id,
                 pageSrc: asset.pageSrc,
                 cachedData: cachedData
-              )
-              self.delegate?.onDownloadStateChanged(
-                streamDownloader: self,
-                id: asset.id,
-                state: .cached,
-                displayName: nil,
-                error: nil
-              )
+              ) {
+                // Fair Music Browser: said once the copy can be read, so the player finds it.
+                self.delegate?.onDownloadStateChanged(
+                  streamDownloader: self,
+                  id: asset.id,
+                  state: .cached,
+                  displayName: nil,
+                  error: nil
+                )
+              }
             }
           } catch {
             Logger.module.error("Failed to create bookmarkData for download URL.")
@@ -1221,14 +1225,20 @@ private class PlaylistDataDownloadManager: NSObject, URLSessionDataDelegate {
         do {
           let cachedData = try path.bookmarkData()
           await MainActor.run {
-            PlaylistItem.updateCache(uuid: asset.id, pageSrc: asset.pageSrc, cachedData: cachedData)
-            self.delegate?.onDownloadStateChanged(
-              streamDownloader: self,
-              id: asset.id,
-              state: .cached,
-              displayName: nil,
-              error: nil
-            )
+            PlaylistItem.updateCache(
+              uuid: asset.id,
+              pageSrc: asset.pageSrc,
+              cachedData: cachedData
+            ) {
+              // Fair Music Browser: said once the copy can be read, so the player finds it.
+              self.delegate?.onDownloadStateChanged(
+                streamDownloader: self,
+                id: asset.id,
+                state: .cached,
+                displayName: nil,
+                error: nil
+              )
+            }
           }
         } catch {
           Logger.module.error("Failed to create bookmarkData for download URL.")

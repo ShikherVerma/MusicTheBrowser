@@ -188,6 +188,18 @@ public final class PlayerModel: ObservableObject {
       }
       return
     }
+    if isStreaming {
+      Task { @MainActor in
+        let request = preparationID
+        if await !playOnFromSavedCopy(), request == preparationID { startPlaying() }
+      }
+      return
+    }
+    startPlaying()
+  }
+
+  /// Plays the player's current item.
+  private func startPlaying() {
     if case .seconds(let duration) = duration, currentTime == duration {
       player.seek(to: .zero)
     }
@@ -764,9 +776,32 @@ public final class PlayerModel: ObservableObject {
         await seek(to: initialOffset, accurately: true)
       }
       if playImmediately, request == preparationID {
-        play()
+        startPlaying()
       }
     }
+  }
+
+  /// Fair Music Browser: the player's current item comes from the web, not from the song's copy.
+  private var isStreaming: Bool {
+    guard let asset = player.currentItem?.asset as? AVURLAsset else { return false }
+    return !asset.url.isFileURL
+  }
+
+  /// Fair Music Browser: a song opened while it was still being kept plays from the web, and a
+  /// stream can stop for good. Once the song's copy is on the phone, it goes on from the copy,
+  /// where it was. Returns false when there is no copy to go on from.
+  @MainActor private func playOnFromSavedCopy() async -> Bool {
+    let request = preparationID
+    guard isStreaming, let item = selectedItem, playerItemID == item.id,
+      let cachedData = item.cachedData,
+      await PlaylistItem.resolvingCachedData(cachedData) != nil,
+      request == preparationID, item.id == selectedItemID
+    else { return false }
+    await prepareToPlaySelectedItem(
+      initialOffset: currentTime > 0 ? currentTime : nil,
+      playImmediately: true
+    )
+    return true
   }
 
   private func itemDurationForAssetDuration(_ duration: CMTime) -> ItemDuration {
@@ -957,6 +992,11 @@ public final class PlayerModel: ObservableObject {
             !self.isPlaying,
             !self.isLoadingStreamingURL
           else { return }
+          // Fair Music Browser: a song waiting for its stream was playing, so it plays on.
+          if self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate {
+            _ = await self.playOnFromSavedCopy()
+            return
+          }
           // Resume from where the user paused (if anywhere) rather than from the persisted
           // `lastPlayedOffset`, which may be stale until the next background/persist trigger.
           let resumeOffset = self.currentTime
@@ -975,8 +1015,12 @@ public final class PlayerModel: ObservableObject {
       objectWillChangeSubscriber(on: player, for: keyPath)
     }
     let timeControlStatusObservable = player.observe(\.timeControlStatus, options: [.new]) {
-      [weak self] _, _ in
+      [weak self] player, _ in
+      let isWaiting = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
       Task { @MainActor in
+        if isWaiting {
+          _ = await self?.playOnFromSavedCopy()
+        }
         await self?.updateSystemPlayer()
       }
     }

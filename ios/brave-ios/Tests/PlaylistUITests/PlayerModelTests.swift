@@ -5,12 +5,14 @@
 
 import AVFoundation
 import Foundation
-import Playlist
+import Network
 import Preferences
 import TestHelpers
+import UIKit
 import XCTest
 
 @testable import Data
+@testable import Playlist
 @testable import PlaylistUI
 
 class PlayerModelTests: CoreDataTestCase {
@@ -706,6 +708,147 @@ class PlayerModelTests: CoreDataTestCase {
     XCTAssertEqual(Preferences.Playlist.repeatMode.value, PlayerModel.RepeatMode.all.rawValue)
   }
 
+  // MARK: - Fair Music Browser: a song opened while it is still being kept
+
+  /// The saved copy of the server's song.
+  private func copyData() throws -> Data {
+    let file = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).wav")
+    try StallingMediaServer.song.write(to: file)
+    addTeardownBlock { try? FileManager.default.removeItem(at: file) }
+    return try file.bookmarkData()
+  }
+
+  @MainActor private func isPlayingTheCopy(_ playerModel: PlayerModel) -> Bool {
+    (playerModel.playerForTesting.currentItem?.asset as? AVURLAsset)?.url.isFileURL == true
+      && playerModel.isPlaying
+  }
+
+  @MainActor private func wait(
+    _ playerModel: PlayerModel,
+    for what: String,
+    seconds: TimeInterval = 15,
+    until condition: () -> Bool
+  ) async throws {
+    let end = Date.now + seconds
+    while !condition() {
+      guard Date.now < end else {
+        let player = playerModel.playerForTesting
+        return XCTFail(
+          """
+          Timed out waiting for \(what): timeControlStatus \(player.timeControlStatus.rawValue), \
+          rate \(player.rate), item status \(player.currentItem?.status.rawValue ?? -1), \
+          at \(playerModel.currentTime), \(String(describing: player.currentItem?.error))
+          """
+        )
+      }
+      try await Task.sleep(for: .milliseconds(50))
+    }
+  }
+
+  /// A song without a copy, playing from the web; its stream stops arriving after 12 s.
+  @MainActor private func modelStreamingAnUncopiedSong() async throws -> (PlayerModel, PlaylistItem) {
+    let server = try await StallingMediaServer()
+    addTeardownBlock { server.stop() }
+    let folder = try await addFolder()
+    let info = PlaylistInfo(
+      name: "Being kept",
+      src: server.url.absoluteString,
+      pageSrc: "https://example.com/song",
+      pageTitle: "Being kept",
+      mimeType: "audio",
+      duration: 60,
+      lastPlayedOffset: 0,
+      detected: true,
+      dateAdded: .now,
+      tagId: UUID().uuidString,
+      order: 0,
+      isInvisible: false
+    )
+    await withCheckedContinuation { continuation in
+      PlaylistItem.addItems([info], folderUUID: folder.uuid, cachedData: nil) {
+        continuation.resume()
+      }
+    }
+    let item = try XCTUnwrap(PlaylistItem.getItem(uuid: info.tagId))
+    let playerModel = PlayerModel(
+      mediaStreamer: StoredStreamStreamer(),
+      initialPlaybackInfo: .init(itemUUID: info.tagId, timestamp: 0)
+    )
+    addTeardownBlock { @MainActor in playerModel.stop() }
+    await playerModel.prepareItemQueue()
+    // The first test to ask may be told that the device is offline.
+    for _ in 0..<20 where playerModel.playerForTesting.currentItem == nil {
+      try await Task.sleep(for: .milliseconds(100))
+      await playerModel.prepareToPlaySelectedItem(initialOffset: nil, playImmediately: true)
+    }
+    try await wait(playerModel, for: "the song to play from the web") {
+      playerModel.isPlaying && playerModel.currentTime > 0.5
+    }
+    return (playerModel, item)
+  }
+
+  @MainActor private func waitForStall(_ playerModel: PlayerModel) async throws -> TimeInterval {
+    await playerModel.seek(to: 10, accurately: true)
+    try await wait(playerModel, for: "the stream to stall") {
+      playerModel.playerForTesting.timeControlStatus == .waitingToPlayAtSpecifiedRate
+    }
+    return playerModel.currentTime
+  }
+
+  /// The song stands still because its stream stopped; when its copy is saved, it goes on from
+  /// the copy, where it was.
+  @MainActor func testASongStandingStillGoesOnOnceItsCopyIsSaved() async throws {
+    let (playerModel, item) = try await modelStreamingAnUncopiedSong()
+    let stalledAt = try await waitForStall(playerModel)
+    let uuid = try XCTUnwrap(item.uuid)
+    PlaylistItem.updateCache(uuid: uuid, pageSrc: item.pageSrc, cachedData: try copyData()) {
+      PlaylistManager.shared.onDownloadStateChanged(
+        id: uuid, state: .cached, displayName: nil, error: nil
+      )
+    }
+    try await wait(playerModel, for: "the copy to play on", seconds: 5) {
+      isPlayingTheCopy(playerModel) && playerModel.currentTime > stalledAt + 0.5
+    }
+  }
+
+  /// The copy was saved while the stream still played; the stream stalls later.
+  @MainActor func testAStallAfterTheCopyWasSavedGoesOnFromTheCopy() async throws {
+    let (playerModel, item) = try await modelStreamingAnUncopiedSong()
+    PlaylistItem.updateCache(
+      uuid: try XCTUnwrap(item.uuid), pageSrc: item.pageSrc, cachedData: try copyData()
+    )
+    try await Task.sleep(for: .milliseconds(500))
+    XCTAssertFalse(isPlayingTheCopy(playerModel))
+    await playerModel.seek(to: 10, accurately: true)
+    try await wait(playerModel, for: "the copy to play on") {
+      isPlayingTheCopy(playerModel) && playerModel.currentTime > 12.5
+    }
+  }
+
+  /// Nothing told the player that the copy was saved: Play and the song's row (`play()`) use it.
+  @MainActor func testPlayUsesTheCopyOfASongStandingStill() async throws {
+    let (playerModel, item) = try await modelStreamingAnUncopiedSong()
+    let stalledAt = try await waitForStall(playerModel)
+    PlaylistItem.updateCache(
+      uuid: try XCTUnwrap(item.uuid), pageSrc: item.pageSrc, cachedData: try copyData()
+    )
+    try await Task.sleep(for: .milliseconds(500))
+    playerModel.play()
+    try await wait(playerModel, for: "the copy to play on", seconds: 5) {
+      isPlayingTheCopy(playerModel) && playerModel.currentTime > stalledAt + 0.5
+    }
+  }
+
+  /// Pause and Play of a song without a copy keep its stream.
+  @MainActor func testPlayKeepsTheStreamOfASongWithoutACopy() async throws {
+    let (playerModel, _) = try await modelStreamingAnUncopiedSong()
+    let streamed = playerModel.playerForTesting.currentItem
+    playerModel.pause()
+    playerModel.play()
+    try await wait(playerModel, for: "the stream to play on", seconds: 5) { playerModel.isPlaying }
+    XCTAssertTrue(playerModel.playerForTesting.currentItem === streamed)
+  }
+
   // MARK: - Playback
 
   /// Tests basic item playback controls such as play, pause, seek
@@ -834,5 +977,123 @@ class PlayerModelTests: CoreDataTestCase {
     default:
       XCTFail("Duration should already be loaded, but is currently \(String(describing: status))")
     }
+  }
+}
+
+/// Streams a song from its stored address, as a song whose copy isn't saved yet.
+private final class StoredStreamStreamer: PlaylistMediaStreamer {
+  private struct NoWebLoaderFactory: PlaylistWebLoaderFactory {
+    func makeWebLoader() -> any PlaylistWebLoader { fatalError("The stored address is used") }
+  }
+
+  init() {
+    super.init(playerView: UIView(), webLoaderFactory: NoWebLoaderFactory())
+  }
+
+  override func loadMediaStreamingAsset(_ item: PlaylistInfo) async throws -> PlaylistInfo {
+    item
+  }
+}
+
+/// A loopback web server with a minute of silence, which stops sending after 12 s of it and
+/// leaves the connection open.
+private final class StallingMediaServer: @unchecked Sendable {
+  private static let bytesPerSecond = 44100 * 2
+  /// A mono 16-bit WAV file.
+  static let song: Data = {
+    var file = Data()
+    func append<T: FixedWidthInteger>(_ value: T) {
+      withUnsafeBytes(of: value.littleEndian) { file.append(contentsOf: $0) }
+    }
+    let size = UInt32(bytesPerSecond * 60)
+    file.append(Data("RIFF".utf8))
+    append(size + 36)
+    file.append(Data("WAVEfmt ".utf8))
+    append(UInt32(16))
+    append(UInt16(1))  // PCM
+    append(UInt16(1))  // mono
+    append(UInt32(44100))
+    append(UInt32(bytesPerSecond))
+    append(UInt16(2))
+    append(UInt16(16))
+    file.append(Data("data".utf8))
+    append(size)
+    file.append(Data(count: Int(size)))
+    return file
+  }()
+
+  private let listener: NWListener
+  private let queue: DispatchQueue
+  private var connections: [NWConnection] = []
+  let url: URL
+
+  init() async throws {
+    let queue = DispatchQueue(label: "StallingMediaServer")
+    self.queue = queue
+    let parameters = NWParameters.tcp
+    parameters.requiredInterfaceType = .loopback
+    let listener = try NWListener(using: parameters, on: .any)
+    self.listener = listener
+    let port: NWEndpoint.Port = try await withCheckedThrowingContinuation { continuation in
+      listener.newConnectionHandler = { $0.cancel() }
+      listener.stateUpdateHandler = { state in
+        switch state {
+        case .ready:
+          listener.stateUpdateHandler = nil
+          continuation.resume(returning: listener.port!)
+        case .failed(let error):
+          listener.stateUpdateHandler = nil
+          continuation.resume(throwing: error)
+        default: break
+        }
+      }
+      listener.start(queue: queue)
+    }
+    url = try XCTUnwrap(URL(string: "http://127.0.0.1:\(port.rawValue)/song.wav"))
+    listener.newConnectionHandler = { [weak self] in self?.accept($0) }
+  }
+
+  func stop() {
+    listener.cancel()
+    queue.sync { connections.forEach { $0.cancel() } }
+  }
+
+  private func accept(_ connection: NWConnection) {
+    connections.append(connection)
+    connection.start(queue: queue)
+    receiveRequest(on: connection)
+  }
+
+  private func receiveRequest(on connection: NWConnection) {
+    connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) {
+      [weak self] content, _, _, error in
+      guard let self, let content, error == nil else { return }
+      respond(to: String(decoding: content, as: UTF8.self), on: connection)
+      receiveRequest(on: connection)
+    }
+  }
+
+  private func respond(to request: String, on connection: NWConnection) {
+    let song = Self.song
+    let range = request.firstMatch(of: #/(?i)range: bytes=(\d+)-(\d*)/#)
+    let first = range.flatMap { Int($0.1) } ?? 0
+    let last = min(range.flatMap { Int($0.2) } ?? song.count - 1, song.count - 1)
+    var response = Data(
+      """
+      HTTP/1.1 \(range == nil ? "200 OK" : "206 Partial Content")\r
+      Content-Type: audio/wav\r
+      Accept-Ranges: bytes\r
+      Content-Range: bytes \(first)-\(last)/\(song.count)\r
+      Content-Length: \(last - first + 1)\r
+      \r
+
+      """.utf8
+    )
+    // The player first reads a little of the start and the end of the file; only the song itself
+    // stops arriving.
+    let isProbe = last - first < 100_000
+    let end = isProbe ? last + 1 : min(last + 1, Self.bytesPerSecond * 12)
+    if first < end { response.append(song[first..<end]) }
+    connection.send(content: response, completion: .contentProcessed { _ in })
   }
 }
