@@ -4,51 +4,6 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveCore
-import Foundation
-
-/// Fair Music Browser: a policy decider can cancel a navigation and load another address instead
-/// (an http address upgraded to https). Chromium discards the tab's pending navigation when it
-/// gets the cancel, so a load started before that loses its history entry: the page loads, but the
-/// tab keeps that first address for every later address the page moves to on its own. The load
-/// waits here until the decision has been handed over.
-final class PolicyDecision: @unchecked Sendable {
-  /// The decision that the current task is making.
-  @TaskLocal private static var current: PolicyDecision?
-
-  private let tabID: UUID
-  /// False once the web view has the decision; a later load goes straight to it.
-  private var isPending = true
-  /// The load that a policy decider asked for.
-  private var nextRequest: URLRequest?
-
-  private init(tabID: UUID) {
-    self.tabID = tabID
-  }
-
-  /// Keeps `request` until the decision is handed over, if the current task is deciding a
-  /// navigation of the tab. Returns whether it was kept.
-  static func hold(_ request: URLRequest, for tabID: UUID) -> Bool {
-    guard let current, current.isPending, current.tabID == tabID else { return false }
-    current.nextRequest = request
-    return true
-  }
-
-  /// Runs `decide`, hands its result over with `answer`, then loads what was asked for meanwhile.
-  @MainActor static func make(
-    for tabID: UUID,
-    decide: @MainActor () async -> WebPolicyDecision,
-    answer: @MainActor (WebPolicyDecision) -> Void,
-    load: @MainActor (URLRequest) -> Void
-  ) async {
-    let decision = PolicyDecision(tabID: tabID)
-    let policy = await $current.withValue(decision) { await decide() }
-    decision.isPending = false
-    answer(policy)
-    if let request = decision.nextRequest {
-      load(request)
-    }
-  }
-}
 
 class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
   private weak var tab: ChromiumTabState?
@@ -138,24 +93,19 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
     }()
 
     Task { @MainActor in
-      await PolicyDecision.make(for: tab.id) {
-        await tab.shouldAllowRequest(
-          navigationAction.request,
-          requestInfo: .init(
-            navigationType: navigationType,
-            isMainFrame: navigationAction.isTargetFrameMain,
-            isNewWindow: navigationAction.navigationType == .newWindow,
-            isUserInitiated: navigationAction.isUserInitiated,
-            isCrossOriginFrame: navigationAction.isTargetFrameCrossOrigin,
-            isCrossOriginWindow: navigationAction.isTargetWindowCrossOrigin,
-            hasUserTappedRecently: navigationAction.hasTappedRecently
-          )
+      let policy = await tab.shouldAllowRequest(
+        navigationAction.request,
+        requestInfo: .init(
+          navigationType: navigationType,
+          isMainFrame: navigationAction.isTargetFrameMain,
+          isNewWindow: navigationAction.navigationType == .newWindow,
+          isUserInitiated: navigationAction.isUserInitiated,
+          isCrossOriginFrame: navigationAction.isTargetFrameCrossOrigin,
+          isCrossOriginWindow: navigationAction.isTargetWindowCrossOrigin,
+          hasUserTappedRecently: navigationAction.hasTappedRecently
         )
-      } answer: { policy in
-        decisionHandler(policy == .allow ? .allow : .cancel)
-      } load: { request in
-        tab.loadRequest(request)
-      }
+      )
+      decisionHandler(policy == .allow ? .allow : .cancel)
     }
   }
 
@@ -188,16 +138,11 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
   ) {
     guard let tab else { return }
     Task { @MainActor in
-      await PolicyDecision.make(for: tab.id) {
-        await tab.shouldAllowResponse(
-          navigationResponse.response,
-          responseInfo: .init(isForMainFrame: navigationResponse.isForMainFrame)
-        )
-      } answer: { policy in
-        decisionHandler(policy == .allow ? .allow : .cancel)
-      } load: { request in
-        tab.loadRequest(request)
-      }
+      let policy = await tab.shouldAllowResponse(
+        navigationResponse.response,
+        responseInfo: .init(isForMainFrame: navigationResponse.isForMainFrame)
+      )
+      decisionHandler(policy == .allow ? .allow : .cancel)
     }
   }
 
