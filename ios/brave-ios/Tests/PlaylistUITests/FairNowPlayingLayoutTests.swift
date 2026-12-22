@@ -1,42 +1,22 @@
 // Copyright 2026 The Music Browser Authors. MPL-2.0.
 
+import SwiftUI
 import XCTest
 
 @testable import PlaylistUI
 
-// Fair Music Browser v3 "Sleeve": Now Playing's cover is centred and its record stays on screen
-// at every iPhone width; Up next gives up rows before the cover shrinks.
+// Fair Music Browser v3 "Sleeve": Now Playing's cover is centred, its record stays on screen at
+// every iPhone width, and its size depends on the screen and the text size only. The layout
+// takes no song, queue or measurement, so a one- or two-line title, the last song, a one-song
+// queue, a song without artwork and the first frame (nothing measured yet) all get the same
+// cover and the same transport position.
 final class FairNowPlayingLayoutTests: XCTestCase {
-  /// Everything under the cover except Up next's rows, at the default text size.
-  private let fixedHeight: CGFloat = 330
-  private let rowHeight: CGFloat = 52
+  private let metrics = FairNowPlayingMetrics(dynamicTypeSize: .large)
 
-  private func layout(
-    width: CGFloat,
-    height: CGFloat,
-    songsUpNext: Int = 3
-  ) -> FairNowPlayingLayout {
-    // Converge as SwiftUI does: lay out, measure, lay out again.
-    var rows = FairUpNextRowsGeometry(height: 0, count: 0)
-    var layout = FairNowPlayingLayout(
-      size: CGSize(width: width, height: height),
-      controlsHeight: 0,
-      upNextRowsGeometry: rows,
-      availableRows: songsUpNext
-    )
-    for _ in 0..<3 {
-      rows = FairUpNextRowsGeometry(
-        height: CGFloat(layout.upNextRows) * rowHeight,
-        count: layout.upNextRows
-      )
-      layout = FairNowPlayingLayout(
-        size: CGSize(width: width, height: height),
-        controlsHeight: fixedHeight + rows.height,
-        upNextRowsGeometry: rows,
-        availableRows: songsUpNext
-      )
-    }
-    return layout
+  /// Now Playing's height below its top bar: the screen less the status bar, the 44 pt bar and
+  /// the home indicator.
+  private func layout(width: CGFloat, height: CGFloat) -> FairNowPlayingLayout {
+    FairNowPlayingLayout(size: CGSize(width: width, height: height), metrics: metrics)
   }
 
   private func assertRecordOnScreen(_ layout: FairNowPlayingLayout, width: CGFloat) {
@@ -47,32 +27,59 @@ final class FairNowPlayingLayoutTests: XCTestCase {
     XCTAssertGreaterThan(recordTrailing, coverLeading + layout.coverSide, "the record peeks out")
   }
 
-  func testCoverFillsItsWidthAndUpNextTakesTheRest() {
-    // 393 x 852 pt phone: Now Playing is about 715 pt tall under its top bar.
+  private func assertFits(_ layout: FairNowPlayingLayout, height: CGFloat) {
+    let total =
+      FairNowPlayingLayout.coverTopPadding + layout.coverSide + metrics.heightWithoutRows
+      + CGFloat(layout.upNextRows) * metrics.upNextRow
+    XCTAssertLessThanOrEqual(total, height, "no scrolling at the default text size")
+  }
+
+  func testTitleBlockHoldsTwoTitleLinesAndTheArtist() {
+    let traits = UITraitCollection(preferredContentSizeCategory: .large)
+    let title = FairNowPlayingMetrics.serifLineHeight(32, .largeTitle, traits)
+    let artist = UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).lineHeight
+    XCTAssertGreaterThanOrEqual(metrics.titleBlock, 2 * title + artist)
+  }
+
+  func testOwnersPhoneKeepsAboutThreeHundredPoints() {
+    // 393 x 852 pt: 852 - 59 - 44 - 34.
     let phone = layout(width: 393, height: 715)
-    XCTAssertEqual(phone.coverSide, (393 - 48) * 0.87, accuracy: 0.001)
+    XCTAssertGreaterThanOrEqual(phone.coverSide, 290)
+    XCTAssertLessThanOrEqual(phone.coverSide, (393 - 48) * 0.87 + 0.001)
     XCTAssertEqual(phone.upNextRows, 1)
     assertRecordOnScreen(phone, width: 393)
-    // 440 x 956 pt phone: room for two rows beside the full cover.
-    let large = layout(width: 440, height: 819)
+    assertFits(phone, height: 715)
+  }
+
+  func testLargeAndSmallPhones() {
+    // 440 x 956 pt: 956 - 62 - 44 - 34.
+    let large = layout(width: 440, height: 816)
     XCTAssertEqual(large.coverSide, (440 - 48) * 0.87, accuracy: 0.001)
-    XCTAssertEqual(large.upNextRows, 2)
     assertRecordOnScreen(large, width: 440)
-  }
-
-  func testShortScreenShrinksTheCoverAndKeepsOneRow() {
-    // 375 x 667 pt phone: the cover shrinks to fit one Up next row.
-    let small = layout(width: 375, height: 600)
+    assertFits(large, height: 816)
+    // 375 x 667 pt iPhone SE: 667 - 20 - 44.
+    let small = layout(width: 375, height: 603)
     XCTAssertEqual(small.upNextRows, 1)
-    XCTAssertEqual(small.coverSide, 600 - 12 - 330 - 52 - 4, accuracy: 0.001)
+    XCTAssertGreaterThan(small.coverSide, FairNowPlayingLayout.minimumCoverSide)
     assertRecordOnScreen(small, width: 375)
-    // With no room at all the cover stops at its minimum and the page scrolls.
-    XCTAssertEqual(layout(width: 375, height: 400).coverSide, FairNowPlayingLayout.minimumCoverSide)
+    assertFits(small, height: 603)
   }
 
-  func testRowsNeverExceedTheQueue() {
-    XCTAssertEqual(layout(width: 440, height: 2000, songsUpNext: 2).upNextRows, 2)
-    XCTAssertEqual(layout(width: 440, height: 2000, songsUpNext: 0).upNextRows, 0)
-    XCTAssertEqual(layout(width: 440, height: 2000, songsUpNext: 9).upNextRows, 3)
+  func testSameInputsSameLayout() {
+    // What a song change can't alter: the same container and text size give the same layout.
+    XCTAssertEqual(layout(width: 393, height: 715), layout(width: 393, height: 715))
+    XCTAssertEqual(
+      FairNowPlayingMetrics(dynamicTypeSize: .large),
+      FairNowPlayingMetrics(dynamicTypeSize: .large)
+    )
+  }
+
+  func testLargerTextShrinksTheCoverNotTheTitleBlock() {
+    let ax = FairNowPlayingMetrics(dynamicTypeSize: .accessibility3)
+    XCTAssertGreaterThan(ax.titleBlock, metrics.titleBlock)
+    let axLayout = FairNowPlayingLayout(size: CGSize(width: 393, height: 715), metrics: ax)
+    XCTAssertLessThan(axLayout.coverSide, layout(width: 393, height: 715).coverSide)
+    XCTAssertGreaterThanOrEqual(axLayout.coverSide, FairNowPlayingLayout.minimumCoverSide)
+    XCTAssertEqual(layout(width: 375, height: 300).coverSide, FairNowPlayingLayout.minimumCoverSide)
   }
 }

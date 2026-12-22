@@ -23,8 +23,6 @@ struct FairNowPlayingView<Artwork: View>: View {
   @Environment(\.colorScheme) private var colorScheme
   @StateObject private var washLoader = MediaThumbnailLoader()
   @State private var washColor: Color?
-  @State private var controlsHeight: CGFloat = 0
-  @State private var upNextRowsGeometry = FairUpNextRowsGeometry(height: 0, count: 0)
 
   init(
     model: PlayerModel,
@@ -50,21 +48,17 @@ struct FairNowPlayingView<Artwork: View>: View {
 
   var body: some View {
     GeometryReader { proxy in
-      let upcoming = nextItems
-      let layout = FairNowPlayingLayout(
-        size: proxy.size,
-        controlsHeight: controlsHeight,
-        upNextRowsGeometry: upNextRowsGeometry,
-        availableRows: upcoming.count
-      )
+      // Sizes come from the screen and the text size only, never from the song or the queue,
+      // so the cover and the transport stay put from song to song.
+      let metrics = FairNowPlayingMetrics(dynamicTypeSize: dynamicTypeSize)
+      let layout = FairNowPlayingLayout(size: proxy.size, metrics: metrics)
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
           cover(layout: layout)
             .padding(.top, FairNowPlayingLayout.coverTopPadding)
           // Room the cover and Up next don't use goes between the cover and the title.
           Spacer(minLength: 0)
-          controls(upNext: Array(upcoming.prefix(layout.upNextRows)))
-            .onGeometryChange(for: CGFloat.self, of: \.size.height) { controlsHeight = $0 }
+          controls(metrics: metrics, upNextRows: layout.upNextRows)
         }
         .frame(minHeight: proxy.size.height)
         .padding(.horizontal, FairNowPlayingLayout.margin)
@@ -125,45 +119,57 @@ struct FairNowPlayingView<Artwork: View>: View {
     .frame(maxWidth: .infinity)
   }
 
-  private func controls(upNext: [PlaylistItem]) -> some View {
+  /// Every part has a fixed height (`FairNowPlayingMetrics`): the title block always holds two
+  /// title lines and the artist, and Up next always has `upNextRows` slots.
+  private func controls(metrics: FairNowPlayingMetrics, upNextRows: Int) -> some View {
     let parts = FairTitle.split(selectedItem.name)
     return VStack(alignment: .leading, spacing: 0) {
-      Text(parts.title)
-        .fairSerif(32, relativeTo: .largeTitle)
-        .foregroundStyle(FairSleeveTheme.ink)
-        .lineLimit(2)
-        .truncationMode(.tail)
-        .multilineTextAlignment(.leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.top, 24)
-      if let name = parts.name {
-        Text(name)
-          .font(.body)
-          .foregroundStyle(FairSleeveTheme.inkSecondary)
-          .padding(.top, 4)
+      VStack(alignment: .leading, spacing: FairNowPlayingMetrics.artistSpacing) {
+        Text(parts.title)
+          .fairSerif(32, relativeTo: .largeTitle)
+          .foregroundStyle(FairSleeveTheme.ink)
+          .lineLimit(2)
+          .truncationMode(.tail)
+          .multilineTextAlignment(.leading)
+          .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        if let name = parts.name {
+          Text(name)
+            .font(.body)
+            .foregroundStyle(FairSleeveTheme.inkSecondary)
+            .lineLimit(1)
+        }
       }
-      keepLine
-        .padding(.top, 8)
-      FairNowPlayingScrubber(model: model)
-        .padding(.top, 20)
+      .frame(
+        maxWidth: .infinity,
+        minHeight: metrics.titleBlock,
+        maxHeight: metrics.titleBlock,
+        alignment: .topLeading
+      )
+      .padding(.top, FairNowPlayingMetrics.titleTop)
+      FairNowPlayingScrubber(model: model) { keepLine }
+        .frame(height: metrics.scrubber, alignment: .top)
+        .padding(.top, FairNowPlayingMetrics.scrubberTop)
       FairTransportControls(
         model: model,
         isPlayDisabled: status.needsInternet(selectedItem)
       )
-      .padding(.top, 16)
+      .frame(height: FairNowPlayingMetrics.transport)
+      .padding(.top, FairNowPlayingMetrics.transportTop)
       FairUpNextCard(
         model: model,
-        items: upNext,
-        onShowAll: onUpNext,
-        onRowsGeometry: { upNextRowsGeometry = $0 }
+        items: nextItems,
+        slots: upNextRows,
+        metrics: metrics,
+        onShowAll: onUpNext
       )
-      .padding(.top, 20)
+      .padding(.top, FairNowPlayingMetrics.upNextTop)
       .padding(.horizontal, -FairNowPlayingLayout.margin)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  /// Only when the song isn't simply kept: keeping, needs internet, or not kept (try again).
+  /// Only when the song isn't simply kept: keeping, needs internet, or not kept (try again). It
+  /// sits between the scrubber's times, so it takes no height of its own.
   @ViewBuilder private var keepLine: some View {
     if status.needsInternet(selectedItem) {
       Text(Strings.FairMusicUI.needsInternet)
@@ -189,8 +195,10 @@ struct FairNowPlayingView<Artwork: View>: View {
           Text(Strings.FairMusicUI.notKeptTryAgain)
             .fairFont(.bodyCompact01)
             .foregroundStyle(FairSleeveTheme.accent)
-            .frame(minHeight: 44)
+            // A 44 pt target without taking 44 pt of the layout.
+            .padding(.vertical, 14)
             .contentShape(.rect)
+            .padding(.vertical, -14)
         }
         .buttonStyle(.plain)
       }
@@ -198,11 +206,76 @@ struct FairNowPlayingView<Artwork: View>: View {
   }
 }
 
-/// Fair Music Browser v3 "Sleeve": Now Playing's sizes. The cover is centred on the screen at
-/// 87% of the width between the margins, with its record peeking out on the right but never past
-/// the screen edge. The cover gets its full size first and Up next shows the rows that fit below
-/// it (at least one, at most three); with no room left the cover shrinks (to 160 pt at least) so
-/// the transport stays on screen at large text sizes, and past that the page scrolls.
+/// Fair Music Browser v3 "Sleeve": the fixed heights under Now Playing's cover, from the text
+/// size alone. Each part is laid out at exactly this height whatever the song (a one- or
+/// two-line title, no artist, a missing duration) or the queue, so nothing moves between songs.
+struct FairNowPlayingMetrics: Equatable {
+  static let titleTop: CGFloat = 16
+  static let artistSpacing: CGFloat = 4
+  static let scrubberTop: CGFloat = 12
+  static let transport: CGFloat = 76
+  static let transportTop: CGFloat = 12
+  static let upNextTop: CGFloat = 16
+  static let grabber: CGFloat = 14
+  static let cardBottom: CGFloat = 16
+
+  /// Two title lines and the artist line.
+  var titleBlock: CGFloat
+  /// The scrubber's bar and its times.
+  var scrubber: CGFloat
+  /// The card's heading row ("Up next", sleep timer, AirPlay).
+  var upNextHeading: CGFloat
+  /// One Up next row: a 40 pt sleeve, or the title and artist lines if taller, and 6 pt around.
+  var upNextRow: CGFloat
+
+  init(dynamicTypeSize: DynamicTypeSize) {
+    let traits = UITraitCollection(
+      preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize)
+    )
+    // The title is capped at AX1, like its Text.
+    let titleTraits = UITraitCollection(
+      preferredContentSizeCategory: UIContentSizeCategory(min(dynamicTypeSize, .accessibility1))
+    )
+    let title = Self.serifLineHeight(32, .largeTitle, titleTraits)
+    let artist = ceil(UIFont.preferredFont(forTextStyle: .body, compatibleWith: traits).lineHeight)
+    titleBlock = 2 * title + Self.artistSpacing + artist
+    let thumb = UIFontMetrics(forTextStyle: .body).scaledValue(for: 14, compatibleWith: traits)
+    let times = ceil(FairType.label01.uiFont(compatibleWith: traits).lineHeight)
+    // MediaScrubber: the thumb's row, the stack's 8 pt, the times; 4 pt to spare.
+    scrubber = ceil(thumb) + 8 + times + 4
+    upNextHeading = max(44, Self.serifLineHeight(19, .title3, traits))
+    let rowText =
+      Self.serifLineHeight(16, .body, traits) + 1
+      + ceil(UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).lineHeight)
+    upNextRow = max(40, rowText) + 12
+  }
+
+  /// Everything under the cover but Up next's rows.
+  var heightWithoutRows: CGFloat {
+    Self.titleTop + titleBlock + Self.scrubberTop + scrubber + Self.transportTop + Self.transport
+      + Self.upNextTop + Self.grabber + upNextHeading + Self.cardBottom
+  }
+
+  /// `fairSerif`: New York medium at `size`, scaled like `style`.
+  static func serifLineHeight(
+    _ size: CGFloat,
+    _ style: UIFont.TextStyle,
+    _ traits: UITraitCollection
+  ) -> CGFloat {
+    let scaled = UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: traits)
+    let system = UIFont.systemFont(ofSize: scaled, weight: .medium)
+    let serif = system.fontDescriptor.withDesign(.serif).map {
+      UIFont(descriptor: $0, size: scaled)
+    }
+    return ceil((serif ?? system).lineHeight)
+  }
+}
+
+/// Fair Music Browser v3 "Sleeve": Now Playing's sizes, from its container and the text size
+/// only. The cover is centred on the screen at 87% of the width between the margins, with its
+/// record peeking out on the right but never past the screen edge. The cover gets its full size
+/// first and Up next has the row slots that fit below it (at least one, at most three); with no
+/// room left the cover shrinks (to 160 pt at least), and past that the page scrolls.
 struct FairNowPlayingLayout: Equatable {
   static let margin: CGFloat = 24
   static let coverTopPadding: CGFloat = 12
@@ -213,64 +286,42 @@ struct FairNowPlayingLayout: Equatable {
   static let recordShift: CGFloat = 0.25
   /// The record stops this far from the screen edge.
   static let recordEdgeInset: CGFloat = 8
-  /// An Up next row (40 pt sleeve and 6 pt above and below) until a row has been measured.
-  static let estimatedRowHeight: CGFloat = 52
   /// Keeps rounding from making the page scroll by a fraction of a point.
   static let slack: CGFloat = 4
 
   var coverSide: CGFloat
+  /// Up next's row slots; a shorter queue leaves some empty.
   var upNextRows: Int
   /// The record's offset from the cover's leading edge.
   var recordOffset: CGFloat
 
-  /// - Parameters:
-  ///   - size: Now Playing's size below its top bar.
-  ///   - controlsHeight: everything under the cover as last laid out, Up next's rows included.
-  ///   - upNextRowsGeometry: Up next's rows in that layout.
-  ///   - availableRows: how many songs are up next (only the first `maxUpNextRows` count).
-  init(
-    size: CGSize,
-    controlsHeight: CGFloat,
-    upNextRowsGeometry rows: FairUpNextRowsGeometry,
-    availableRows: Int
-  ) {
+  /// - Parameter size: Now Playing's size below its top bar.
+  init(size: CGSize, metrics: FairNowPlayingMetrics) {
     let fullSide = max(0, size.width - 2 * Self.margin) * 0.87
-    let available = min(max(0, availableRows), Self.maxUpNextRows)
-    var side = fullSide
-    var rowCount = available
-    if controlsHeight > 0 {
-      let rowHeight =
-        rows.count > 0 && rows.height > 0
-        ? rows.height / CGFloat(rows.count) : Self.estimatedRowHeight
-      // Everything under the cover except Up next's rows; it doesn't change with the row count.
-      let fixedHeight = controlsHeight - rows.height
-      let room = size.height - Self.coverTopPadding - fixedHeight - Self.slack
-      let rowsBesideFullCover = Int(((room - fullSide) / rowHeight).rounded(.down))
-      rowCount = min(available, max(1, rowsBesideFullCover))
-      side = min(fullSide, max(Self.minimumCoverSide, room - CGFloat(rowCount) * rowHeight))
-    }
+    let room = size.height - Self.coverTopPadding - metrics.heightWithoutRows - Self.slack
+    let rowsBesideFullCover = Int(((room - fullSide) / metrics.upNextRow).rounded(.down))
+    let rows = min(Self.maxUpNextRows, max(1, rowsBesideFullCover))
+    let side = min(
+      fullSide,
+      max(Self.minimumCoverSide, room - CGFloat(rows) * metrics.upNextRow)
+    )
     // Centred, the cover leaves (width - side) / 2 on its right for the record to peek into.
     let rightRoom = (size.width - side) / 2 - Self.recordEdgeInset
     coverSide = side
-    upNextRows = rowCount
+    upNextRows = rows
     recordOffset = max(0, min(side * Self.recordShift, side * (1 - Self.recordScale) + rightRoom))
   }
 }
 
-/// The Up next rows as laid out: their total height and how many there are.
-struct FairUpNextRowsGeometry: Equatable {
-  var height: CGFloat
-  var count: Int
-}
-
 /// Fair Music Browser v3: the next songs in the queue on a raised card, with the sleep timer and
-/// AirPlay beside its heading. The grabber and heading open the whole queue. Now Playing picks
-/// the rows (`items`) and reads their geometry back to size the cover.
+/// AirPlay beside its heading. The grabber and heading open the whole queue. The card always
+/// has `slots` rows of `metrics.upNextRow`; near the end of the queue some stay empty.
 private struct FairUpNextCard: View {
   @ObservedObject var model: PlayerModel
   var items: [PlaylistItem]
+  var slots: Int
+  var metrics: FairNowPlayingMetrics
   var onShowAll: () -> Void
-  var onRowsGeometry: (FairUpNextRowsGeometry) -> Void
 
   @State private var routePickerControl: UIControl?
 
@@ -280,7 +331,8 @@ private struct FairUpNextCard: View {
         Capsule()
           .fill(FairSleeveTheme.line)
           .frame(width: 36, height: 5)
-          .frame(maxWidth: .infinity, minHeight: 20)
+          .frame(maxWidth: .infinity)
+          .frame(height: FairNowPlayingMetrics.grabber)
           .contentShape(.rect)
       }
       .buttonStyle(.plain)
@@ -290,7 +342,7 @@ private struct FairUpNextCard: View {
           Text(Strings.FairMusicUI.upNext)
             .fairSerif(19, relativeTo: .title3)
             .foregroundStyle(FairSleeveTheme.ink)
-            .frame(minHeight: 44)
+            .frame(maxHeight: .infinity)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -314,15 +366,11 @@ private struct FairUpNextCard: View {
         }
       }
       .foregroundStyle(FairSleeveTheme.inkSecondary)
-      let rowCount = items.count
+      .frame(height: metrics.upNextHeading)
       VStack(alignment: .leading, spacing: 0) {
         rows
       }
-      .onGeometryChange(for: FairUpNextRowsGeometry.self) {
-        FairUpNextRowsGeometry(height: $0.size.height, count: rowCount)
-      } action: {
-        onRowsGeometry($0)
-      }
+      .frame(height: CGFloat(slots) * metrics.upNextRow, alignment: .top)
     }
     .padding(.horizontal, 24)
     .padding(.bottom, 16)
@@ -336,7 +384,7 @@ private struct FairUpNextCard: View {
   }
 
   private var rows: some View {
-    ForEach(items) { item in
+    ForEach(items.prefix(slots)) { item in
       let parts = FairTitle.split(item.name)
       Button {
         model.selectedItemID = item.id
@@ -365,7 +413,7 @@ private struct FairUpNextCard: View {
               .foregroundStyle(FairSleeveTheme.inkSecondary)
           }
         }
-        .padding(.vertical, 6)
+        .frame(height: metrics.upNextRow)
         .contentShape(.rect)
       }
       .buttonStyle(.plain)
@@ -375,9 +423,10 @@ private struct FairUpNextCard: View {
 }
 
 /// Fair Music Browser v2: Carbon slider look over Brave's `MediaScrubber`, with the times in mono
-/// ("0:41" and "−1:30").
-private struct FairNowPlayingScrubber: View {
+/// ("0:41" and "−1:30") and `status` (keeping, not kept) centred between them.
+private struct FairNowPlayingScrubber<Status: View>: View {
   @ObservedObject var model: PlayerModel
+  @ViewBuilder var status: Status
 
   @State private var currentTime: TimeInterval = 0
   @State private var isScrubbing: Bool = false
@@ -417,6 +466,12 @@ private struct FairNowPlayingScrubber: View {
       }
       .foregroundStyle(FairSleeveTheme.inkSecondary)
       .accessibilityHidden(true)
+      .overlay {
+        status
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .padding(.horizontal, 56)
+      }
     }
     .tint(FairSleeveTheme.ink)
     .onChange(of: isScrubbing) { _, newValue in
