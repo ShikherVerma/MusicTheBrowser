@@ -5,8 +5,9 @@ import DesignSystem
 import Strings
 import SwiftUI
 
-/// Fair Music Browser v2: whether the library has played this session. The mini player stays
-/// hidden until it has (DESIGN 4.3), even though Brave restores the last selected song.
+/// Fair Music Browser v2: whether the library has played this session. Until it has (DESIGN
+/// 4.3), the mini player shows only the song that was open when the app closed
+/// (`PlayerModel.fairRestoredLastSong`).
 @MainActor final class FairPlaybackSession: ObservableObject {
   static let shared = FairPlaybackSession()
   @Published private(set) var didPlay = false
@@ -20,7 +21,8 @@ extension PlayerModel {
   /// Fair Music Browser v2: Browse shows the mini player above the address field while this is
   /// true and the page's own media isn't playing (DESIGN 3.2, map 6c).
   @MainActor public var fairShowsMiniPlayer: Bool {
-    selectedItemID != nil && (isPlaying || FairPlaybackSession.shared.didPlay)
+    selectedItemID != nil
+      && (isPlaying || FairPlaybackSession.shared.didPlay || fairRestoredLastSong)
   }
 }
 

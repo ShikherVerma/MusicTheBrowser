@@ -458,6 +458,9 @@ public final class PlayerModel: ObservableObject {
 
   @MainActor @Published var selectedFolderID: PlaylistFolder.ID = PlaylistFolder.savedFolderUUID
   @MainActor @Published var isLoadingStreamingURL: Bool = false
+  /// Fair Music Browser: the selected song is the one that was open when the app last closed,
+  /// paused where it was (`prepareItemQueue`).
+  @MainActor @Published private(set) var fairRestoredLastSong = false
 
   var itemQueue: OrderedSet<PlaylistItem.ID> = []
   var seekToInitialTimestamp: TimeInterval?
@@ -509,8 +512,9 @@ public final class PlayerModel: ObservableObject {
         }
         selectedItemID = lastPlayedItem.id
         // Fair Music Browser: the song that was playing when the app closed is the only one that
-        // continues where it was (`FairPlaybackStart`).
+        // continues where it was (`FairPlaybackStart`). Music shows it paused there.
         seekToInitialTimestamp = FairPlaybackStart.relaunchOffset(lastPlayedItem.lastPlayedOffset)
+        fairRestoredLastSong = true
         // Remake the item queue with the newly selected item
         makeItemQueue(selectedItemID: selectedItemID)
       } else {
@@ -753,9 +757,10 @@ public final class PlayerModel: ObservableObject {
     return .seconds(duration.seconds)
   }
 
-  /// Saved so the song open when the app closes continues there on the next launch.
+  /// Saved so the song open when the app closes continues there on the next launch: the song
+  /// Music shows, not a song only selected because it is first in the library.
   @MainActor func persistPlaybackTimeForSelectedItem(_ time: TimeInterval) {
-    guard let selectedItem else { return }
+    guard let selectedItem, fairShowsMiniPlayer else { return }
     PlaylistManager.shared.updateLastPlayed(item: .init(item: selectedItem), playTime: time)
   }
 

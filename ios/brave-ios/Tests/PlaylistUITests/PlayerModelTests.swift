@@ -486,6 +486,37 @@ class PlayerModelTests: CoreDataTestCase {
     XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(42, rate: 1, lastSent: (0, 1)), 42)
   }
 
+  /// fair-qa round 3, F15: after a relaunch Music shows the song that was open, paused where it
+  /// was.
+  @MainActor func testRelaunchShowsTheLastSongPaused() async throws {
+    let folder = try await addFolder()
+    await addMockItems(count: 3, to: folder)
+    let items = PlaylistItem.getItems(parentFolder: folder)
+    await setLastPlayedOffset(4, of: items[1])
+    Preferences.Playlist.lastPlayedItemUrl.value = items[1].pageSrc
+
+    let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    await playerModel.prepareItemQueue()
+    XCTAssertEqual(playerModel.selectedItemID, items[1].id)
+    XCTAssertTrue(playerModel.fairShowsMiniPlayer)
+    XCTAssertFalse(playerModel.isPlaying)
+    XCTAssertEqual(playerModel.currentTime, 4, accuracy: 0.1)
+  }
+
+  /// A song selected only because it is first in the library isn't remembered as the last song.
+  @MainActor func testASongOnlySelectedIsNotRemembered() async throws {
+    let folder = try await addFolder()
+    await addMockItems(count: 2, to: folder)
+
+    let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    playerModel.selectedFolderID = folder.id
+    await playerModel.prepareItemQueue()
+    XCTAssertNotNil(playerModel.selectedItemID)
+    XCTAssertFalse(playerModel.fairRestoredLastSong)
+    playerModel.persistPlaybackTimeForSelectedItem(0)
+    XCTAssertNil(Preferences.Playlist.lastPlayedItemUrl.value)
+  }
+
   /// Tests that playback is correctly saved when the app resigns being active
   @MainActor func testSavingPlaybackOnAppResign() async throws {
     let folder = try await addFolder()
@@ -495,6 +526,8 @@ class PlayerModelTests: CoreDataTestCase {
 
     let item = try XCTUnwrap(PlaylistItem.getItems(parentFolder: folder).first)
     XCTAssertEqual(item.lastPlayedOffset, 0)
+    // Music's song: the one open when the app last closed.
+    Preferences.Playlist.lastPlayedItemUrl.value = item.pageSrc
 
     let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
     playerModel.selectedFolderID = folder.id
