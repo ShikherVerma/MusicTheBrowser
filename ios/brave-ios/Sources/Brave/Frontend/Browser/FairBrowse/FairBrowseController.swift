@@ -66,8 +66,10 @@ final class FairBrowseController {
   /// A page started playing, so the library paused and the mini player hides until the library
   /// plays again (DESIGN 3.2).
   private var isMiniPlayerYieldedToPage = false
-  /// While Music is open: follows the page's song for Music (`FairNowPlaying`).
+  /// Follows the page's song for `FairNowPlaying` (`followPagePlayback`).
   private var pagePlaybackTask: Task<Void, Never>?
+  /// Music is open (from `musicWillOpen` to `musicDidClose`).
+  private var isMusicOpen = false
   /// The page's media is suspended by Music's mini player's pause (a real pause once Music
   /// closes).
   private var isPageSuspendedFromMusic = false
@@ -440,6 +442,7 @@ final class FairBrowseController {
   /// Music is next opened and closed.
   func pageMediaDidStartPlaying() {
     PlaylistCoordinator.shared.playerModel?.yieldToPage()
+    followPagePlayback()
     guard !isMiniPlayerYieldedToPage else { return }
     isMiniPlayerYieldedToPage = true
     refreshMiniPlayer()
@@ -481,37 +484,44 @@ final class FairBrowseController {
     pendingKeptBadges = 0
     UserDefaults.standard.set(0, forKey: FairModeStrings.unseenKeptCountKey)
     dock.toast.hide(animated: false)
-    followPagePlaybackForMusic()
+    isMusicOpen = true
+    followPagePlayback()
   }
 
   /// Music closed: a song paused from Music's mini player is paused on the page.
   func musicDidClose() {
-    pagePlaybackTask?.cancel()
-    pagePlaybackTask = nil
-    FairNowPlaying.shared.update(nil)
+    isMusicOpen = false
     if isPageSuspendedFromMusic, let tab = browser?.tabManager.selectedTab {
       tab.pauseAllMediaPlayback()
       tab.setAllMediaPlaybackSuspended(false)
     }
     isPageSuspendedFromMusic = false
+    followPagePlayback()
   }
 
-  /// While Music is open, publishes the page's song each second (`FairNowPlaying`): what the page
-  /// plays (or Music paused), with its library row when it is kept, named as the library names it.
-  private func followPagePlaybackForMusic() {
+  /// Publishes the page's song each second (`FairNowPlaying`): while Music is open (its mini
+  /// player, playing row and Up next) and while the page plays (the Music button's record).
+  private func followPagePlayback() {
     pagePlaybackTask?.cancel()
     pagePlaybackTask = Task { @MainActor [weak self] in
       while !Task.isCancelled {
-        await self?.publishPageSong()
+        guard let self else { return }
+        // Nothing shows it in the background; it is published again on return.
+        if UIApplication.shared.applicationState != .background {
+          let isPagePlaying = await publishPageSong()
+          if !isPagePlaying, !isMusicOpen { return }
+        }
         try? await Task.sleep(for: .seconds(1))
       }
     }
   }
 
-  private func publishPageSong() async {
+  /// What the page plays (or Music paused), with its library row when it is kept, named as the
+  /// library names it. Returns whether there is such a song.
+  @discardableResult private func publishPageSong() async -> Bool {
     guard let tab = browser?.tabManager.selectedTab else {
       FairNowPlaying.shared.update(nil)
-      return
+      return false
     }
     let state = await tab.requestMediaPlaybackState()
     let isPlaying = state == .playing
@@ -520,7 +530,7 @@ final class FairBrowseController {
       isPlaying || (state == .suspended && isPageSuspendedFromMusic)
     else {
       FairNowPlaying.shared.update(nil)
-      return
+      return false
     }
     let session =
       try? await tab.callAsyncJavaScript(
@@ -559,6 +569,7 @@ final class FairBrowseController {
         isPlaying: isPlaying
       )
     )
+    return true
   }
 
   /// Music's mini player's pause and play for the page's song. Pausing suspends the page's media,

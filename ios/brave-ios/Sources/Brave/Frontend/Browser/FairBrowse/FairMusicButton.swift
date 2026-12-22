@@ -8,9 +8,9 @@ import PlaylistUI
 import SwiftUI
 
 /// Fair Music Browser v3 "Sleeve": what Browse's Music button shows. `FairBrowseController`
-/// feeds it: the last kept song (the record's label), the keeping progress (a terracotta ring)
-/// and Music's player (the record turns while it plays). "+N" comes from
-/// `FairModeStrings.unseenKeptCountKey`.
+/// feeds it: the last kept song, the keeping progress (a terracotta ring) and Music's player.
+/// The record's label is what plays now (`FairNowPlaying`), else the last kept song, and the
+/// record turns while it plays. "+N" comes from `FairModeStrings.unseenKeptCountKey`.
 @MainActor final class FairMusicButtonModel: ObservableObject {
   static let shared = FairMusicButtonModel()
 
@@ -32,21 +32,44 @@ import SwiftUI
   }
 
   func refreshLabel() {
-    label = PlaylistItem.lastAdded().map { item in
-      let parts = FairTitle.split(item.name)
-      return Label(
+    label = PlaylistItem.lastAdded().map(Label.init(item:))
+  }
+}
+
+extension FairMusicButtonModel.Label {
+  init(item: PlaylistItem) {
+    let parts = FairTitle.split(item.name)
+    self.init(
+      title: parts.title,
+      subtitle: parts.name,
+      assetURL: URL(string: item.mediaSrc),
+      pageURL: URL(string: item.pageSrc)
+    )
+  }
+
+  /// What plays now, as Music's mini player shows it.
+  init?(_ current: FairNowPlaying.Current?) {
+    switch current {
+    case .page(let song):
+      let parts = FairTitle.split(song.name)
+      self.init(
         title: parts.title,
         subtitle: parts.name,
-        assetURL: URL(string: item.mediaSrc),
-        pageURL: URL(string: item.pageSrc)
+        assetURL: song.mediaURL ?? song.pageURL,
+        pageURL: song.pageURL
       )
+    case .library(let id, _):
+      guard let item = PlaylistItem.getItem(id: id) else { return nil }
+      self.init(item: item)
+    case nil:
+      return nil
     }
   }
 }
 
-/// The Music button: a small record at the right of Browse's bar. Its label is the song kept
-/// last, a ring fills while a song is kept, "+N" counts songs kept since Music was last opened,
-/// and it turns while Music plays.
+/// The Music button: a small record at the right of Browse's bar. Its label is what plays now or
+/// else the song kept last, a ring fills while a song is kept, "+N" counts songs kept since Music
+/// was last opened, and it turns while what it shows plays.
 struct FairMusicButton: View {
   @ObservedObject var model: FairMusicButtonModel
   var onOpen: () -> Void
@@ -82,9 +105,9 @@ struct FairMusicButton: View {
 
   @ViewBuilder private var record: some View {
     if let playerModel = model.playerModel {
-      PlayingRecord(playerModel: playerModel, label: model.label)
+      PlayingRecord(playerModel: playerModel, lastKept: model.label)
     } else {
-      FairRecord { RecordLabel(label: model.label) }
+      PageRecord(lastKept: model.label)
     }
   }
 
@@ -115,17 +138,34 @@ struct FairMusicButton: View {
   }
 }
 
-/// The record while Music's player exists: it turns while the player plays.
+/// The record while Music's player exists: what plays now, the page's song or Music's.
 private struct PlayingRecord: View {
   @ObservedObject var playerModel: PlayerModel
-  var label: FairMusicButtonModel.Label?
+  @ObservedObject private var nowPlaying = FairNowPlaying.shared
+  var lastKept: FairMusicButtonModel.Label?
 
   var body: some View {
-    FairRecord(isSpinning: playerModel.isPlaying) { RecordLabel(label: label) }
+    let current = nowPlaying.current(library: playerModel)
+    FairRecord(isSpinning: current?.isPlaying == true) {
+      RecordLabel(label: FairMusicButtonModel.Label(current) ?? lastKept)
+    }
   }
 }
 
-/// The record's centre: the last kept song's sleeve, or a terracotta label before any song.
+/// The record before Music has been opened: the page's song while it plays.
+private struct PageRecord: View {
+  @ObservedObject private var nowPlaying = FairNowPlaying.shared
+  var lastKept: FairMusicButtonModel.Label?
+
+  var body: some View {
+    let song = nowPlaying.pageSong
+    FairRecord(isSpinning: song?.isPlaying == true) {
+      RecordLabel(label: FairMusicButtonModel.Label(song.map { .page($0) }) ?? lastKept)
+    }
+  }
+}
+
+/// The record's centre: the song's sleeve, or a terracotta label before any song.
 private struct RecordLabel: View {
   var label: FairMusicButtonModel.Label?
 

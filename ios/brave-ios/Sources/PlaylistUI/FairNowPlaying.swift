@@ -5,7 +5,7 @@ import DesignSystem
 import Foundation
 
 /// Fair Music Browser: what is playing now, for everything that shows it: the mini players, the
-/// library's playing row and Up next. One audio source at a time: a web page's song (published by
+/// library's playing row, Up next and Browse's Music button. One audio source at a time: a web page's song (published by
 /// Browse while Music is open) or else the library's player. Opening Music never stops the page;
 /// the library starting a song pauses the page (`libraryWillPlay`).
 @MainActor public final class FairNowPlaying: ObservableObject {
@@ -82,6 +82,7 @@ import Foundation
   }
 
   /// The page's song while it plays (or was paused from Music); nil when the page plays nothing.
+  /// Browse publishes it while Music is open or the page plays.
   @Published public private(set) var pageSong: PageSong?
 
   /// Set by Browse: pause or resume the page's song from Music's mini player.
@@ -95,7 +96,7 @@ import Foundation
 
   /// What plays now: the page's song, else the library's song once it has played this session
   /// (Brave restores the last selected song without playing it).
-  func current(library: PlayerModel) -> Current? {
+  public func current(library: PlayerModel) -> Current? {
     if let pageSong { return .page(pageSong) }
     guard library.fairShowsMiniPlayer, let id = library.selectedItemID else { return nil }
     return .library(id, isPlaying: library.isPlaying)
