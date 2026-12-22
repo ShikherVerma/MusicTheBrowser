@@ -865,49 +865,50 @@ window.__firefox__.includeOnce("Playlist", function($) {
   }
 
   // Fair Music Browser: a page that starts its song muted (it may not start sound without a tap)
-  // is heard from the user's first unmute. Early in the song that unmute starts the song from
-  // 0:00, as pressing play would. Not after a seek, with a start time in the address, on a live
-  // stream, on a feed's preview (a player site's page other than a watch page), or for media
-  // that was ever audible. The song goes back to 0:00 before it is heard, so the first position
-  // the Lock Screen gets for it is the start: WebKit passes on a later jump of under 5 s only
-  // together with another change.
+  // is heard from the user's first unmute, however long it played muted. That unmute starts the
+  // song where the page started it (0:00, unless the page itself began later), as pressing play
+  // would. Not after a seek, with a start time in the address, on a live stream, on a feed's
+  // preview (a player site's page other than a watch page), or for media that was ever audible.
+  // The song goes back before it is heard, so the first position the Lock Screen gets for it is
+  // the start: WebKit passes on a later jump of under 5 s only together with another change.
   function setupStartOnFirstUnmute() {
-    const rewindBeforeSeconds = 20;
     const started = new WeakMap();
     const onFeed = () => playerHost && !watchID();
     const hasStartTime = () => /[?&#](?:t|start|time_continue)=/.test(location.href);
     document.addEventListener('loadstart', ({target}) => started.delete(target), true);
     document.addEventListener('playing', ({target}) => {
       if (target instanceof HTMLMediaElement && !started.has(target)) {
-        started.set(target, { canRewind: !isAudible(target) });
+        started.set(target, { canRewind: !isAudible(target), from: target.currentTime });
       }
     }, true);
     document.addEventListener('seeking', ({target}) => {
       const state = started.get(target);
       if (state) state.canRewind = false;
     }, true);
-    // Whether the first time `media` is heard starts its song from 0:00 (asked once).
-    function rewindsWhenHeard(media) {
+    // Where the first time `media` is heard starts its song, or null to carry on (asked once).
+    function startWhenHeard(media) {
       const state = started.get(media);
-      if (!state) return false;
-      const rewind = state.canRewind && media.currentTime < rewindBeforeSeconds &&
+      if (!state) return null;
+      const rewind = state.canRewind && media.currentTime > state.from &&
         Number.isFinite(media.duration) && !onFeed() && !hasStartTime();
       state.canRewind = false;
-      return rewind;
+      return rewind ? state.from : null;
     }
     // The page unmutes: rewind first, then unmute.
     const muted = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
     if (muted?.set && muted.configurable) {
       Object.defineProperty(HTMLMediaElement.prototype, 'muted', { ...muted, set(value) {
         try {
-          if (!value && this.muted && this.volume > 0 && rewindsWhenHeard(this)) this.currentTime = 0;
+          const start = !value && this.muted && this.volume > 0 ? startWhenHeard(this) : null;
+          if (start !== null) this.currentTime = start;
         } catch { /* Unmute as usual. */ }
         muted.set.call(this, value);
       } });
     }
     // Heard another way (the volume, the media's own controls).
     document.addEventListener('volumechange', ({target}) => {
-      if (isAudible(target) && rewindsWhenHeard(target)) target.currentTime = 0;
+      const start = isAudible(target) ? startWhenHeard(target) : null;
+      if (start !== null) target.currentTime = start;
     }, true);
   }
 
