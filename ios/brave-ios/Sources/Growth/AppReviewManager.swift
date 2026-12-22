@@ -8,7 +8,6 @@ import Combine
 import Foundation
 import Preferences
 import Shared
-import StoreKit
 import UIKit
 
 /// Singleton Manager handles App Review Criteria
@@ -36,7 +35,6 @@ public class AppReviewManager: ObservableObject {
 
   /// A enumeration for which type of App Review Logic will be used
   /// Helper for quick changes between different types of logic
-  /// Active request review type can be changed using activeAppReviewLogicType
   public enum AppReviewLogicType: CaseIterable {
     // Legacy Review Logic used as baseline
     // Only checking Launch Count and Days in Between reviews
@@ -105,7 +103,6 @@ public class AppReviewManager: ObservableObject {
   }
 
   @Published public var isRevisedReviewRequired = false
-  private var activeAppReviewLogicType: AppReviewLogicType = .legacy
 
   // MARK: Lifecycle
 
@@ -113,31 +110,10 @@ public class AppReviewManager: ObservableObject {
 
   // MARK: Review Request Handling
 
+  /// Fair Music Browser: Brave's rating request never shows, neither its developer alert nor
+  /// Apple's sheet. The app's one rating ask is `FairReviewPrompt`.
   public func handleAppReview(for logicType: AppReviewLogicType, using controller: UIViewController)
   {
-    guard logicType == activeAppReviewLogicType else {
-      return
-    }
-
-    if checkLogicCriteriaSatisfied(for: logicType) {
-      if !AppConstants.isOfficialBuild {
-        let alert = UIAlertController(
-          title: "Show App Rating",
-          message: "Criteria is satified to Request Review for Logic Type \(logicType)",
-          preferredStyle: .alert
-        )
-        alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
-        controller.present(alert, animated: true)
-
-        return
-      }
-
-      DispatchQueue.main.async {
-        if let windowScene = controller.currentScene {
-          AppStore.requestReview(in: windowScene)
-        }
-      }
-    }
   }
 
   // MARK: Review Request Inquiry
