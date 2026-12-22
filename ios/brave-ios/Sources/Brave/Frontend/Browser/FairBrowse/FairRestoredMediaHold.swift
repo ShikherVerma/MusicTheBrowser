@@ -26,6 +26,9 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
   private let heldPage: URL
   /// The restore itself has committed; a later page load (typed, a link) ends the hold.
   private var didCommitRestore = false
+  /// WebKit counts suspensions: playback stays suspended (and the page reports `.suspended`, even
+  /// for media it plays later) until each one is resumed. The hold resumes as often as it suspended.
+  private var suspensions = 0
   private let firstTouch = FirstTouchRecognizer(target: nil, action: nil)
 
   /// Holds the media of `tab`, which is restoring the web page `page` (Home and other internal
@@ -40,7 +43,7 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
     self.tab = tab
     heldPage = page
     super.init()
-    tab.setAllMediaPlaybackSuspended(true)
+    suspend(tab)
     tab.addObserver(self)
     firstTouch.onTouch = { [weak self] in
       // After the recognizer's touch handling; the page's own click comes later still.
@@ -53,13 +56,21 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
   func pageStartedPlaying() {
     guard let tab else { return }
     tab.pauseAllMediaPlayback()
+    suspend(tab)
+  }
+
+  private func suspend(_ tab: some TabState) {
+    suspensions += 1
     tab.setAllMediaPlaybackSuspended(true)
   }
 
   private func release() {
     guard let tab else { return }
     tab.pauseAllMediaPlayback()
-    tab.setAllMediaPlaybackSuspended(false)
+    for _ in 0..<suspensions {
+      tab.setAllMediaPlaybackSuspended(false)
+    }
+    suspensions = 0
     firstTouch.view?.removeGestureRecognizer(firstTouch)
     tab.removeObserver(self)
     tab.fairRestoredMediaHold = nil
@@ -77,7 +88,7 @@ final class FairRestoredMediaHold: NSObject, TabObserver {
     // A new web content process starts unsuspended.
     if !didCommitRestore {
       didCommitRestore = true
-      tab.setAllMediaPlaybackSuspended(true)
+      suspend(tab)
     }
   }
 

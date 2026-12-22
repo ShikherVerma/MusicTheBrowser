@@ -127,7 +127,11 @@ public final class FakeTabState: TabState {
   public var viewScale: CGFloat = 1.0
   public func clearBackForwardList() {}
   public func pauseAllMediaPlayback() {}
-  public func setAllMediaPlaybackSuspended(_ suspended: Bool) {}
+  /// Like WebKit, suspensions are counted: playback resumes once each one is resumed.
+  public private(set) var mediaPlaybackSuspensions = 0
+  public func setAllMediaPlaybackSuspended(_ suspended: Bool) {
+    mediaPlaybackSuspensions = suspended ? mediaPlaybackSuspensions + 1 : max(0, mediaPlaybackSuspensions - 1)
+  }
   public func requestMediaPlaybackState() async -> MediaPlaybackState {
     return .none
   }
