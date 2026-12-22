@@ -10,6 +10,8 @@ import UIKit
 class DisplayURLLabel: UILabel {
   let pathPadding: CGFloat = 5.0
   var isCentered: Bool = false
+  /// Called after every layout pass, so the field can react to the room the address gets.
+  var onLayout: (@MainActor () -> Void)?
 
   let clippingFade = GradientView(
     colors: [
@@ -119,6 +121,7 @@ class DisplayURLLabel: UILabel {
       width: 20,
       height: bounds.height
     )
+    onLayout?()
   }
 
   // This override is done in case the eTLD+1 string overflows the width of textField.

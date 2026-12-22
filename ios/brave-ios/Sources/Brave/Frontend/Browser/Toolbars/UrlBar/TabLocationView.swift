@@ -96,14 +96,21 @@ class TabLocationView: UIView {
     // A bit extra on the leading edge for visual spacing
     configuration.contentInsets = .init(top: 0, leading: 0, bottom: 0, trailing: 8)
 
+    let titleFont = UIFont.preferredFont(
+      forTextStyle: .subheadline,
+      compatibleWith: clampedTraitCollection
+    )
     var title = AttributedString(Strings.tabToolbarNotSecureTitle)
-    title.font = .preferredFont(forTextStyle: .subheadline, compatibleWith: clampedTraitCollection)
+    title.font = titleFont
+    let titleWidth =
+      (Strings.tabToolbarNotSecureTitle as NSString).size(withAttributes: [.font: titleFont]).width
+      + configuration.imagePadding
 
     // Hide the title with mixed content due to a WebKit bug (https://bugs.webkit.org/show_bug.cgi?id=258711)
     // which fails to update `hasOnlySecureContent` even when promoting all http content.
     let isTitleVisible =
       !traitCollection.preferredContentSizeCategory.isAccessibilityCategory && bounds.width > 250
-      && secureContentState != .mixedContent
+      && secureContentState != .mixedContent && isAddressWholeBeside(securityTitleWidth: titleWidth)
 
     switch secureContentState {
     case .localhost:
@@ -127,7 +134,20 @@ class TabLocationView: UIView {
       configuration.baseForegroundColor = UIColor(braveSystemName: .iconDefault)
       configuration.image = UIImage(braveSystemNamed: "leo.info.filled")
     }
+    isSecurityTitleShown = configuration.attributedTitle != nil
     return configuration
+  }
+
+  /// Whether the last security configuration showed the "Not Secure" title beside its icon.
+  private var isSecurityTitleShown = false
+
+  /// Fair Music Browser: the "Not Secure" title shows only while the whole address still fits
+  /// beside it; otherwise the warning icon shows alone. The room is measured as if the title were
+  /// shown, so the answer is the same with the title shown or hidden.
+  private func isAddressWholeBeside(securityTitleWidth: CGFloat) -> Bool {
+    let roomWithTitle =
+      urlLayoutGuide.layoutFrame.width - (isSecurityTitleShown ? 0 : securityTitleWidth)
+    return roomWithTitle >= ceil(urlDisplayLabel.intrinsicContentSize.width)
   }
 
   private func updateLeadingItem() {
@@ -223,6 +243,10 @@ class TabLocationView: UIView {
 
   lazy var urlDisplayLabel: UILabel = {
     let urlDisplayLabel = DisplayURLLabel()
+    // The "Not Secure" title depends on the room the address gets (`isAddressWholeBeside`).
+    urlDisplayLabel.onLayout = { [weak self] in
+      self?.secureContentStateButton.setNeedsUpdateConfiguration()
+    }
 
     // Prevent the field from compressing the toolbar buttons on the 4S in landscape.
     urlDisplayLabel.setContentCompressionResistancePriority(
