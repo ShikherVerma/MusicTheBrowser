@@ -79,6 +79,7 @@ import org.chromium.chrome.browser.omnibox.LocationBarCoordinator;
 import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.playlist.PlaylistServiceFactoryAndroid;
+import org.chromium.chrome.browser.playlist.FairKeeper;
 import org.chromium.chrome.browser.playlist.FairRecentSongs;
 import org.chromium.chrome.browser.playlist.FairSaveCount;
 import org.chromium.chrome.browser.playlist.FairUnlock;
@@ -125,6 +126,7 @@ import org.chromium.components.feature_engagement.Tracker;
 import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
+import org.chromium.playlist.mojom.PagePlayback;
 import org.chromium.playlist.mojom.PlaylistItem;
 import org.chromium.playlist.mojom.PlaylistService;
 import org.chromium.ui.base.DeviceFormFactor;
@@ -225,6 +227,7 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
     private PlaylistService mPlaylistService;
     // Music Browser: manual adds use the same detected-item/count gate as auto-save.
     private boolean mFairManualAddRequested;
+    private FairKeeper mFairKeeper;
 
     public BraveToolbarLayoutImpl(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -468,6 +471,7 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                         .getPlaylistService(
                                 Profile.fromWebContents(currentTab.getWebContents()), this);
         FairSaveCount.get(getContext()).initialize(mPlaylistService);
+        mFairKeeper = new FairKeeper(getContext(), mPlaylistService);
         FairUnlock.get(getContext());
     }
 
@@ -1810,10 +1814,15 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
         mFairManualAddRequested = false;
         if (playlistItems.length > 0 && !UrlUtilities.isNtpUrl(currentTab.getUrl().getSpec())) {
             mShouldShowPlaylistMenu = true;
-            // Music Browser: played media is saved and downloaded silently,
-            // no offer button.
-            addMediaToPlaylist(playlistItems, manual);
+            // Music Browser: media that is only on the page is not a song, and no offer button.
+            // What was heard comes through onPagePlayback().
+            if (manual) addMediaToPlaylist(playlistItems);
         }
+    }
+
+    @Override
+    public void onPagePlayback(Url pageUrl, PagePlayback playback) {
+        if (mFairKeeper != null) mFairKeeper.onPagePlayback(pageUrl, playback);
     }
 
     private boolean isMenuOnBottomWithBottomAddressBar() {

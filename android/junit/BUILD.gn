@@ -182,6 +182,22 @@ if (is_android) {
     ]
   }
 
+  # Music Browser: plain Java; tests/fmb-android-rules.sh runs these without a build.
+  robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.playlist") {
+    sources = [
+      "src/org/chromium/chrome/browser/playlist/FairKeepGateTest.java",
+      "src/org/chromium/chrome/browser/playlist/FairMixesTest.java",
+      "src/org/chromium/chrome/browser/playlist/FairSaveBudgetTest.java",
+      "src/org/chromium/chrome/browser/playlist/FairTitleTest.java",
+    ]
+
+    deps = [
+      "//chrome/android:chrome_java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+    ]
+  }
+
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.settings") {
     sources = [

@@ -12,6 +12,7 @@ import com.brave.playlist.util.MediaUtils;
 
 import org.chromium.chrome.browser.playlist.hls_content.HlsUtils;
 import org.chromium.mojo.system.MojoException;
+import org.chromium.playlist.mojom.PagePlayback;
 import org.chromium.playlist.mojom.Playlist;
 import org.chromium.playlist.mojom.PlaylistItem;
 import org.chromium.playlist.mojom.PlaylistServiceObserver;
@@ -39,6 +40,8 @@ public class PlaylistServiceObserverImpl implements PlaylistServiceObserver {
         default void onMediaFileDownloadProgressed(String id, long totalBytes, long receivedBytes,
                 byte percentComplete, String timeRemaining) {}
         default void onMediaFilesUpdated(Url pageUrl, PlaylistItem[] items) {}
+
+        default void onPagePlayback(Url pageUrl, PagePlayback playback) {}
     }
 
     private PlaylistServiceObserverImplDelegate mDelegate;
@@ -141,6 +144,12 @@ public class PlaylistServiceObserverImpl implements PlaylistServiceObserver {
     public void onMediaFilesUpdated(Url pageUrl, PlaylistItem[] items) {
         if (mDelegate == null) return;
         mDelegate.onMediaFilesUpdated(pageUrl, items);
+    }
+
+    @Override
+    public void onPagePlayback(Url pageUrl, PagePlayback playback) {
+        if (mDelegate == null) return;
+        mDelegate.onPagePlayback(pageUrl, playback);
     }
 
     @Override

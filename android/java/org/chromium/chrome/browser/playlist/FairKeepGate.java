@@ -1,0 +1,118 @@
+/* Copyright 2026 The Music Browser Authors. MPL-2.0. */
+package org.chromium.chrome.browser.playlist;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Music Browser: what happens to a song that a page played. Plain Java, so its rules are tested
+ * without a phone; they are the iPhone app's (PlaylistAutoAddGate, PlaylistTabHelper). The page
+ * reporter has already counted the seconds that song itself was heard, outside any ad.
+ */
+public final class FairKeepGate {
+    /** Heard this long, a song is kept. */
+    public static final double HEARD_SECONDS = 10;
+
+    /** Two lengths of one song, as two players round them. */
+    private static final double SAME_LENGTH_SECONDS = 2;
+
+    public enum Decision {
+        /** Not heard long enough, or not heard at all. */
+        IGNORE,
+        KEEP,
+        ALREADY_KEPT,
+        /** Protected, endless, or without an address a copy could be made from. */
+        CANT_KEEP,
+    }
+
+    /** A song: one that was heard, or one in the library. */
+    public static final class Song {
+        /** The page it was heard on, or the address that stands for it. */
+        public final String page;
+
+        /** The media's own address; empty when only its page is known. */
+        public final String media;
+
+        /** 0 when unknown. */
+        public final double seconds;
+
+        public Song(String page, String media, double seconds) {
+            this.page = page == null ? "" : page;
+            this.media = media == null ? "" : media;
+            this.seconds = seconds;
+        }
+    }
+
+    public static Decision decide(
+            Song heard,
+            boolean isPageResolved,
+            boolean isAudible,
+            boolean isProtected,
+            boolean isEndless,
+            double heardSeconds,
+            Iterable<Song> library) {
+        if (!isAudible || heardSeconds < HEARD_SECONDS) return Decision.IGNORE;
+        for (Song kept : library) {
+            if (isSameSong(heard, isPageResolved, kept)) return Decision.ALREADY_KEPT;
+        }
+        String source = isPageResolved ? heard.page : heard.media;
+        if (isProtected || isEndless || !source.startsWith("https://")) return Decision.CANT_KEEP;
+        return Decision.KEEP;
+    }
+
+    /**
+     * One page can play many songs, so a page stands for its song only when the media has no
+     * address of its own. Otherwise the media's address tells songs apart, except that a signed one
+     * is new at every visit: the same file on the same page is the same song, unless its length
+     * says otherwise.
+     */
+    static boolean isSameSong(Song heard, boolean isPageResolved, Song kept) {
+        boolean samePage = songPage(heard.page).equals(songPage(kept.page));
+        if (isPageResolved || isWatchPage(heard.page)) return samePage;
+        if (heard.media.isEmpty()) return false;
+        if (heard.media.equals(kept.media)) return true;
+        return samePage
+                && withoutQuery(heard.media).equals(withoutQuery(kept.media))
+                && (heard.seconds <= 0
+                        || kept.seconds <= 0
+                        || Math.abs(heard.seconds - kept.seconds) <= SAME_LENGTH_SECONDS);
+    }
+
+    private static final Pattern VIDEO_ID = Pattern.compile("(?:^|&)v=([\\w-]{11})(?:&|$)");
+
+    /**
+     * The address that stands for the song of a page: a watch page without its host and mix, any
+     * other page without the part after "#".
+     */
+    public static String songPage(String address) {
+        int fragment = address.indexOf('#');
+        String page = fragment < 0 ? address : address.substring(0, fragment);
+        try {
+            URI uri = new URI(page);
+            String host = uri.getHost();
+            if (host != null
+                    && host.matches("(?:(?:www|m|music)\\.)?youtube\\.com")
+                    && "/watch".equals(uri.getPath())
+                    && uri.getRawQuery() != null) {
+                Matcher id = VIDEO_ID.matcher(uri.getRawQuery());
+                if (id.find()) return "https://m.youtube.com/watch?v=" + id.group(1);
+            }
+        } catch (URISyntaxException notAnAddress) {
+            // Compared as it is.
+        }
+        return page;
+    }
+
+    private static boolean isWatchPage(String address) {
+        return songPage(address).startsWith("https://m.youtube.com/watch?v=");
+    }
+
+    private static String withoutQuery(String address) {
+        int query = address.indexOf('?');
+        return query < 0 ? address : address.substring(0, query);
+    }
+
+    private FairKeepGate() {}
+}
