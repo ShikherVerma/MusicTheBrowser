@@ -18,6 +18,10 @@ namespace playlist {
 std::vector<mojom::PlaylistItemPtr> ExtractPlaylistItems(const GURL& url,
                                                          base::ListValue list);
 
+// Music Browser: null for anything fair_page_reporter.js doesn't send.
+mojom::PagePlaybackPtr ExtractPagePlayback(const GURL& frame_url,
+                                           const base::DictValue& dict);
+
 }  // namespace playlist
 
 #endif  // BRAVE_COMPONENTS_PLAYLIST_CORE_COMMON_PLAYLIST_RENDER_FRAME_OBSERVER_HELPER_H_

@@ -34,10 +34,12 @@ void PlaylistMediaHandler::BindMediaResponderReceiver(
 
 PlaylistMediaHandler::PlaylistMediaHandler(
     content::WebContents* web_contents,
-    OnMediaDetectedCallback on_media_detected_callback)
+    OnMediaDetectedCallback on_media_detected_callback,
+    OnPagePlaybackCallback on_page_playback_callback)
     : content::WebContentsUserData<PlaylistMediaHandler>(*web_contents),
       media_responder_receivers_(web_contents, this),
-      on_media_detected_callback_(std::move(on_media_detected_callback)) {
+      on_media_detected_callback_(std::move(on_media_detected_callback)),
+      on_page_playback_callback_(std::move(on_page_playback_callback)) {
   CHECK(std::visit(
       [](auto& on_media_detected_callback) {
         return !on_media_detected_callback.is_null();
@@ -70,6 +72,15 @@ void PlaylistMediaHandler::OnMediaDetected(
                                                              std::move(items));
                             }},
              on_media_detected_callback_);
+}
+
+void PlaylistMediaHandler::OnPagePlayback(mojom::PagePlaybackPtr playback) {
+  auto* web_contents = content::WebContents::FromRenderFrameHost(
+      &media_responder_receivers_.CurrentTargetFrame());
+  if (web_contents && on_page_playback_callback_) {
+    on_page_playback_callback_.Run(web_contents->GetLastCommittedURL(),
+                                   std::move(playback));
+  }
 }
 
 WEB_CONTENTS_USER_DATA_KEY_IMPL(PlaylistMediaHandler);

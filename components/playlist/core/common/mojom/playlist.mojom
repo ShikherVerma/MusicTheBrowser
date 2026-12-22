@@ -198,10 +198,49 @@ interface PlaylistServiceObserver {
   OnMediaFilesUpdated(
       url.mojom.Url page_url,
       array<PlaylistItem> items);
+
+  // Music Browser: the page shown as |page_url| plays media.
+  OnPagePlayback(url.mojom.Url page_url, PagePlayback playback);
+};
+
+// Music Browser: what fair_page_reporter.js says about a page's own media.
+enum PagePlaybackEvent {
+  kPlaying,  // Started being heard.
+  kPlayed,   // Heard for 10 s outside an ad. Once per song.
+  kEnded,    // A song that sent |kPlayed| ended.
+};
+
+struct PagePlayback {
+  PagePlaybackEvent event;
+
+  // The media's own address. Empty when the page made the media itself.
+  url.mojom.Url media_source;
+  // The document that plays it: the page, or a frame in it.
+  url.mojom.Url frame_url;
+  // The address that stands for this song, when a player names one. Else empty.
+  url.mojom.Url song_page;
+
+  // The file can only be found by opening its page again (blob:, MediaSource).
+  bool is_page_resolved;
+  // Encrypted media.
+  bool is_protected;
+  // Radio or a call: no whole song.
+  bool is_endless;
+  bool is_user_started;
+  bool is_audible;
+
+  double played_seconds;
+  // 0 when unknown.
+  double duration;
+
+  string title;
+  string artist;
+  url.mojom.Url thumbnail;
 };
 
 interface PlaylistMediaResponder {
   OnMediaDetected(array<PlaylistItem> items);
+  OnPagePlayback(PagePlayback playback);
 };
 
 interface PlaylistStreamingObserver {
@@ -213,4 +252,7 @@ interface PlaylistStreamingObserver {
 interface PlaylistRenderFrameObserverConfigurator {
   AddMediaSourceAPISuppressor(string media_source_api_suppressor);
   AddMediaDetector(string media_detector);
+  // Music Browser: |is_loader| is the hidden page that looks up a song's file
+  // again; the script then only keeps ads away.
+  AddPageReporter(string page_reporter, bool removes_ads, bool is_loader);
 };

@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/functional/callback_helpers.h"
+#include "base/json/values_util.h"
 #include "base/run_loop.h"
 #include "base/test/mock_callback.h"
 #include "base/test/scoped_feature_list.h"
@@ -85,6 +86,23 @@ TEST_F(PlaylistBackgroundWebContentsTest, UserAgentOverride) {
                                       .ua_string_override;
   EXPECT_THAT(ua_string_override, testing::HasSubstr("iPhone"));
   EXPECT_THAT(ua_string_override, testing::Not(testing::HasSubstr("Chrome")));
+}
+
+TEST_F(PlaylistBackgroundWebContentsTest, WaitsForTheSongNotAnAd) {
+  const auto item = [](double seconds, bool is_blob = false) {
+    auto item = mojom::PlaylistItem::New();
+    item->duration =
+        base::TimeDeltaToValue(base::Seconds(seconds)).GetString();
+    item->is_blob_from_media_source = is_blob;
+    return item;
+  };
+  const auto is_wanted = &PlaylistBackgroundWebContentses::IsWantedMedia;
+  EXPECT_TRUE(is_wanted(*item(201), base::Seconds(200)));
+  EXPECT_FALSE(is_wanted(*item(15), base::Seconds(200)));
+  EXPECT_FALSE(is_wanted(*item(200, /*is_blob=*/true), base::Seconds(200)));
+  // A length nobody knows speaks against nothing.
+  EXPECT_TRUE(is_wanted(*item(0), base::Seconds(200)));
+  EXPECT_TRUE(is_wanted(*item(15), base::TimeDelta()));
 }
 
 }  // namespace playlist

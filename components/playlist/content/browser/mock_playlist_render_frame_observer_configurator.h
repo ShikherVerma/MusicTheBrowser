@@ -27,6 +27,11 @@ class MockPlaylistRenderFrameObserverConfigurator
 
   MOCK_METHOD(void, AddMediaDetector, (const std::string&), (override));
 
+  MOCK_METHOD(void,
+              AddPageReporter,
+              (const std::string&, bool, bool),
+              (override));
+
   void BindReceiver(mojo::ScopedInterfaceEndpointHandle handle);
 
  private:

@@ -25,6 +25,8 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/download_request_utils.h"
 #include "content/public/browser/storage_partition.h"
+#include "net/url_request/referrer_policy.h"
+#include "net/url_request/url_request_job.h"
 #include "url/gurl.h"
 
 namespace playlist {
@@ -284,6 +286,19 @@ void PlaylistMediaFileDownloader::DownloadMediaFile(const GURL& url) {
       url, GetNetworkTrafficAnnotationTagForURLLoad());
   params->set_file_path(destination_path_);
   params->set_guid(current_download_item_guid_);
+
+  // Music Browser: ask for the file as the page that played it does. Some sites
+  // give it to their own pages only.
+  const GURL& frame_url = current_item_->page_redirected.is_valid()
+                              ? current_item_->page_redirected
+                              : current_item_->page_source;
+  constexpr auto kReferrerPolicy =
+      net::ReferrerPolicy::REDUCE_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN;
+  if (frame_url.SchemeIsHTTPOrHTTPS()) {
+    params->set_referrer(net::URLRequestJob::ComputeReferrerForPolicy(
+        kReferrerPolicy, frame_url, url));
+    params->set_referrer_policy(kReferrerPolicy);
+  }
 
   params->set_transient(true);
   params->set_require_safety_checks(false);

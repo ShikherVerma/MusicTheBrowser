@@ -48,6 +48,8 @@ class PlaylistMediaHandler final
  public:
   using OnceCallback = base::OnceCallback<Signature>;
   using RepeatingCallback = base::RepeatingCallback<Signature>;
+  using OnPagePlaybackCallback =
+      base::RepeatingCallback<void(GURL, mojom::PagePlaybackPtr)>;
 
   PlaylistMediaHandler(const PlaylistMediaHandler&) = delete;
   PlaylistMediaHandler& operator=(const PlaylistMediaHandler&) = delete;
@@ -63,14 +65,18 @@ class PlaylistMediaHandler final
   using OnMediaDetectedCallback = std::variant<OnceCallback, RepeatingCallback>;
 
   PlaylistMediaHandler(content::WebContents* web_contents,
-                       OnMediaDetectedCallback on_media_detected_callback);
+                       OnMediaDetectedCallback on_media_detected_callback,
+                       OnPagePlaybackCallback on_page_playback_callback = {});
 
   // mojom::PlaylistMediaResponder:
   void OnMediaDetected(std::vector<mojom::PlaylistItemPtr> items) override;
+  void OnPagePlayback(mojom::PagePlaybackPtr playback) override;
 
   content::RenderFrameHostReceiverSet<mojom::PlaylistMediaResponder>
       media_responder_receivers_;
   OnMediaDetectedCallback on_media_detected_callback_;
+  // Null in the hidden pages of `PlaylistBackgroundWebContentses`.
+  OnPagePlaybackCallback on_page_playback_callback_;
 
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 };

@@ -7,4 +7,5 @@
   <include name="IDR_PLAYLIST_MEDIA_SOURCE_API_SUPPRESSOR_JS" file="../../third_party/playlist_component/src/media_source_api_suppressor.js" type="BINDATA" />
   <include name="IDR_PLAYLIST_MEDIA_DETECTOR_JS" file="../../third_party/playlist_component/src/index.js" type="BINDATA" />
   <include name="IDR_PLAYLIST_MEDIA_DETECTOR_YOUTUBE_JS" file="../../third_party/playlist_component/src/youtube.com.js" type="BINDATA" />
+  <include name="IDR_FAIR_PAGE_REPORTER_JS" file="../playlist/content/browser/fair_page_reporter.js" type="BINDATA" />
 </grit-part>

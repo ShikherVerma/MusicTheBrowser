@@ -6,13 +6,15 @@
 #include "brave/components/playlist/content/browser/playlist_background_web_contentses.h"
 
 #include <utility>
+#include <vector>
 
 #include "base/check.h"
 #include "base/containers/flat_set.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
-#include "base/functional/callback_helpers.h"
+#include "base/json/values_util.h"
 #include "base/no_destructor.h"
+#include "base/values.h"
 #include "brave/components/playlist/content/browser/playlist_background_web_contents_helper.h"
 #include "brave/components/playlist/core/common/features.h"
 #include "content/public/browser/navigation_controller.h"
@@ -50,22 +52,43 @@ PlaylistBackgroundWebContentses::PlaylistBackgroundWebContentses(
 
 PlaylistBackgroundWebContentses::~PlaylistBackgroundWebContentses() = default;
 
+PlaylistBackgroundWebContentses::Request::Request() = default;
+PlaylistBackgroundWebContentses::Request::~Request() = default;
+
+// static
+bool PlaylistBackgroundWebContentses::IsWantedMedia(
+    const mojom::PlaylistItem& item,
+    base::TimeDelta wanted_duration) {
+  if (item.is_blob_from_media_source) {
+    return false;
+  }
+
+  // The same song can differ by a moment between the page's stream and its file.
+  constexpr auto kTolerance = base::Seconds(3);
+  const auto duration =
+      base::ValueToTimeDelta(base::Value(item.duration)).value_or({});
+  if (!wanted_duration.is_positive() || !duration.is_positive() ||
+      duration.is_max()) {
+    return true;  // Not known: nothing speaks against it.
+  }
+  return (duration - wanted_duration).magnitude() <= kTolerance;
+}
+
 void PlaylistBackgroundWebContentses::Add(
     const GURL& url,
     PlaylistMediaHandler::OnceCallback on_media_detected_callback,
-    base::TimeDelta timeout) {
+    base::TimeDelta timeout,
+    base::TimeDelta wanted_duration) {
   auto web_contents = content::WebContents::Create(
       content::WebContents::CreateParams(context_));
   web_contents->SetAudioMuted(true);
 
-  auto [callback_for_media_handler, callback_for_timer] =
-      base::SplitOnceCallback(base::BindOnce(
-          &PlaylistBackgroundWebContentses::Remove, weak_factory_.GetWeakPtr(),
-          web_contents.get(), std::move(on_media_detected_callback)));
-
+  auto* const contents = web_contents.get();
   PlaylistBackgroundWebContentsHelper::CreateForWebContents(
-      web_contents.get(), service_.get(),
-      std::move(callback_for_media_handler));
+      contents, service_.get(),
+      base::BindRepeating(&PlaylistBackgroundWebContentses::OnMediaDetected,
+                          weak_factory_.GetWeakPtr(), contents,
+                          wanted_duration));
 
   auto load_url_params = content::NavigationController::LoadURLParams(url);
   if (auto* ua_override = GetUserAgentOverride(url)) {
@@ -77,10 +100,27 @@ void PlaylistBackgroundWebContentses::Add(
   }
   web_contents->GetController().LoadURLWithParams(load_url_params);
 
-  background_web_contentses_[std::move(web_contents)].Start(
-      FROM_HERE, timeout,
-      base::BindOnce(std::move(callback_for_timer), GURL(),
-                     std::vector<mojom::PlaylistItemPtr>()));
+  auto& request = background_web_contentses_[std::move(web_contents)];
+  request.callback = std::move(on_media_detected_callback);
+  request.timer.Start(FROM_HERE, timeout,
+                      base::BindOnce(&PlaylistBackgroundWebContentses::Remove,
+                                     weak_factory_.GetWeakPtr(), contents,
+                                     GURL(),
+                                     std::vector<mojom::PlaylistItemPtr>()));
+}
+
+void PlaylistBackgroundWebContentses::OnMediaDetected(
+    content::WebContents* web_contents,
+    base::TimeDelta wanted_duration,
+    GURL url,
+    std::vector<mojom::PlaylistItemPtr> items) {
+  std::erase_if(items, [&](const auto& item) {
+    return !IsWantedMedia(*item, wanted_duration);
+  });
+  // An ad, or a player that hasn't got its song yet: wait for the next media.
+  if (!items.empty()) {
+    Remove(web_contents, std::move(url), std::move(items));
+  }
 }
 
 void PlaylistBackgroundWebContentses::Reset() {
@@ -89,12 +129,12 @@ void PlaylistBackgroundWebContentses::Reset() {
 
 void PlaylistBackgroundWebContentses::Remove(
     content::WebContents* web_contents,
-    PlaylistMediaHandler::OnceCallback on_media_detected_callback,
     GURL url,
     std::vector<mojom::PlaylistItemPtr> items) {
   const auto it = background_web_contentses_.find(web_contents);
   CHECK(it != background_web_contentses_.cend());
-  it->second.Stop();  // no-op if called by the timer
+  it->second.timer.Stop();  // no-op if called by the timer
+  auto on_media_detected_callback = std::move(it->second.callback);
   background_web_contentses_.erase(it);
 
   std::move(on_media_detected_callback).Run(std::move(url), std::move(items));

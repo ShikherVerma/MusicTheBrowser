@@ -20,6 +20,7 @@
 #include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
+#include "content/public/browser/frame_type.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
@@ -39,8 +40,11 @@ std::unique_ptr<PlaylistTabHelper> PlaylistTabHelper::Create(
     tabs::TabInterface& tab,
     PlaylistService* service) {
   PlaylistMediaHandler::CreateForWebContents(
-      tab.GetContents(), base::BindRepeating(&PlaylistService::OnMediaDetected,
-                                             service->GetWeakPtr()));
+      tab.GetContents(),
+      base::BindRepeating(&PlaylistService::OnMediaDetected,
+                          service->GetWeakPtr()),
+      base::BindRepeating(&PlaylistService::OnPagePlayback,
+                          service->GetWeakPtr()));
   return std::make_unique<PlaylistTabHelper>(tab, service);
 }
 
@@ -141,7 +145,11 @@ void PlaylistTabHelper::ReadyToCommitNavigation(
     content::NavigationHandle* navigation_handle) {
   DVLOG(2) << __FUNCTION__;
 
-  if (!navigation_handle->IsInPrimaryMainFrame()) {
+  // Music Browser: a player embedded in the page is heard too; only the page
+  // itself is searched for media.
+  const bool is_page = navigation_handle->IsInPrimaryMainFrame();
+  if (!is_page && navigation_handle->GetNavigatingFrameType() !=
+                      content::FrameType::kSubframe) {
     return;
   }
 
@@ -155,8 +163,15 @@ void PlaylistTabHelper::ReadyToCommitNavigation(
   navigation_handle->GetRenderFrameHost()
       ->GetRemoteAssociatedInterfaces()
       ->GetInterface(&frame_observer_config);
-  frame_observer_config->AddMediaDetector(
-      service_->GetMediaDetectorScript(url));
+  frame_observer_config->AddPageReporter(
+      service_->GetPageReporterScript(),
+      service_->RemovesAds(is_page ? url
+                                   : web_contents()->GetLastCommittedURL()),
+      /*is_loader=*/false);
+  if (is_page) {
+    frame_observer_config->AddMediaDetector(
+        service_->GetMediaDetectorScript(url));
+  }
 }
 
 void PlaylistTabHelper::DidFinishNavigation(
@@ -389,8 +404,11 @@ void PlaylistTabHelper::OnDiscardContents(tabs::TabInterface* tab,
                                           content::WebContents* old_contents,
                                           content::WebContents* new_contents) {
   PlaylistMediaHandler::CreateForWebContents(
-      new_contents, base::BindRepeating(&PlaylistService::OnMediaDetected,
-                                        service_->GetWeakPtr()));
+      new_contents,
+      base::BindRepeating(&PlaylistService::OnMediaDetected,
+                          service_->GetWeakPtr()),
+      base::BindRepeating(&PlaylistService::OnPagePlayback,
+                          service_->GetWeakPtr()));
   ResetSavedItems();
   ResetFoundItems();
   if (*playlist_enabled_) {

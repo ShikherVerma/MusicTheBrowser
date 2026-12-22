@@ -51,6 +51,9 @@ class MediaDetectorComponentManager {
   // from component yet, will return a local script.
   std::string GetMediaDetectorScript(const GURL& url);
 
+  // Music Browser: fair_page_reporter.js.
+  static std::string GetPageReporterScript();
+
   void SetUseLocalScript();
 
  private:

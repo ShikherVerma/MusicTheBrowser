@@ -104,6 +104,9 @@ class PlaylistService : public KeyedService,
     virtual void EnabledStateChanged(bool enabled) = 0;
 
     virtual void UpdateSidebarState(bool enabled) = 0;
+
+    // Music Browser: whether ads are blocked on the page at `url`.
+    virtual bool RemovesAds(const GURL& url);
   };
 
   using PlaylistId = base::StrongAlias<class PlaylistIdTag, std::string>;
@@ -207,6 +210,7 @@ class PlaylistService : public KeyedService,
       mojo::PendingRemote<mojom::PlaylistServiceObserver> observer) override;
 
   void OnMediaDetected(GURL url, std::vector<mojom::PlaylistItemPtr> items);
+  void OnPagePlayback(GURL url, mojom::PagePlaybackPtr playback);
 
   bool HasPlaylistItem(const std::string& id) const;
 
@@ -223,6 +227,8 @@ class PlaylistService : public KeyedService,
 
   const std::string& GetMediaSourceAPISuppressorScript() const;
   std::string GetMediaDetectorScript(const GURL& url) const;
+  std::string GetPageReporterScript() const;
+  bool RemovesAds(const GURL& url) const;
 
   // Keeps thumbnail and media file downloads queued without starting them.
   void SetDownloadsPausedForTesting(bool paused);
@@ -270,6 +276,15 @@ class PlaylistService : public KeyedService,
                               bool cache,
                               AddMediaFilesCallback callback,
                               std::vector<mojom::PlaylistItemPtr> items);
+
+  // Music Browser: adds `wanted`, whose file was looked up on its page, with
+  // the name and picture it was heard with.
+  void AddMediaFileFromPage(mojom::PlaylistItemPtr wanted,
+                            const std::string& playlist_id,
+                            bool cache,
+                            AddMediaFilesCallback callback,
+                            GURL url,
+                            std::vector<mojom::PlaylistItemPtr> found);
 
   void CreatePlaylistItem(const mojom::PlaylistItemPtr& item, bool cache);
   void DownloadThumbnail(const mojom::PlaylistItemPtr& item);

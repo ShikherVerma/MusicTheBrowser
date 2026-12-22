@@ -136,4 +136,35 @@ INSTANTIATE_TEST_SUITE_P(
                   &UnsupportedSrcSchemeBlobHTTP)),
     [](const auto& info) { return std::get<0>(info.param); });
 
+TEST(PagePlaybackTest, ReadsWhatThePageReporterSends) {
+  const GURL frame("https://example.com/album");
+  auto playback = ExtractPagePlayback(
+      frame, base::DictValue()
+                 .Set("event", "played")
+                 .Set("src", "https://cdn.example/1.mp3")
+                 .Set("isPageResolved", false)
+                 .Set("isAudible", true)
+                 .Set("playedSeconds", 10.25)
+                 .Set("duration", 200)
+                 .Set("title", "Song")
+                 .Set("artist", "Band")
+                 .Set("thumbnail", "http://plain.example/cover.jpg"));
+  ASSERT_TRUE(playback);
+  EXPECT_EQ(playback->event, mojom::PagePlaybackEvent::kPlayed);
+  EXPECT_EQ(playback->media_source, GURL("https://cdn.example/1.mp3"));
+  EXPECT_EQ(playback->frame_url, frame);
+  EXPECT_TRUE(playback->is_audible);
+  EXPECT_FALSE(playback->is_protected);
+  EXPECT_EQ(playback->duration, 200);
+  EXPECT_EQ(playback->title, "Song");
+  EXPECT_TRUE(playback->thumbnail.is_empty());
+  EXPECT_TRUE(playback->song_page.is_empty());
+}
+
+TEST(PagePlaybackTest, IgnoresAnythingElse) {
+  EXPECT_FALSE(ExtractPagePlayback(GURL(), base::DictValue()));
+  EXPECT_FALSE(ExtractPagePlayback(
+      GURL(), base::DictValue().Set("event", "downloaded")));
+}
+
 }  // namespace playlist

@@ -109,6 +109,8 @@ class PlaylistTabHelper : public content::WebContentsObserver,
       const std::string& time_remaining) override {}
   void OnMediaFilesUpdated(const GURL& url,
                            std::vector<mojom::PlaylistItemPtr> items) override;
+  void OnPagePlayback(const GURL& page_url,
+                      mojom::PagePlaybackPtr playback) override {}
 
  private:
   void ResetSavedItems();

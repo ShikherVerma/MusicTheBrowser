@@ -23,7 +23,7 @@ namespace playlist {
 void PlaylistBackgroundWebContentsHelper::CreateForWebContents(
     content::WebContents* web_contents,
     PlaylistService* service,
-    PlaylistMediaHandler::OnceCallback on_media_detected_callback) {
+    PlaylistMediaHandler::RepeatingCallback on_media_detected_callback) {
   content::WebContentsUserData<
       PlaylistBackgroundWebContentsHelper>::CreateForWebContents(web_contents,
                                                                  service);
@@ -65,6 +65,11 @@ void PlaylistBackgroundWebContentsHelper::ReadyToCommitNavigation(
       ->GetInterface(&frame_observer_config);
   frame_observer_config->AddMediaSourceAPISuppressor(
       service_->GetMediaSourceAPISuppressorScript());
+  // Music Browser: an ad the page would show first must not be taken for the
+  // song.
+  frame_observer_config->AddPageReporter(service_->GetPageReporterScript(),
+                                         /*removes_ads=*/true,
+                                         /*is_loader=*/true);
   frame_observer_config->AddMediaDetector(
       service_->GetMediaDetectorScript(url));
 }

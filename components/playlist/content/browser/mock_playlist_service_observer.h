@@ -78,6 +78,11 @@ class MockPlaylistServiceObserver
               (const GURL& page_url,
                std::vector<playlist::mojom::PlaylistItemPtr> items),
               (override));
+  MOCK_METHOD(void,
+              OnPagePlayback,
+              (const GURL& page_url,
+               playlist::mojom::PagePlaybackPtr playback),
+              (override));
 
  private:
   mojo::Receiver<playlist::mojom::PlaylistServiceObserver> observer_receiver_{

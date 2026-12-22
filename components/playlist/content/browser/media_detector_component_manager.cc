@@ -216,6 +216,12 @@ MediaDetectorComponentManager::GetMediaSourceAPISuppressorScript() {
   return media_source_api_suppressor_;
 }
 
+// static
+std::string MediaDetectorComponentManager::GetPageReporterScript() {
+  return ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+      IDR_FAIR_PAGE_REPORTER_JS);
+}
+
 std::string MediaDetectorComponentManager::GetMediaDetectorScript(
     const GURL& url) {
   MaybeInitScripts();

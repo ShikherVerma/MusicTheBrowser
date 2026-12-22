@@ -20,12 +20,15 @@
 #include "base/no_destructor.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/brave_stats/first_run_util.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
+#include "brave/components/brave_shields/core/common/brave_shields_settings_values.h"
 #include "brave/components/playlist/content/browser/media_detector_component_manager.h"
 #include "brave/components/playlist/content/browser/playlist_p3a.h"
 #include "brave/components/playlist/content/browser/playlist_service.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/features.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/keyed_service/content/browser_context_dependency_manager.h"
 #include "components/pref_registry/pref_registry_syncable.h"
@@ -104,6 +107,13 @@ class PlaylistServiceDelegateImpl : public PlaylistService::Delegate {
         std::move(image),
         base::BindOnce(&PlaylistServiceDelegateImpl::EncodeAsPNG,
                        weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+  }
+
+  bool RemovesAds(const GURL& url) override {
+    auto* map = HostContentSettingsMapFactory::GetForProfile(profile_);
+    return brave_shields::IsBraveShieldsEnabled(map, url) &&
+           brave_shields::GetAdControlType(map, url) !=
+               brave_shields::ControlType::ALLOW;
   }
 
   void EnabledStateChanged(bool enabled) override {

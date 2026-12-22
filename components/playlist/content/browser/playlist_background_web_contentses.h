@@ -33,9 +33,9 @@ namespace playlist {
 class PlaylistService;
 
 // `PlaylistBackgroundWebContentses` fulfills background `WebContents` requests.
-// After creating the background `WebContents`, it waits 10 seconds for the
-// first non-empty media list to arrive. On receiving the media, or if the timer
-// goes off (whichever happens first), it destructs the background
+// After creating the background `WebContents`, it waits 10 seconds for media
+// that can be the wanted one (see `IsWantedMedia()`). On receiving the media, or
+// if the timer goes off (whichever happens first), it destructs the background
 // `WebContents`, and calls the provided callback with the result.
 // It overrides the user agent if `features::kPlaylistFakeUA` is enabled,
 // or uses a static look-up table to decide if it has to otherwise.
@@ -51,9 +51,16 @@ class PlaylistBackgroundWebContentses final {
 
   void Add(const GURL& url,
            PlaylistMediaHandler::OnceCallback on_media_detected_callback,
-           base::TimeDelta timeout = base::Seconds(10));
+           base::TimeDelta timeout = base::Seconds(10),
+           base::TimeDelta wanted_duration = {});
 
   void Reset();
+
+  // Music Browser: whether `item`, found on the reopened page, can be the media
+  // that lasted `wanted_duration`. An ad lasts another time, and media that
+  // still comes from a MediaSource has no file.
+  static bool IsWantedMedia(const mojom::PlaylistItem& item,
+                            base::TimeDelta wanted_duration);
 
  private:
   FRIEND_TEST_ALL_PREFIXES(::CosmeticFilteringPlaylistFlagEnabledTest,
@@ -63,8 +70,20 @@ class PlaylistBackgroundWebContentses final {
   FRIEND_TEST_ALL_PREFIXES(PlaylistBackgroundWebContentsTest,
                            UserAgentOverride);
 
+  struct Request {
+    Request();
+    ~Request();
+
+    base::OneShotTimer timer;
+    PlaylistMediaHandler::OnceCallback callback;
+  };
+
+  void OnMediaDetected(content::WebContents* web_contents,
+                       base::TimeDelta wanted_duration,
+                       GURL url,
+                       std::vector<mojom::PlaylistItemPtr> items);
+
   void Remove(content::WebContents* web_contents,
-              PlaylistMediaHandler::OnceCallback on_media_detected_callback,
               GURL url,
               std::vector<mojom::PlaylistItemPtr> items);
 
@@ -79,7 +98,7 @@ class PlaylistBackgroundWebContentses final {
   raw_ptr<content::BrowserContext> context_;
   raw_ptr<PlaylistService> service_;
   std::map<std::unique_ptr<content::WebContents>,
-           base::OneShotTimer,
+           Request,
            base::UniquePtrComparator>  // for heterogeneous lookups
       background_web_contentses_;
 

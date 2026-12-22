@@ -67,6 +67,9 @@ class PlaylistRenderFrameObserver final
   void AddMediaSourceAPISuppressor(
       const std::string& media_source_api_suppressor) override;
   void AddMediaDetector(const std::string& media_detector) override;
+  void AddPageReporter(const std::string& page_reporter,
+                       bool removes_ads,
+                       bool is_loader) override;
 
   void BindConfigurator(
       mojo::PendingAssociatedReceiver<
@@ -79,6 +82,8 @@ class PlaylistRenderFrameObserver final
               v8::Local<v8::Context> context,
               std::vector<v8::Local<v8::Value>> args = {}) const;
   void OnMediaDetected(base::ListValue media);
+  void InjectPageReporter();
+  void OnPagePlayback(base::DictValue playback);
 
   IsPlaylistEnabledCallback is_playlist_enabled_callback_;
 #if !BUILDFLAG(IS_ANDROID)
@@ -89,6 +94,12 @@ class PlaylistRenderFrameObserver final
   mojo::AssociatedRemote<mojom::PlaylistMediaResponder> media_responder_;
   std::optional<std::string> media_source_api_suppressor_;
   std::optional<std::string> media_detector_;
+
+  // Music Browser: fair_page_reporter.js and its arguments.
+  std::optional<std::string> page_reporter_;
+  bool page_reporter_removes_ads_ = true;
+  bool page_reporter_is_loader_ = false;
+
   base::WeakPtrFactory<PlaylistRenderFrameObserver> weak_ptr_factory_{this};
 };
 

@@ -6,6 +6,8 @@
 #include "brave/components/playlist/core/common/playlist_render_frame_observer_helper.h"
 
 #include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/json/values_util.h"
@@ -109,6 +111,50 @@ std::vector<mojom::PlaylistItemPtr> ExtractPlaylistItems(const GURL& url,
            << " items";
 
   return items;
+}
+
+mojom::PagePlaybackPtr ExtractPagePlayback(const GURL& frame_url,
+                                           const base::DictValue& dict) {
+  auto playback = mojom::PagePlayback::New();
+
+  const auto* event = dict.FindString("event");
+  if (!event) {
+    return nullptr;
+  }
+  if (*event == "playing") {
+    playback->event = mojom::PagePlaybackEvent::kPlaying;
+  } else if (*event == "played") {
+    playback->event = mojom::PagePlaybackEvent::kPlayed;
+  } else if (*event == "ended") {
+    playback->event = mojom::PagePlaybackEvent::kEnded;
+  } else {
+    return nullptr;
+  }
+
+  const auto web_address = [&dict](std::string_view key) {
+    const auto* value = dict.FindString(key);
+    GURL url(value ? *value : std::string());
+    return url.SchemeIs(url::kHttpsScheme) ? url : GURL();
+  };
+  const auto text = [&dict](std::string_view key) {
+    const auto* value = dict.FindString(key);
+    return value ? *value : std::string();
+  };
+
+  playback->media_source = web_address("src");
+  playback->frame_url = frame_url;
+  playback->song_page = web_address("songPage");
+  playback->is_page_resolved = dict.FindBool("isPageResolved").value_or(false);
+  playback->is_protected = dict.FindBool("isProtected").value_or(false);
+  playback->is_endless = dict.FindBool("isEndless").value_or(false);
+  playback->is_user_started = dict.FindBool("isUserStarted").value_or(false);
+  playback->is_audible = dict.FindBool("isAudible").value_or(false);
+  playback->played_seconds = dict.FindDouble("playedSeconds").value_or(0);
+  playback->duration = dict.FindDouble("duration").value_or(0);
+  playback->title = text("title");
+  playback->artist = text("artist");
+  playback->thumbnail = web_address("thumbnail");
+  return playback;
 }
 
 }  // namespace playlist

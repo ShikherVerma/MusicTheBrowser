@@ -32,7 +32,7 @@ class PlaylistBackgroundWebContentsHelper final
   static void CreateForWebContents(
       content::WebContents* web_contents,
       PlaylistService* service,
-      PlaylistMediaHandler::OnceCallback on_media_detected_callback);
+      PlaylistMediaHandler::RepeatingCallback on_media_detected_callback);
 
   PlaylistBackgroundWebContentsHelper(
       const PlaylistBackgroundWebContentsHelper&) = delete;

@@ -18,7 +18,10 @@
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
+#include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_local_frame.h"
+#include "url/gurl.h"
+#include "v8/include/v8-primitive.h"
 
 namespace playlist {
 
@@ -63,6 +66,15 @@ void PlaylistRenderFrameObserver::AddMediaDetector(
   CHECK(!media_detector_->empty());
 }
 
+void PlaylistRenderFrameObserver::AddPageReporter(
+    const std::string& page_reporter,
+    bool removes_ads,
+    bool is_loader) {
+  page_reporter_ = page_reporter;
+  page_reporter_removes_ads_ = removes_ads;
+  page_reporter_is_loader_ = is_loader;
+}
+
 void PlaylistRenderFrameObserver::BindConfigurator(
     mojo::PendingAssociatedReceiver<
         mojom::PlaylistRenderFrameObserverConfigurator> receiver) {
@@ -95,6 +107,43 @@ void PlaylistRenderFrameObserver::RunScriptsAtDocumentStart() {
     Inject(*media_source_api_suppressor_,
            render_frame()->GetWebFrame()->MainWorldScriptContext());
   }
+
+  if (page_reporter_) {
+    InjectPageReporter();
+  }
+}
+
+// Music Browser: in the page's own world, because media that is not in the page
+// can only be seen through its play().
+void PlaylistRenderFrameObserver::InjectPageReporter() {
+  // Not in the empty document a frame starts with, nor in a page of ours.
+  if (!GURL(render_frame()->GetWebFrame()->GetDocument().Url())
+           .SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  v8::Isolate* isolate =
+      render_frame()->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+  v8::Isolate::Scope isolate_scope(isolate);
+  v8::HandleScope handle_scope(isolate);
+  v8::Local<v8::Context> context =
+      render_frame()->GetWebFrame()->MainWorldScriptContext();
+  if (context.IsEmpty()) {
+    return;
+  }
+  v8::Context::Scope context_scope(context);
+
+  v8::Local<v8::Function> on_page_playback =
+      gin::CreateFunctionTemplate(
+          isolate,
+          base::BindRepeating(&PlaylistRenderFrameObserver::OnPagePlayback,
+                              weak_ptr_factory_.GetWeakPtr()))
+          ->GetFunction(context)
+          .ToLocalChecked();
+  Inject(*page_reporter_, context,
+         {on_page_playback.As<v8::Value>(),
+          v8::Boolean::New(isolate, page_reporter_removes_ads_),
+          v8::Boolean::New(isolate, page_reporter_is_loader_)});
 }
 
 void PlaylistRenderFrameObserver::RunScriptsAtDocumentEnd() {
@@ -162,6 +211,13 @@ void PlaylistRenderFrameObserver::OnMediaDetected(base::ListValue media) {
   }
 
   GetMediaResponder()->OnMediaDetected(std::move(items));
+}
+
+void PlaylistRenderFrameObserver::OnPagePlayback(base::DictValue playback) {
+  if (auto page_playback = ExtractPagePlayback(
+          render_frame()->GetWebFrame()->GetDocument().Url(), playback)) {
+    GetMediaResponder()->OnPagePlayback(std::move(page_playback));
+  }
 }
 
 }  // namespace playlist

@@ -23,6 +23,8 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/task/thread_pool.h"
+#include "base/time/time.h"
+#include "base/values.h"
 #include "brave/components/playlist/content/browser/media_detector_component_manager.h"
 #include "brave/components/playlist/content/browser/playlist_background_web_contentses.h"
 #include "brave/components/playlist/content/browser/playlist_constants.h"
@@ -62,7 +64,18 @@ std::vector<base::FilePath> GetOrphanedPaths(
   return orphaned_paths;
 }
 
+constexpr base::TimeDelta kPageLookupTimeout = base::Seconds(10);
+
+// Zero when it isn't known.
+base::TimeDelta GetDuration(const mojom::PlaylistItem& item) {
+  return base::ValueToTimeDelta(base::Value(item.duration)).value_or({});
+}
+
 }  // namespace
+
+bool PlaylistService::Delegate::RemovesAds(const GURL& url) {
+  return true;
+}
 
 PlaylistService::PlaylistService(content::BrowserContext* context,
                                  PrefService* local_state,
@@ -519,6 +532,14 @@ std::string PlaylistService::GetMediaDetectorScript(const GURL& url) const {
   return media_detector_component_manager_->GetMediaDetectorScript(url);
 }
 
+std::string PlaylistService::GetPageReporterScript() const {
+  return MediaDetectorComponentManager::GetPageReporterScript();
+}
+
+bool PlaylistService::RemovesAds(const GURL& url) const {
+  return !delegate_ || delegate_->RemovesAds(url);
+}
+
 void PlaylistService::SetUpForTesting() const {
   media_detector_component_manager_->SetUseLocalScript();
 }
@@ -578,17 +599,52 @@ void PlaylistService::AddMediaFiles(std::vector<mojom::PlaylistItemPtr> items,
                                     const std::string& playlist_id,
                                     bool can_cache,
                                     AddMediaFilesCallback callback) {
-  auto add_media_files_from_items = base::IgnoreArgs<GURL>(base::BindOnce(
-      &PlaylistService::AddMediaFilesFromItems, GetWeakPtr(), playlist_id,
-      can_cache && prefs_->GetBoolean(playlist::kPlaylistCacheByDefault),
-      std::move(callback)));
+  const bool cache =
+      can_cache && prefs_->GetBoolean(playlist::kPlaylistCacheByDefault);
 
   if (items.size() == 1 && items[0]->is_blob_from_media_source) {
-    background_web_contentses_->Add(items[0]->page_source,
-                                    std::move(add_media_files_from_items));
+    const GURL page = items[0]->page_source;
+    const auto duration = GetDuration(*items[0]);
+    background_web_contentses_->Add(
+        page,
+        base::BindOnce(&PlaylistService::AddMediaFileFromPage, GetWeakPtr(),
+                       std::move(items[0]), playlist_id, cache,
+                       std::move(callback)),
+        kPageLookupTimeout, duration);
   } else {
-    std::move(add_media_files_from_items).Run(GURL(), std::move(items));
+    AddMediaFilesFromItems(playlist_id, cache, std::move(callback),
+                           std::move(items));
   }
+}
+
+void PlaylistService::AddMediaFileFromPage(
+    mojom::PlaylistItemPtr wanted,
+    const std::string& playlist_id,
+    bool cache,
+    AddMediaFilesCallback callback,
+    GURL url,
+    std::vector<mojom::PlaylistItemPtr> found) {
+  std::vector<mojom::PlaylistItemPtr> items;
+  if (!found.empty()) {
+    auto& file = found.front();
+    wanted->media_source = file->media_source;
+    wanted->media_path = file->media_source;
+    wanted->is_blob_from_media_source = false;
+    if (wanted->name.empty()) {
+      wanted->name = file->name;
+      wanted->author = file->author;
+    }
+    if (!wanted->thumbnail_source.is_valid()) {
+      wanted->thumbnail_source = file->thumbnail_source;
+      wanted->thumbnail_path = file->thumbnail_path;
+    }
+    if (!GetDuration(*wanted).is_positive()) {
+      wanted->duration = file->duration;
+    }
+    items.push_back(std::move(wanted));
+  }
+  AddMediaFilesFromItems(playlist_id, cache, std::move(callback),
+                         std::move(items));
 }
 
 void PlaylistService::RemoveItemFromPlaylist(const std::string& playlist_id,
@@ -961,9 +1017,11 @@ void PlaylistService::RecoverLocalDataForItem(
       },
       weak_factory_.GetWeakPtr(), item->Clone(), std::move(callback));
 
+  // Music Browser: a page with many songs must not give this one another's file.
   background_web_contentses_->Add(
       item->page_source,
-      base::IgnoreArgs<GURL>(std::move(update_media_src_and_recover)));
+      base::IgnoreArgs<GURL>(std::move(update_media_src_and_recover)),
+      kPageLookupTimeout, GetDuration(*item));
 }
 
 void PlaylistService::RemoveLocalDataForItemsInPlaylist(
@@ -1183,6 +1241,17 @@ void PlaylistService::OnMediaDetected(
     std::ranges::transform(items, std::back_inserter(cloned_items),
                            &mojom::PlaylistItemPtr::Clone);
     observer->OnMediaFilesUpdated(url, std::move(cloned_items));
+  }
+}
+
+void PlaylistService::OnPagePlayback(GURL url,
+                                     mojom::PagePlaybackPtr playback) {
+  if (!*enabled_pref_) {
+    return;
+  }
+
+  for (auto& observer : observers_) {
+    observer->OnPagePlayback(url, playback.Clone());
   }
 }
 
