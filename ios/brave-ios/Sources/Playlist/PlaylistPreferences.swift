@@ -82,5 +82,10 @@ extension Preferences {
       Option<Bool>(key: "playlist.isShuffleEnabled", default: false)
     /// The last used repeat mode the user had set
     public static let repeatMode = Option<Int>(key: "playlist.repeatMode", default: 0)
+    /// Fair Music Browser: the queue Music played from when it isn't a folder (a mix, "Kept
+    /// lately"): its "Playing from" title and its songs' UUIDs, so a relaunch brings the last song
+    /// back in that queue. Nil and empty while a folder plays.
+    public static let fairLastQueueTitle = Option<String?>(key: "fair.lastQueue.title", default: nil)
+    public static let fairLastQueueItems = Option<[String]>(key: "fair.lastQueue.items", default: [])
   }
 }

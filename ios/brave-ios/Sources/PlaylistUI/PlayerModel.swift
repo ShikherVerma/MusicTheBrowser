@@ -42,6 +42,7 @@ public final class PlayerModel: ObservableObject {
 
     setupPlayerKeyPathObservation()
     setupPlayerNotifications()
+    setupLastSongRemembering()
     setupPictureInPictureKeyPathObservation()
     setupPlaylistManagerObservation()
 
@@ -512,9 +513,11 @@ public final class PlayerModel: ObservableObject {
         }
         selectedItemID = lastPlayedItem.id
         // Fair Music Browser: the song that was playing when the app closed is the only one that
-        // continues where it was (`FairPlaybackStart`). Music shows it paused there.
+        // continues where it was (`FairPlaybackStart`). Music shows it paused there, in the queue
+        // it played from.
         seekToInitialTimestamp = FairPlaybackStart.relaunchOffset(lastPlayedItem.lastPlayedOffset)
         fairRestoredLastSong = true
+        restoreLastQueue(containing: lastPlayedItem)
         // Remake the item queue with the newly selected item
         makeItemQueue(selectedItemID: selectedItemID)
       } else {
@@ -548,6 +551,10 @@ public final class PlayerModel: ObservableObject {
     guard !items.isEmpty else { return }
     customQueue = (title, items)
     customQueueTitle = title
+    Preferences.Playlist.fairLastQueueTitle.value = title
+    Preferences.Playlist.fairLastQueueItems.value = items.compactMap {
+      PlaylistItem.getItem(id: $0)?.uuid
+    }
     if isShuffleEnabled != shuffle {
       isShuffleEnabled = shuffle
     }
@@ -561,6 +568,21 @@ public final class PlayerModel: ObservableObject {
   @MainActor func useFolderQueue() {
     customQueue = nil
     customQueueTitle = nil
+    Preferences.Playlist.fairLastQueueTitle.value = nil
+    Preferences.Playlist.fairLastQueueItems.value = []
+  }
+
+  /// Fair Music Browser: after a relaunch, the queue the last song played from (`playQueue`), if
+  /// that song is in it; otherwise its folder plays.
+  @MainActor private func restoreLastQueue(containing item: PlaylistItem) {
+    guard let title = Preferences.Playlist.fairLastQueueTitle.value, let uuid = item.uuid,
+      Preferences.Playlist.fairLastQueueItems.value.contains(uuid)
+    else { return }
+    let items = Preferences.Playlist.fairLastQueueItems.value.compactMap {
+      PlaylistItem.getItem(uuid: $0)?.id
+    }
+    customQueue = (title, items)
+    customQueueTitle = title
   }
 
   @MainActor func makeItemQueue(selectedItemID: PlaylistItem.ID?) {
@@ -762,6 +784,26 @@ public final class PlayerModel: ObservableObject {
   @MainActor func persistPlaybackTimeForSelectedItem(_ time: TimeInterval) {
     guard let selectedItem, fairShowsMiniPlayer else { return }
     PlaylistManager.shared.updateLastPlayed(item: .init(item: selectedItem), playTime: time)
+  }
+
+  /// Fair Music Browser: how often the playing song's position is saved.
+  static let lastSongSaveInterval: TimeInterval = 5
+
+  /// Fair Music Browser: the last song is saved while it plays (every few seconds, and when it
+  /// starts or stops), not only when the app leaves the foreground: a relaunch brings back the
+  /// song last heard, where it was, also after the app was closed while it played on in the
+  /// background or moved on to its next song there.
+  private func setupLastSongRemembering() {
+    let observer = player.addCancellablePeriodicTimeObserver(
+      forInterval: Self.lastSongSaveInterval * 1000
+    ) { [weak self] _ in
+      MainActor.assumeIsolated {
+        guard let self, self.player.currentItem != nil, self.playerItemID == self.selectedItemID
+        else { return }
+        self.persistPlaybackTimeForSelectedItem(self.currentTime)
+      }
+    }
+    cancellables.insert(observer)
   }
 
   // MARK: -

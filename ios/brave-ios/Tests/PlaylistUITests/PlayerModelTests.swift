@@ -23,6 +23,8 @@ class PlayerModelTests: CoreDataTestCase {
     Preferences.Playlist.playbackLeftOff.value = false
     Preferences.Playlist.isShuffleEnabled.value = false
     Preferences.Playlist.repeatMode.value = 0
+    Preferences.Playlist.fairLastQueueTitle.value = nil
+    Preferences.Playlist.fairLastQueueItems.value = []
   }
 
   private func addFolder() async throws -> PlaylistFolder {
@@ -531,6 +533,68 @@ class PlayerModelTests: CoreDataTestCase {
     XCTAssertNil(Preferences.Playlist.lastPlayedItemUrl.value)
   }
 
+  /// The song that plays is saved while it plays, without the app leaving the foreground: a
+  /// relaunch after the app was closed brings back the song last heard, where it was.
+  @MainActor func testThePlayingSongIsSavedWhileItPlays() async throws {
+    let folder = try await addFolder()
+    await addMockItems(count: 2, to: folder)
+    let items = PlaylistItem.getItems(parentFolder: folder)
+    Preferences.Playlist.lastPlayedItemUrl.value = items[0].pageSrc
+
+    let playerModel = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    await playerModel.prepareItemQueue()
+    defer { playerModel.stop() }
+    playerModel.playerLayer.player?.automaticallyWaitsToMinimizeStalling = false
+
+    // The next song starts playing: it is the last song from then on.
+    await playerModel.playNextItem()
+    XCTAssertEqual(playerModel.selectedItemID, items[1].id)
+    for _ in 0..<20 where Preferences.Playlist.lastPlayedItemUrl.value != items[1].pageSrc {
+      try await Task.sleep(for: .milliseconds(100))
+    }
+    XCTAssertEqual(Preferences.Playlist.lastPlayedItemUrl.value, items[1].pageSrc)
+
+    // Its position is saved as it moves on.
+    await playerModel.seek(to: 6, accurately: true)
+    var offset: TimeInterval = 0
+    for _ in 0..<20 {
+      try await Task.sleep(for: .milliseconds(100))
+      DataController.viewContext.refreshAllObjects()
+      offset = PlaylistItem.getItem(id: items[1].id)?.lastPlayedOffset ?? 0
+      if offset >= 6 { break }
+    }
+    XCTAssertGreaterThanOrEqual(offset, 6)
+  }
+
+  /// A song played from a mix comes back in that mix after a relaunch; a song picked from the
+  /// library comes back in its folder.
+  @MainActor func testRelaunchBringsBackTheQueueTheSongPlayedFrom() async throws {
+    let folder = try await addFolder()
+    await addMockItems(count: 4, to: folder)
+    let items = PlaylistItem.getItems(parentFolder: folder)
+
+    let first = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    first.selectedFolderID = folder.id
+    await first.prepareItemQueue()
+    await first.playQueue([items[3].id, items[1].id], title: "Mix", shuffle: false)
+    first.stop()
+    XCTAssertEqual(Preferences.Playlist.fairLastQueueTitle.value, "Mix")
+    Preferences.Playlist.lastPlayedItemUrl.value = items[3].pageSrc
+
+    let relaunched = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    await relaunched.prepareItemQueue()
+    XCTAssertEqual(relaunched.selectedItemID, items[3].id)
+    XCTAssertEqual(relaunched.customQueueTitle, "Mix")
+    XCTAssertEqual(Array(relaunched.itemQueue), [items[3].id, items[1].id])
+
+    relaunched.useFolderQueue()
+    XCTAssertNil(Preferences.Playlist.fairLastQueueTitle.value)
+    let again = PlayerModel(mediaStreamer: nil, initialPlaybackInfo: nil)
+    await again.prepareItemQueue()
+    XCTAssertNil(again.customQueueTitle)
+    XCTAssertEqual(Array(again.itemQueue), items.map(\.id))
+  }
+
   /// Tests that playback is correctly saved when the app resigns being active
   @MainActor func testSavingPlaybackOnAppResign() async throws {
     let folder = try await addFolder()
@@ -551,9 +615,10 @@ class PlayerModelTests: CoreDataTestCase {
     await playerModel.seek(to: 3, accurately: true)
     XCTAssertEqual(playerModel.currentTime, 3, accuracy: 0.1)
 
-    NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
-
+    // The seek saves the position too (`setupLastSongRemembering`), so more than one save comes;
+    // the expectations wait for the next one, from the resign.
     let mergeExpectation = expectation(description: "merge")
+    mergeExpectation.assertForOverFulfill = false
     let saveExpectation = expectation(
       forNotification: .NSManagedObjectContextDidSave,
       object: nil
@@ -564,6 +629,9 @@ class PlayerModelTests: CoreDataTestCase {
       }
       return true
     }
+    saveExpectation.assertForOverFulfill = false
+
+    NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
 
     await fulfillment(of: [mergeExpectation, saveExpectation], timeout: 1)
 
