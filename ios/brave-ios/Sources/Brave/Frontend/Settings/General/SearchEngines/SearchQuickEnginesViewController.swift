@@ -53,9 +53,9 @@ class SearchQuickEnginesViewController: UITableViewController {
   )
 
   /// Every quick search engine in its stored order. Disabled engines are included — this screen
-  /// is where they are toggled back on.
+  /// is where they are toggled back on. Fair Music Browser: the same engines as the row.
   private var quickSearchItems: [QuickSearchItem] {
-    QuickSearchItem.quickSearchCatalog(
+    QuickSearchItem.fairQuickSearchCatalog(
       from: searchEngines.orderedEngines,
       excludingDefault: searchEngines.defaultEngine(forType: .standard)
     )

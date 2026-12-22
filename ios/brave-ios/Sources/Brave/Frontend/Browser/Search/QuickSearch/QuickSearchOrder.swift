@@ -53,6 +53,18 @@ extension QuickSearchItem {
   }
 }
 
+extension QuickSearchItem {
+  /// Fair Music Browser: the quick search catalog without Brave Search and its verticals, which
+  /// only show as the user's own default. Used by the row and by its settings screen alike.
+  static func fairQuickSearchCatalog(
+    from engines: [OpenSearchEngine],
+    excludingDefault defaultEngine: OpenSearchEngine?
+  ) -> [QuickSearchItem] {
+    quickSearchCatalog(from: engines, excludingDefault: defaultEngine)
+      .filter { $0.id != .braveSearchEngine && !$0.id.isBraveVertical }
+  }
+}
+
 extension Array where Element == QuickSearchItem {
   func applyingQuickSearchOrder() -> [QuickSearchItem] {
     let storedOrder = (Preferences.Search.quickSearchOrder.value ?? [])

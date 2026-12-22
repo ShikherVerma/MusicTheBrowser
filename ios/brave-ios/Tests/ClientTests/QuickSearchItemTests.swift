@@ -223,6 +223,20 @@ class QuickSearchItemTests: XCTestCase {
     )
   }
 
+  /// Fair Music Browser: the quick search settings screen lists the row's engines, so Brave Search
+  /// isn't there (switched on) when it isn't the default.
+  func testFairCatalogLeavesOutBraveSearch() {
+    let engines = [
+      makeEngine(engineID: "google", shortName: "Google"),
+      makeEngine(engineID: "bravesearch", shortName: OpenSearchEngine.EngineNames.brave),
+      makeEngine(engineID: "bing", shortName: "Bing"),
+    ]
+    XCTAssertEqual(
+      QuickSearchItem.fairQuickSearchCatalog(from: engines, excludingDefault: engines[0]).map(\.id),
+      [.engine("bing")]
+    )
+  }
+
   // MARK: - hasQuickSearchEngines
 
   func testHasQuickSearchEnginesIsFalseForDefaultEngineOnly() {
