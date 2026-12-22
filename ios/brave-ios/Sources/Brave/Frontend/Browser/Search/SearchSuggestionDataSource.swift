@@ -66,16 +66,9 @@ class SearchSuggestionDataSource {
     return [QuickSearchItem(source: .engine(defaultEngine))] + others
   }
 
-  // If the user only has a single quick search engine, it is also their default one.
-  // In that case, we count it as if there are no quick suggestions to show
-  // Unless Default Search Engine is different than Quick Search Engine
-  var hasQuickSearchEngines: Bool {
-    let items = quickSearchItems
-    if items.count == 1 {
-      return items.first?.id != defaultEngine.map(QuickSearchItemID.init(engine:))
-    }
-    return items.count > 1
-  }
+  /// Whether the row of quick-search engines shows above the keyboard. Fair Music Browser: never
+  /// (Safari has no such row); a search goes to the default engine.
+  var hasQuickSearchEngines: Bool { false }
 
   var braveSearchPromotionAvailable: Bool {
     guard Preferences.Review.launchCount.value > 1,

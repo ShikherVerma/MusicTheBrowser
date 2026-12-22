@@ -263,7 +263,8 @@ class QuickSearchItemTests: XCTestCase {
     XCTAssertFalse(dataSource.hasQuickSearchEngines)
   }
 
-  func testHasQuickSearchEnginesIsTrueForMultipleEngines() {
+  /// Fair Music Browser: no quick-search row above the keyboard, whatever engines there are.
+  func testNoQuickSearchRowForMultipleEngines() {
     let dataSource = makeDataSource(
       engines: [
         makeEngine(engineID: "google.com", shortName: "Google"),
@@ -272,6 +273,6 @@ class QuickSearchItemTests: XCTestCase {
       defaultEngineName: "google.com"
     )
 
-    XCTAssertTrue(dataSource.hasQuickSearchEngines)
+    XCTAssertFalse(dataSource.hasQuickSearchEngines)
   }
 }
