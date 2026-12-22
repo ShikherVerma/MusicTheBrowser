@@ -472,6 +472,20 @@ class PlayerModelTests: CoreDataTestCase {
     XCTAssertEqual(FairPlaybackStart.relaunchOffset(60), 60)
   }
 
+  /// fair-qa round 3, B6: Previous restarted a song at 0:00 but the Lock Screen kept counting
+  /// from the old position, because the restart's update equalled the song's first one.
+  func testEveryRestartReachesTheLockScreen() {
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: nil), 0)
+    let restart = FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (0, 1))
+    XCTAssertNotEqual(restart, 0)
+    XCTAssertEqual(restart, 0, accuracy: 0.01)
+    // Restarted again: different from the last update once more.
+    XCTAssertNotEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 1, lastSent: (restart, 1)), restart)
+    // A paused song or another position is sent as it is.
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(0, rate: 0, lastSent: (0, 0)), 0)
+    XCTAssertEqual(FairPlaybackStart.lockScreenElapsed(42, rate: 1, lastSent: (0, 1)), 42)
+  }
+
   /// Tests that playback is correctly saved when the app resigns being active
   @MainActor func testSavingPlaybackOnAppResign() async throws {
     let folder = try await addFolder()

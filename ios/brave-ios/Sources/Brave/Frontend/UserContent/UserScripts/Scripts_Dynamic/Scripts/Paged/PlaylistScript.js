@@ -868,7 +868,9 @@ window.__firefox__.includeOnce("Playlist", function($) {
   // is heard from the user's first unmute. Early in the song that unmute starts the song from
   // 0:00, as pressing play would. Not after a seek, with a start time in the address, on a live
   // stream, on a feed's preview (a player site's page other than a watch page), or for media
-  // that was ever audible.
+  // that was ever audible. The song goes back to 0:00 before it is heard, so the first position
+  // the Lock Screen gets for it is the start: WebKit passes on a later jump of under 5 s only
+  // together with another change.
   function setupStartOnFirstUnmute() {
     const rewindBeforeSeconds = 20;
     const started = new WeakMap();
@@ -884,13 +886,28 @@ window.__firefox__.includeOnce("Playlist", function($) {
       const state = started.get(target);
       if (state) state.canRewind = false;
     }, true);
-    document.addEventListener('volumechange', ({target}) => {
-      const state = started.get(target);
-      if (!state || !isAudible(target)) return;
-      const rewind = state.canRewind && target.currentTime < rewindBeforeSeconds &&
-        Number.isFinite(target.duration) && !onFeed() && !hasStartTime();
+    // Whether the first time `media` is heard starts its song from 0:00 (asked once).
+    function rewindsWhenHeard(media) {
+      const state = started.get(media);
+      if (!state) return false;
+      const rewind = state.canRewind && media.currentTime < rewindBeforeSeconds &&
+        Number.isFinite(media.duration) && !onFeed() && !hasStartTime();
       state.canRewind = false;
-      if (rewind) target.currentTime = 0;
+      return rewind;
+    }
+    // The page unmutes: rewind first, then unmute.
+    const muted = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
+    if (muted?.set && muted.configurable) {
+      Object.defineProperty(HTMLMediaElement.prototype, 'muted', { ...muted, set(value) {
+        try {
+          if (!value && this.muted && this.volume > 0 && rewindsWhenHeard(this)) this.currentTime = 0;
+        } catch { /* Unmute as usual. */ }
+        muted.set.call(this, value);
+      } });
+    }
+    // Heard another way (the volume, the media's own controls).
+    document.addEventListener('volumechange', ({target}) => {
+      if (isAudible(target) && rewindsWhenHeard(target)) target.currentTime = 0;
     }, true);
   }
 

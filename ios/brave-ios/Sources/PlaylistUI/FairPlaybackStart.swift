@@ -28,4 +28,19 @@ enum FairPlaybackStart {
   static func relaunchOffset(_ savedOffset: TimeInterval) -> TimeInterval? {
     savedOffset.isFinite && savedOffset > 0 ? savedOffset : nil
   }
+
+  /// The position sent to the Lock Screen for `elapsed` at `rate`. The system drops an update
+  /// equal to the last one it got, so a song restarted at 0:00 while it plays (Previous, a seek)
+  /// a while after it was sent at 0:00 playing would keep counting from its old position: the
+  /// same position at the same rate is sent a millisecond apart.
+  static func lockScreenElapsed(
+    _ elapsed: TimeInterval,
+    rate: Float,
+    lastSent: (elapsed: TimeInterval, rate: Float)?
+  ) -> TimeInterval {
+    guard rate > 0, let lastSent, lastSent.elapsed == elapsed, lastSent.rate == rate else {
+      return elapsed
+    }
+    return elapsed + 0.001
+  }
 }

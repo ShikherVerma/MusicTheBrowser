@@ -168,6 +168,7 @@ public final class PlayerModel: ObservableObject {
     ownsNowPlaying = false
     systemPlayerArtworkFetchTask?.cancel()
     remoteTargets.removeAll()
+    publishedPosition = nil
     MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     UIApplication.shared.endReceivingRemoteControlEvents()
   }
@@ -767,6 +768,8 @@ public final class PlayerModel: ObservableObject {
   /// Fair Music Browser: the song the player's current item plays. Until a newly selected song's
   /// item replaces it, the player still has the previous song's position and length.
   @MainActor private var playerItemID: PlaylistItem.ID?
+  /// Fair Music Browser: the position and rate last sent to the Lock Screen (`updateSystemPlayer`).
+  @MainActor private var publishedPosition: (elapsed: TimeInterval, rate: Float)?
   nonisolated private func updateCurrentItem(_ item: AVPlayerItem?) async {
     player.replaceCurrentItem(with: item)
     await MainActor.run {
@@ -1006,11 +1009,18 @@ extension PlayerModel {
     let parts = FairTitle.split(selectedItem.name)
     // A song just selected is at its start until its own item is in the player.
     let isLoaded = playerItemID == selectedItem.id && currentItem != nil
+    let rate = isLoaded ? player.rate : 0
+    let elapsed = FairPlaybackStart.lockScreenElapsed(
+      isLoaded ? currentTime : 0,
+      rate: rate,
+      lastSent: publishedPosition
+    )
+    publishedPosition = (elapsed, rate)
     let nowPlayingInfo: [String: Any] = [
       MPNowPlayingInfoPropertyAssetURL: selectedItem.pageSrc.asURL as Any,
-      MPNowPlayingInfoPropertyElapsedPlaybackTime: isLoaded ? currentTime : 0,
+      MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
       MPNowPlayingInfoPropertyMediaType: mediaType.rawValue,
-      MPNowPlayingInfoPropertyPlaybackRate: isLoaded ? player.rate : 0,
+      MPNowPlayingInfoPropertyPlaybackRate: rate,
       MPMediaItemPropertyArtist: parts.name ?? selectedItem.pageSrc.asURL?.baseDomain ?? "",
       MPMediaItemPropertyPlaybackDuration: isLoaded ? (duration.seconds ?? 0) : selectedItem.duration,
       MPMediaItemPropertyTitle: parts.title,
