@@ -68,6 +68,8 @@ final class FairBrowseController {
   private var isMiniPlayerYieldedToPage = false
   /// Follows the page's song for `FairNowPlaying` (`followPagePlayback`).
   private var pagePlaybackTask: Task<Void, Never>?
+  /// Waits to have iOS choose its player again (`refreshLockScreenPlayer`).
+  private var lockScreenPlayerTask: Task<Void, Never>?
   /// Music is open (from `musicWillOpen` to `musicDidClose`).
   private var isMusicOpen = false
   /// The page's media is suspended by Music's mini player's pause (a real pause once Music
@@ -443,9 +445,25 @@ final class FairBrowseController {
   func pageMediaDidStartPlaying() {
     PlaylistCoordinator.shared.playerModel?.yieldToPage()
     followPagePlayback()
+    refreshLockScreenPlayer()
     guard !isMiniPlayerYieldedToPage else { return }
     isMiniPlayerYieldedToPage = true
     refreshMiniPlayer()
+  }
+
+  /// iOS chooses the Lock Screen's player when one starts playing. It passes over a page whose
+  /// media was loaded and paused before its first play, as on a page brought back after a
+  /// relaunch, and doesn't look again: the song plays on with no player on the Lock Screen. The
+  /// app starting and ending its own remote control makes iOS choose again, and only the page
+  /// plays then. It waits until iOS has heard from the page.
+  private func refreshLockScreenPlayer() {
+    lockScreenPlayerTask?.cancel()
+    lockScreenPlayerTask = Task { @MainActor in
+      try? await Task.sleep(for: .seconds(1))
+      guard !Task.isCancelled else { return }
+      UIApplication.shared.beginReceivingRemoteControlEvents()
+      UIApplication.shared.endReceivingRemoteControlEvents()
+    }
   }
 
   /// The one rating ask (DESIGN 4.8): after a page's kept song ends, once nothing plays any
@@ -605,6 +623,8 @@ final class FairBrowseController {
   /// One audio source at a time (DESIGN 3.2): the library starting a song pauses the page, and
   /// the mini player in Browse follows the library again.
   private func libraryWillPlay() {
+    // The library has its own remote control now.
+    lockScreenPlayerTask?.cancel()
     if let tab = browser?.tabManager.selectedTab {
       tab.pauseAllMediaPlayback()
       if isPageSuspendedFromMusic {
