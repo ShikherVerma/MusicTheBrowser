@@ -22,3 +22,11 @@ enable_extensions_core = true
 
 # Music Browser: no on-device AI backend or its ML Kit SDKs.
 use_mlkit_for_aicore = false
+
+# Music Browser: Chromium turns DCHECKs and Java asserts on by default in builds
+# that aren't official, and ours isn't. They crash an app people use.
+dcheck_always_on = false
+enable_java_asserts = false
+
+# Music Browser: no remote experiments.
+brave_variations_server_url = ""

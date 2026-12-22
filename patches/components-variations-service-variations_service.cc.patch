@@ -1,5 +1,5 @@
 diff --git a/components/variations/service/variations_service.cc b/components/variations/service/variations_service.cc
-index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fddcc20d0d6 100644
+index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..e54852b39d5c6637f51e7064c011b0f90f39c179 100644
 --- a/components/variations/service/variations_service.cc
 +++ b/components/variations/service/variations_service.cc
 @@ -122,7 +122,8 @@ const uint32_t kServerPublicKeyVersion = 1;
@@ -16,7 +16,7 @@ index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fdd
  // Variations seed fetching is only enabled in official Chrome builds, if a URL
  // is specified on the command line, and for testing.
  bool IsFetchingEnabled() {
-+#if BUILDFLAG(IS_IOS)
++#if BUILDFLAG(IS_IOS) || BUILDFLAG(IS_ANDROID)
 +  // Fair Music Browser has no remotely controlled experiments.
 +  return false;
 +#else
@@ -27,7 +27,7 @@ index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fdd
    }
  #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
    return true;
-+#endif  // BUILDFLAG(IS_IOS)
++#endif  // BUILDFLAG(IS_IOS) || BUILDFLAG(IS_ANDROID)
  }
  
  // Returns the already downloaded first-run seed from native staging storage if
@@ -35,7 +35,7 @@ index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fdd
  
  void VariationsService::DoFetchFromURL(const GURL& url,
                                         std::string header_serial_number) {
-+#if !BUILDFLAG(IS_IOS)
++#if !BUILDFLAG(IS_IOS) && !BUILDFLAG(IS_ANDROID)
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    DCHECK(IsFetchingEnabled());
    DCHECK(!pending_seed_request_);
@@ -43,7 +43,7 @@ index 3e2f8e877a5b0e499392a15e86efbdb119b1d3a8..0cebcb89c6e29216d75eeae688283fdd
    ++request_count_;
    last_request_started_time_ = now;
    delta_error_since_last_success_ = false;
-+#endif  // !BUILDFLAG(IS_IOS)
++#endif  // !BUILDFLAG(IS_IOS) && !BUILDFLAG(IS_ANDROID)
  }
  
  void VariationsService::ContinueRetryOverHTTP(
