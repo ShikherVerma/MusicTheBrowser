@@ -456,7 +456,7 @@ final class FairBrowseController {
     Task { @MainActor [weak self] in
       try? await Task.sleep(for: .seconds(4))
       guard let self, let browser = self.browser, browser.tabManager.selectedTab === tab,
-        await tab.requestMediaPlaybackState() != .playing,
+        !(await self.isPageMediaSounding(tab)),
         PlaylistCoordinator.shared.playerModel?.isPlaying != true
       else { return }
       FairReviewPrompt.askAfterPageSongEnded(
@@ -474,9 +474,33 @@ final class FairBrowseController {
       return
     }
     Task { @MainActor [weak self] in
-      let isPagePlaying = await tab.requestMediaPlaybackState() == .playing
-      self?.browser?.openFairMusic(isPagePlaying ? nil : item)
+      guard let self else { return }
+      let isPagePlaying = await isPageMediaSounding(tab)
+      browser?.openFairMusic(isPagePlaying ? nil : item)
     }
+  }
+
+  /// Whether the page's media sounds now: a media element of the page playing, unmuted, with
+  /// volume; for media the page itself can't list (in a frame, detached), WebKit's state of a page
+  /// that sounded. WebKit's `requestMediaPlaybackState()` alone isn't that: it is the page's
+  /// pause and suspend state, and once the page was paused from here (`pauseAllMediaPlayback`,
+  /// when the library starts or a held page is released) it says `.paused` for every later song
+  /// the page plays until a new page process loads, so a song reached inside a player site went
+  /// unseen.
+  private func isPageMediaSounding(_ tab: some TabState) async -> Bool {
+    let isMediaSounding =
+      try? await tab.callAsyncJavaScript(
+        """
+        return [...document.querySelectorAll('audio,video')].some(m =>
+          !m.paused && !m.ended && !m.muted && m.volume > 0);
+        """,
+        arguments: [:],
+        in: nil,
+        contentWorld: .defaultClient
+      ) as? Bool
+    if isMediaSounding == true { return true }
+    guard tab.playlist?.hasHeardMedia == true else { return false }
+    return await tab.requestMediaPlaybackState() == .playing
   }
 
   /// Opening Music answers "was it kept?": the toast goes and the badge clears.
@@ -523,12 +547,9 @@ final class FairBrowseController {
       FairNowPlaying.shared.update(nil)
       return false
     }
-    let state = await tab.requestMediaPlaybackState()
-    let isPlaying = state == .playing
-    // A page whose media never sounded (a muted preview) isn't playing a song.
-    guard tab.playlist?.hasHeardMedia == true,
-      isPlaying || (state == .suspended && isPageSuspendedFromMusic)
-    else {
+    // A muted preview isn't playing a song; a song paused from Music's mini player still shows.
+    let isPlaying = await isPageMediaSounding(tab)
+    guard isPlaying || (isPageSuspendedFromMusic && tab.playlist?.hasHeardMedia == true) else {
       FairNowPlaying.shared.update(nil)
       return false
     }

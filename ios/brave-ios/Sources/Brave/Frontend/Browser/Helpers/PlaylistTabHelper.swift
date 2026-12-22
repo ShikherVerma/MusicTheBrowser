@@ -511,8 +511,34 @@ class PlaylistTabHelper: NSObject, TabObserver, PlaylistTabHelperBridge {
     if !samePage {
       heardMediaSources.removeAll()
       embeddedWatchPage = nil
+      noteMediaSoundingOnNewAddress(tab)
     }
     delegate?.updatePlaylistURLBar(tab: tab, state: .none, item: nil)
+  }
+
+  /// Fair Music Browser: a page can change its address while its song plays on (a player site
+  /// moving to the song's own address, or on to its next song after the next song started). No
+  /// new "playing" comes for media that never stopped, so the media sounding on the new address
+  /// is heard there, and the browser follows it as a page song that started playing.
+  private func noteMediaSoundingOnNewAddress(_ tab: some TabState) {
+    let pageURL = tab.visibleURL?.withoutFragment
+    Task { @MainActor [weak self] in
+      let sources =
+        try? await tab.callAsyncJavaScript(
+          """
+          return [...document.querySelectorAll('audio,video')]
+            .filter(m => !m.paused && !m.muted && m.volume > 0)
+            .map(m => m.currentSrc || m.src).filter(Boolean);
+          """,
+          arguments: [:],
+          in: nil,
+          contentWorld: .defaultClient
+        ) as? [String]
+      guard let self, let sources, !sources.isEmpty, self.url?.withoutFragment == pageURL
+      else { return }
+      self.heardMediaSources.formUnion(sources)
+      self.delegate?.pageMediaDidStartPlaying(tab: tab)
+    }
   }
 
   func tabWillBeDestroyed(_ tab: some TabState) {
