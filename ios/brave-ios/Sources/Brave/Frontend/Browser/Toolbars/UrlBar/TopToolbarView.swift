@@ -310,6 +310,11 @@ class TopToolbarView: UIView, ToolbarProtocol {
 
     // Fair Music Browser v3: the bar is Back, the address, More and the Music record.
     trailingItemsStackView.addArrangedSubview(menuButton)
+    // The glyph is narrower than a finger: More takes at least 44 pt (below required, so the
+    // stack can still hide it).
+    let menuButtonWidth = menuButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 44)
+    menuButtonWidth.priority = .required - 1
+    menuButtonWidth.isActive = true
     trailingItemsStackView.addArrangedSubview(tabsButton)
     trailingItemsStackView.distribution = .fill
     trailingItemsStackView.spacing = 2

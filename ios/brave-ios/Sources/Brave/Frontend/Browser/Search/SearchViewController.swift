@@ -546,7 +546,7 @@ public class SearchViewController: UIViewController, LoaderListener {
   }
 
   public func loader(dataLoaded data: [Site]) {
-    allSiteData = data
+    allSiteData = Site.onePerPage(data)
     collectionView.reloadData()
   }
 

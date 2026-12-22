@@ -24,6 +24,24 @@ public struct Site: Hashable {
   }
 }
 
+extension Site {
+  /// Fair Music Browser: one row per page. Addresses that differ only in their fragment (a
+  /// results page that kept a viewer's state there) are one page, listed by the address without
+  /// a fragment when there is one.
+  static func onePerPage(_ sites: [Site]) -> [Site] {
+    var pages: OrderedDictionary<String, Site> = [:]
+    for site in sites {
+      let url = URL(string: site.url)
+      let page = url?.withoutFragment.absoluteString ?? site.url
+      if let listed = pages[page], URL(string: listed.url)?.fragment == nil || url?.fragment != nil {
+        continue
+      }
+      pages[page] = site
+    }
+    return Array(pages.values)
+  }
+}
+
 class FrequencyQuery {
 
   private let historyAPI: BraveHistoryAPI
