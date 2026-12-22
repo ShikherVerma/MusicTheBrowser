@@ -19,7 +19,7 @@ struct PlaylistSidebarList: View {
   var folders: [PlaylistFolder]
   var selectedFolderID: PlaylistFolder.ID
   @Binding var selectedItemID: PlaylistItem.ID?
-  var isPlaying: Bool
+  var nowPlaying: FairNowPlaying.Current?
   var onPlaylistUpdated: () -> Void
 
   @FetchRequest private var items: FetchedResults<PlaylistItem>
@@ -28,7 +28,7 @@ struct PlaylistSidebarList: View {
     folders: [PlaylistFolder],
     folderID: PlaylistFolder.ID,
     selectedItemID: Binding<PlaylistItem.ID?>,
-    isPlaying: Bool,
+    nowPlaying: FairNowPlaying.Current?,
     onPlaylistUpdated: @escaping () -> Void
   ) {
     self.folders = folders
@@ -41,7 +41,7 @@ struct PlaylistSidebarList: View {
       predicate: .init(format: "playlistFolder.uuid == %@", folderID)
     )
     self._selectedItemID = selectedItemID
-    self.isPlaying = isPlaying
+    self.nowPlaying = nowPlaying
     self.onPlaylistUpdated = onPlaylistUpdated
   }
 
@@ -55,7 +55,7 @@ struct PlaylistSidebarList: View {
         folders: folders,
         selectedFolderID: selectedFolderID,
         selectedItemID: $selectedItemID,
-        isPlaying: isPlaying,
+        nowPlaying: nowPlaying,
         onItemSelected: { item in
           selectedItemID = item.id
         },
@@ -385,7 +385,7 @@ struct PlaylistSidebarContentUnavailableView: View {
     folders: [],
     folderID: "",
     selectedItemID: .constant(nil),
-    isPlaying: false,
+    nowPlaying: nil,
     onPlaylistUpdated: {}
   )
 }

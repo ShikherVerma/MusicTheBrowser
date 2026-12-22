@@ -28,7 +28,7 @@ extension PlayerModel {
 /// above the address field in Browse. A turning record with the song's sleeve as its label, the
 /// title in serif, the artist, pause and next, and a terracotta line for the position. It draws
 /// nothing while `fairShowsMiniPlayer` is false. A tap on its body calls `onOpen` (Now Playing).
-/// In Music, while a page plays, it shows the page's song instead (`FairPagePlayback`): pause or
+/// In Music, while a page plays, it shows the page's song instead (`FairNowPlaying`): pause or
 /// play, and a tap on its body goes back to the page.
 public struct FairMiniPlayer: View {
   @ObservedObject var playerModel: PlayerModel
@@ -36,7 +36,7 @@ public struct FairMiniPlayer: View {
   var onOpen: () -> Void
 
   @ObservedObject private var session = FairPlaybackSession.shared
-  @ObservedObject private var page = FairPagePlayback.shared
+  @ObservedObject private var nowPlaying = FairNowPlaying.shared
   @State private var currentTime: TimeInterval = 0
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -52,7 +52,7 @@ public struct FairMiniPlayer: View {
 
   public var body: some View {
     VStack(spacing: 0) {
-      if !inBrowse, let song = page.song {
+      if !inBrowse, let song = nowPlaying.pageSong {
         bar(for: song)
       } else if playerModel.fairShowsMiniPlayer, !inBrowse || playerModel.isPlaying,
         let selectedItem
@@ -111,22 +111,21 @@ public struct FairMiniPlayer: View {
     }
   }
 
-  /// The page's song (`FairPagePlayback`): its sleeve, title and artist (or the site), pause or
-  /// play. A tap on the body shows the page.
-  private func bar(for song: FairPagePlayback.Song) -> some View {
+  /// The page's song (`FairNowPlaying`): its sleeve, title and artist (or the site), named as
+  /// the library names it; pause or play. A tap on the body shows the page.
+  private func bar(for song: FairNowPlaying.PageSong) -> some View {
     let parts = FairTitle.split(song.name)
-    let artist = song.artist ?? parts.name
     return HStack(spacing: 12) {
       songButton(
         title: parts.title,
-        subtitle: artist ?? song.pageURL?.host(),
+        subtitle: parts.name ?? song.pageURL?.host(),
         isPlaying: song.isPlaying,
         assetURL: song.mediaURL ?? song.pageURL,
         pageURL: song.pageURL,
-        action: { page.showPage() }
+        action: { nowPlaying.showPage() }
       )
       playPauseButton(isPlaying: song.isPlaying) {
-        page.togglePlayback()
+        nowPlaying.togglePlayback()
       }
     }
     .padding(.trailing, 44)

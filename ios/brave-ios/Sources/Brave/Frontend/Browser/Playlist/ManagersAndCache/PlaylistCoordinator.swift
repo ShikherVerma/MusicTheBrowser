@@ -103,7 +103,7 @@ public class PlaylistCoordinator: NSObject {
     initialItemPlaybackOffset: Double
   ) -> UIViewController {
     // Fair Music Browser: opening Music never stops the page's song; Music's mini player shows
-    // it (`FairPagePlayback`), and the page pauses only when the library starts playing.
+    // it (`FairNowPlaying`), and the page pauses only when the library starts playing.
     let mediaStreamer = PlaylistMediaStreamer(
       playerView: browserController!.view,
       webLoaderFactory: LivePlaylistWebLoaderFactory(profile: profile)

@@ -18,7 +18,8 @@ struct PlaylistItemList: View {
   var folders: [PlaylistFolder]
   var selectedFolderID: PlaylistFolder.ID
   @Binding var selectedItemID: PlaylistItem.ID?
-  var isPlaying: Bool
+  /// What plays now: its row is marked (`FairNowPlaying`).
+  var nowPlaying: FairNowPlaying.Current?
   var onItemSelected: (PlaylistItem) -> Void
   var onPlaylistUpdated: () -> Void
 
@@ -31,7 +32,7 @@ struct PlaylistItemList: View {
     folders: [PlaylistFolder],
     selectedFolderID: PlaylistFolder.ID,
     selectedItemID: Binding<PlaylistItem.ID?>,
-    isPlaying: Bool,
+    nowPlaying: FairNowPlaying.Current?,
     onItemSelected: @escaping (PlaylistItem) -> Void,
     onPlaylistUpdated: @escaping () -> Void
   ) {
@@ -39,7 +40,7 @@ struct PlaylistItemList: View {
     self.folders = folders
     self.selectedFolderID = selectedFolderID
     self._selectedItemID = selectedItemID
-    self.isPlaying = isPlaying
+    self.nowPlaying = nowPlaying
     self.onItemSelected = onItemSelected
     self.onPlaylistUpdated = onPlaylistUpdated
   }
@@ -63,8 +64,8 @@ struct PlaylistItemList: View {
             assetURL: URL(string: item.mediaSrc),
             pageURL: URL(string: item.pageSrc),
             duration: .init(item.duration),
-            isSelected: selectedItemID == item.id,
-            isPlaying: isPlaying,
+            isSelected: nowPlaying?.itemID == item.id,
+            isPlaying: nowPlaying?.isPlaying == true,
             cacheState: {
               if keepState == .failed { return .failed }
               if needsInternet { return .needsInternet }

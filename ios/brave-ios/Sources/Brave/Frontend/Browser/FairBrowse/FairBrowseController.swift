@@ -66,7 +66,7 @@ final class FairBrowseController {
   /// A page started playing, so the library paused and the mini player hides until the library
   /// plays again (DESIGN 3.2).
   private var isMiniPlayerYieldedToPage = false
-  /// While Music is open: follows the page's song for Music's mini player (`FairPagePlayback`).
+  /// While Music is open: follows the page's song for Music (`FairNowPlaying`).
   private var pagePlaybackTask: Task<Void, Never>?
   /// The page's media is suspended by Music's mini player's pause (a real pause once Music
   /// closes).
@@ -112,8 +112,8 @@ final class FairBrowseController {
     dock.onHeightChange = { [weak browser] in
       browser?.view.setNeedsLayout()
     }
-    // Music's mini player shows and controls the page's song (`FairPagePlayback`).
-    let pagePlayback = FairPagePlayback.shared
+    // Music shows and controls the page's song (`FairNowPlaying`).
+    let pagePlayback = FairNowPlaying.shared
     pagePlayback.onTogglePlayback = { [weak self] in
       self?.togglePagePlaybackFromMusic()
     }
@@ -488,7 +488,7 @@ final class FairBrowseController {
   func musicDidClose() {
     pagePlaybackTask?.cancel()
     pagePlaybackTask = nil
-    FairPagePlayback.shared.update(nil)
+    FairNowPlaying.shared.update(nil)
     if isPageSuspendedFromMusic, let tab = browser?.tabManager.selectedTab {
       tab.pauseAllMediaPlayback()
       tab.setAllMediaPlaybackSuspended(false)
@@ -496,9 +496,8 @@ final class FairBrowseController {
     isPageSuspendedFromMusic = false
   }
 
-  /// While Music is open, publishes the page's song each second for Music's mini player: what
-  /// the page plays (or Music paused), named by the page's Media Session, else its kept item,
-  /// else its title.
+  /// While Music is open, publishes the page's song each second (`FairNowPlaying`): what the page
+  /// plays (or Music paused), with its library row when it is kept, named as the library names it.
   private func followPagePlaybackForMusic() {
     pagePlaybackTask?.cancel()
     pagePlaybackTask = Task { @MainActor [weak self] in
@@ -511,7 +510,7 @@ final class FairBrowseController {
 
   private func publishPageSong() async {
     guard let tab = browser?.tabManager.selectedTab else {
-      FairPagePlayback.shared.update(nil)
+      FairNowPlaying.shared.update(nil)
       return
     }
     let state = await tab.requestMediaPlaybackState()
@@ -520,7 +519,7 @@ final class FairBrowseController {
     guard tab.playlist?.hasHeardMedia == true,
       isPlaying || (state == .suspended && isPageSuspendedFromMusic)
     else {
-      FairPagePlayback.shared.update(nil)
+      FairNowPlaying.shared.update(nil)
       return
     }
     let session =
@@ -534,28 +533,29 @@ final class FairBrowseController {
         contentWorld: .defaultClient
       ) as? [String]
     let pageURL = tab.visibleURL
-    let item = tab.playlistItem
+    let watchPage = PlaylistInfo.watchPage(pageURL) ?? tab.playlist?.embeddedWatchPage
+    // The library's copy: a video's watch page names its song; another page's kept item is the
+    // tab's.
+    let keptItem =
+      watchPage.flatMap { PlaylistItem.savedWatchItem(canonicalPage: $0) }
+      ?? (watchPage == nil ? tab.playlistItem.flatMap { PlaylistItem.getItem(uuid: $0.tagId) } : nil)
     let sessionTitle = session?.first?.trimmingCharacters(in: .whitespaces) ?? ""
     let sessionArtist = session?.last?.trimmingCharacters(in: .whitespaces) ?? ""
     let name: String
-    let artist: String?
-    if !sessionTitle.isEmpty {
-      name = sessionTitle
-      artist = sessionArtist.isEmpty ? nil : sessionArtist
-    } else if let item, !item.name.isEmpty {
-      name = item.name
-      artist = nil
+    if let keptItem, !keptItem.name.isEmpty {
+      name = keptItem.name
+    } else if !sessionTitle.isEmpty {
+      name = FairNowPlaying.PageSong.name(title: sessionTitle, artist: sessionArtist)
     } else {
       name = tab.title ?? pageURL?.host() ?? ""
-      artist = nil
     }
-    let watchPage = PlaylistInfo.watchPage(pageURL) ?? tab.playlist?.embeddedWatchPage
-    FairPagePlayback.shared.update(
+    FairNowPlaying.shared.update(
       .init(
         name: name,
-        artist: artist,
+        itemID: keptItem?.id,
         pageURL: watchPage.flatMap(URL.init(string:)) ?? pageURL,
-        mediaURL: item.flatMap { URL(string: $0.src) },
+        mediaURL: keptItem.flatMap { URL(string: $0.mediaSrc) }
+          ?? tab.playlistItem.flatMap { URL(string: $0.src) },
         isPlaying: isPlaying
       )
     )
@@ -580,7 +580,7 @@ final class FairBrowseController {
       }
     }
     isPageSuspendedFromMusic = false
-    FairPagePlayback.shared.update(nil)
+    FairNowPlaying.shared.update(nil)
     if isMiniPlayerYieldedToPage {
       isMiniPlayerYieldedToPage = false
       refreshMiniPlayer()

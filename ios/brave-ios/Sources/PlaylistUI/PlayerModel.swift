@@ -193,7 +193,7 @@ public final class PlayerModel: ObservableObject {
       PlaylistItem.updateLastPlayedDate(uuid: uuid, date: .now)
     }
     // Fair Music Browser: one audio source at a time; the library starting pauses the page.
-    FairPagePlayback.libraryWillPlay()
+    FairNowPlaying.libraryWillPlay()
     if !ownsNowPlaying {
       ownsNowPlaying = true
       setupRemoteCommandCenterHandlers()

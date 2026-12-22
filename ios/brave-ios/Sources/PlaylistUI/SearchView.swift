@@ -12,12 +12,14 @@ import Playlist
 import Strings
 import SwiftUI
 
-/// A screen that presents the user with a search bar to search their local playlist items
+/// A screen that presents the user with a search bar to search their local playlist items.
+/// Fair Music Browser: on Music's paper; before anything is typed it lists every song, and a
+/// search that finds nothing says so in the system's words.
 struct SearchView: View {
   var folders: [PlaylistFolder]
   @Binding var selectedItemID: PlaylistItem.ID?
   @Binding var selectedFolderID: PlaylistFolder.ID
-  var isPlaying: Bool
+  var nowPlaying: FairNowPlaying.Current?
   var onPlaylistUpdated: () -> Void
 
   @State private var query: String = ""
@@ -26,28 +28,28 @@ struct SearchView: View {
 
   @Environment(\.dismiss) private var dismiss
 
-  private var queryPredicate: NSPredicate {
-    .init(format: "name CONTAINS[c] %@", query)
+  private var queryPredicate: NSPredicate? {
+    query.isEmpty ? nil : .init(format: "name CONTAINS[c] %@", query)
   }
 
   init(
     folders: [PlaylistFolder],
     selectedItemID: Binding<PlaylistItem.ID?>,
     selectedFolderID: Binding<PlaylistFolder.ID>,
-    isPlaying: Bool,
+    nowPlaying: FairNowPlaying.Current?,
     onPlaylistUpdated: @escaping () -> Void
   ) {
     self.folders = folders
     self._selectedItemID = selectedItemID
     self._selectedFolderID = selectedFolderID
-    self.isPlaying = isPlaying
+    self.nowPlaying = nowPlaying
     self.onPlaylistUpdated = onPlaylistUpdated
     self._queryResults = FetchRequest<PlaylistItem>(
       sortDescriptors: [
         .init(keyPath: \PlaylistItem.order, ascending: true),
         .init(keyPath: \PlaylistItem.dateAdded, ascending: false),
       ],
-      predicate: .init(format: "name CONTAINS[c] %@", "")
+      predicate: nil
     )
   }
 
@@ -59,7 +61,7 @@ struct SearchView: View {
           folders: folders,
           selectedFolderID: selectedFolderID,
           selectedItemID: $selectedItemID,
-          isPlaying: isPlaying,
+          nowPlaying: nowPlaying,
           onItemSelected: { item in
             selectedItemID = item.id
             if let folder = item.playlistFolder, folder.id != selectedFolderID {
@@ -81,9 +83,10 @@ struct SearchView: View {
         )
         .animation(.default, value: Array(queryResults))
       }
+      .background(FairSleeveTheme.paper)
       .overlay {
-        if queryResults.isEmpty {
-          SearchUnavailableView(query: query)
+        if queryResults.isEmpty, !query.isEmpty {
+          ContentUnavailableView.search(text: query)
         }
       }
       .toolbar {
@@ -123,36 +126,12 @@ struct SearchView: View {
         }
       }
     }
+    .presentationBackground(FairSleeveTheme.paper)
     .onAppear {
       isSearchFocused = true
     }
     .onChange(of: query) {
       queryResults.nsPredicate = queryPredicate
     }
-  }
-}
-
-struct SearchUnavailableView: View {
-  var query: String
-
-  var body: some View {
-    VStack(spacing: 12) {
-      Image(braveSystemName: "leo.search")
-        .font(.title)
-      VStack(spacing: 8) {
-        Text(
-          query.isEmpty
-            ? Strings.Playlist.emptySearchQueryTitle : Strings.Playlist.noSearchResultsFoundTitle
-        )
-        .font(.headline)
-        if query.isEmpty {
-          Text(Strings.Playlist.emptySearchQuerySubtitle)
-            .foregroundStyle(Color(braveSystemName: .textSecondary))
-        }
-      }
-    }
-    .foregroundStyle(Color(braveSystemName: .textPrimary))
-    .multilineTextAlignment(.center)
-    .padding()
   }
 }

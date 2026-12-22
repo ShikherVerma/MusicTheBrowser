@@ -16,6 +16,7 @@ import SwiftUI
 
 struct PlaylistContentView: View {
   @ObservedObject var playerModel: PlayerModel
+  @ObservedObject private var fairNowPlaying = FairNowPlaying.shared
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dismiss) private var dismiss
@@ -93,6 +94,11 @@ struct PlaylistContentView: View {
         }
       }
     )
+  }
+
+  /// What plays now (the page's song or the library's), for the playing row.
+  private var nowPlaying: FairNowPlaying.Current? {
+    fairNowPlaying.current(library: playerModel)
   }
 
   private var showsNowPlaying: Bool {
@@ -238,14 +244,13 @@ struct PlaylistContentView: View {
       PopulateNewPlaylistView(destinationFolder: selectedFolderID)
         .presentationDetents([.medium, .large])
     }
-    // Fair Music Browser v2: Up next in Now Playing shows the queue it plays from.
+    // Fair Music Browser: Up next in Now Playing shows the queue in the order it plays.
     .sheet(isPresented: $isUpNextPresented) {
       ScrollView {
-        PlaylistSidebarList(
+        FairUpNextList(
+          playerModel: playerModel,
           folders: Array(folders),
-          folderID: selectedFolderID,
-          selectedItemID: selectedItemIDBinding,
-          isPlaying: playerModel.isPlaying,
+          nowPlaying: nowPlaying,
           onPlaylistUpdated: makeItemQueueForPlaylistUpdate
         )
       }
@@ -263,7 +268,7 @@ struct PlaylistContentView: View {
         folders: Array(folders),
         selectedItemID: selectedItemIDBinding,
         selectedFolderID: $playerModel.selectedFolderID,
-        isPlaying: playerModel.isPlaying,
+        nowPlaying: nowPlaying,
         onPlaylistUpdated: makeItemQueueForPlaylistUpdate
       )
     }
@@ -312,7 +317,7 @@ extension PlaylistContentView {
             folders: Array(folders),
             folderID: selectedFolderID,
             selectedItemID: selectedItemIDBinding,
-            isPlaying: playerModel.isPlaying,
+            nowPlaying: nowPlaying,
             onPlaylistUpdated: makeItemQueueForPlaylistUpdate
           )
         }
