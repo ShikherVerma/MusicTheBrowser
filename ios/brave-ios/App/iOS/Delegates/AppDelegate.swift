@@ -240,6 +240,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         AppState.shared.profile.searchEngines.updateDSEToYahooJPIfNeeded()
         Preferences.Search.yahooJPPhaseTwoCompleted.value = true
       }
+      AppState.shared.profile.searchEngines.setGoogleDefaultIfNeverPicked()
     }
 
     if isFirstLaunch {

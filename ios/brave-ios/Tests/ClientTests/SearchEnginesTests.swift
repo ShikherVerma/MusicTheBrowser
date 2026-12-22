@@ -63,6 +63,38 @@ class SearchEnginesTests: XCTestCase {
     XCTAssert(orderedEngines.contains(defaultSearchEngineName))
   }
 
+  func testGoogleIsTheDefaultForNewInstallsInBraveSearchRegions() async throws {
+    let engines = SearchEngines(locale: Locale(identifier: "en_US"))
+    await engines.loadSearchEngines()
+    engines.searchEngineSetup()
+    XCTAssertEqual(try XCTUnwrap(engines.defaultEngine(forType: .standard)).engineID, "google")
+    XCTAssertEqual(try XCTUnwrap(engines.defaultEngine(forType: .privateMode)).engineID, "google")
+  }
+
+  func testSetGoogleDefaultIfNeverPicked() async throws {
+    Preferences.Search.userPickedDSEName.reset()
+    Preferences.Search.userPickedPrivateDSEName.reset()
+    defer {
+      Preferences.Search.userPickedDSEName.reset()
+      Preferences.Search.userPickedPrivateDSEName.reset()
+    }
+    let engines = SearchEngines(locale: Locale(identifier: "en_US"))
+    await engines.loadSearchEngines()
+    // An earlier build set Brave Search without the user picking it.
+    Preferences.Search.defaultEngineName.value = OpenSearchEngine.EngineNames.brave
+    Preferences.Search.defaultPrivateEngineName.value = "braveSearch"
+
+    engines.setGoogleDefaultIfNeverPicked()
+    XCTAssertEqual(try XCTUnwrap(engines.defaultEngine(forType: .standard)).engineID, "google")
+    XCTAssertEqual(try XCTUnwrap(engines.defaultEngine(forType: .privateMode)).engineID, "google")
+    XCTAssertEqual(engines.orderedEngines.first?.engineID, "google")
+
+    // A search engine the user picked is kept.
+    engines.updateDefaultEngine("Bing", forType: .standard)
+    engines.setGoogleDefaultIfNeverPicked()
+    XCTAssertEqual(try XCTUnwrap(engines.defaultEngine(forType: .standard)).shortName, "Bing")
+  }
+
   func testAddingAndDeletingCustomEngines() async throws {
     let testEngine = OpenSearchEngine(
       engineID: "ATester",

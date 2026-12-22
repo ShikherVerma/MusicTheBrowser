@@ -55,6 +55,7 @@ class SearchSuggestionDataSource {
 
   /// The default engine is pinned first — it is in the row regardless of the disabled list —
   /// followed by the remaining enabled engines. Leo is prepended separately by the view.
+  /// Fair Music Browser: Brave Search and its verticals only show as the user's own default.
   var quickSearchItems: [QuickSearchItem] {
     guard let searchEngines, let defaultEngine else { return [] }
     let others = QuickSearchItem.quickSearchCatalog(
@@ -62,6 +63,7 @@ class SearchSuggestionDataSource {
       excludingDefault: defaultEngine
     )
     .filteringQuickSearchDisabled()
+    .filter { $0.id != .braveSearchEngine && !$0.id.isBraveVertical }
     return [QuickSearchItem(source: .engine(defaultEngine))] + others
   }
 

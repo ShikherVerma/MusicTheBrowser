@@ -203,6 +203,26 @@ class QuickSearchItemTests: XCTestCase {
     )
   }
 
+  /// Fair Music Browser: Brave Search is only in the row as the user's own default.
+  func testQuickSearchItemsLeaveOutBraveSearchUnlessItIsTheDefault() {
+    let engines = [
+      makeEngine(engineID: "google", shortName: "Google"),
+      makeEngine(engineID: "bravesearch", shortName: OpenSearchEngine.EngineNames.brave),
+      makeEngine(engineID: "bing", shortName: "Bing"),
+    ]
+    let googleDefault = makeDataSource(engines: engines, defaultEngineName: "google")
+    XCTAssertEqual(
+      googleDefault.quickSearchItems.map(\.id),
+      [.engine("google"), .engine("bing")]
+    )
+
+    let braveDefault = makeDataSource(engines: engines, defaultEngineName: "bravesearch")
+    XCTAssertEqual(
+      braveDefault.quickSearchItems.map(\.id),
+      [.engine("bravesearch"), .engine("google"), .engine("bing")]
+    )
+  }
+
   // MARK: - hasQuickSearchEngines
 
   func testHasQuickSearchEnginesIsFalseForDefaultEngineOnly() {

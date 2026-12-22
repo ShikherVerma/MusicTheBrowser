@@ -160,9 +160,8 @@ public class SearchEngines {
   func setInitialDefaultEngine(_ engine: String) {
     // update engine
     DefaultEngineType.standard.option.value = engine
-    // set Brave Search as the DSE for private mode
-    DefaultEngineType.privateMode.option.value =
-      InitialSearchEngines.SearchEngineID.braveSearch.rawValue
+    // Fair Music Browser: the same engine for private mode (Brave set Brave Search here)
+    DefaultEngineType.privateMode.option.value = engine
 
     let priorityEngine = initialSearchEngines.priorityEngine?.rawValue
     let defEngine = defaultEngine(forType: .standard)
@@ -178,6 +177,22 @@ public class SearchEngines {
       newlyOrderedEngines.insert(defEngine, at: 0)
     }
     orderedEngines = newlyOrderedEngines
+  }
+
+  /// Fair Music Browser: Google is the default search engine for everyone who never picked one in
+  /// search settings; earlier builds defaulted to Brave Search in many regions.
+  public func setGoogleDefaultIfNeverPicked() {
+    let google = InitialSearchEngines.SearchEngineID.google.rawValue
+    if Preferences.Search.userPickedDSEName.value == nil,
+      DefaultEngineType.standard.option.value != google
+    {
+      setInitialDefaultEngine(google)
+    }
+    if Preferences.Search.userPickedPrivateDSEName.value == nil,
+      DefaultEngineType.privateMode.option.value != google
+    {
+      DefaultEngineType.privateMode.option.value = google
+    }
   }
 
   /// Updates selected default engine, order of remaining search engines remains intact.

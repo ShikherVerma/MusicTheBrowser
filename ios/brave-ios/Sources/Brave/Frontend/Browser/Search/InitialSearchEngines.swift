@@ -175,20 +175,18 @@ class InitialSearchEngines {
   private func regionOverrides() {
     guard let region = locale.region?.identifier else { return }
 
+    // Fair Music Browser: Google is the default search engine in every region; the regional
+    // engines are added to the list to pick from.
     if yandexDefaultRegions.contains(region) {
-      defaultSearchEngine = .yandex
+      replaceOrInsert(engineId: .yandex, customId: nil)
     }
 
     if ecosiaEnabledRegions.contains(region) {
       replaceOrInsert(engineId: .ecosia, customId: nil)
     }
 
-    if braveSearchDefaultRegions.contains(region) {
-      defaultSearchEngine = .braveSearch
-    }
-
     if naverDefaultRegions.contains(region) {
-      defaultSearchEngine = .naver
+      replaceOrInsert(engineId: .naver, customId: nil)
     }
 
     if daumEnabledRegions.contains(region) {
@@ -197,13 +195,6 @@ class InitialSearchEngines {
 
     if yahooJapanDefaultRegions.contains(region) {
       replaceOrInsert(engineId: .yahoojp, customId: nil)
-    }
-
-    if Preferences.Search.shouldOverrideDSEForJapanRegion.value {
-      // This means it is new install, we want to override DSE for Japan region
-      if yahooJapanDefaultRegions.contains(region) {
-        defaultSearchEngine = .yahoojp
-      }
     }
   }
 

@@ -269,9 +269,7 @@ public class SearchViewController: UIViewController, LoaderListener {
       result.append(.searchSuggestions)
     }
 
-    if dataSource.braveSearchPromotionAvailable {
-      result.append(.braveSearchPromotion)
-    }
+    // Fair Music Browser: no Brave Search promotion.
 
     if let sd = searchDelegate, sd.searchViewControllerAllowFindInPage() {
       result.append(.findInPage)

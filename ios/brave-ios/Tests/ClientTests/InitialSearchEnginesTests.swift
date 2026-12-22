@@ -48,7 +48,8 @@ class InitialSearchEnginesTests: XCTestCase {
 
     for region in localeSE.yandexDefaultRegions {
       localeSE = SE(locale: Locale(identifier: "ru_\(region)"))
-      XCTAssertEqual(localeSE.defaultSearchEngine, .yandex)
+      XCTAssertEqual(localeSE.defaultSearchEngine, .google)
+      XCTAssertTrue(localeSE.engines.contains(.init(id: .yandex)))
     }
   }
 
@@ -86,8 +87,8 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       availableEngines,
       [
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
@@ -109,7 +110,7 @@ class InitialSearchEnginesTests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(localeSE.defaultSearchEngine, .braveSearch)
+    XCTAssertEqual(localeSE.defaultSearchEngine, .google)
     XCTAssertNil(localeSE.priorityEngine)
   }
 
@@ -121,8 +122,8 @@ class InitialSearchEnginesTests: XCTestCase {
       availableEngines,
       [
         .yahoojp,
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
@@ -143,7 +144,7 @@ class InitialSearchEnginesTests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(localeSE.defaultSearchEngine, .yahoojp)
+    XCTAssertEqual(localeSE.defaultSearchEngine, .google)
     XCTAssertEqual(localeSE.priorityEngine, .yahoojp)
   }
 
@@ -153,8 +154,8 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       availableEngines,
       [
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
@@ -176,7 +177,7 @@ class InitialSearchEnginesTests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(localeSE.defaultSearchEngine, .braveSearch)
+    XCTAssertEqual(localeSE.defaultSearchEngine, .google)
     XCTAssertNil(localeSE.priorityEngine)
   }
 
@@ -187,8 +188,8 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       availableEngines,
       [
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
@@ -210,7 +211,7 @@ class InitialSearchEnginesTests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(localeSE.defaultSearchEngine, .braveSearch)
+    XCTAssertEqual(localeSE.defaultSearchEngine, .google)
     XCTAssertNil(localeSE.priorityEngine)
   }
 
@@ -221,8 +222,8 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       availableEngines,
       [
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
@@ -244,7 +245,7 @@ class InitialSearchEnginesTests: XCTestCase {
       ]
     )
 
-    XCTAssertEqual(localeSE.defaultSearchEngine, .braveSearch)
+    XCTAssertEqual(localeSE.defaultSearchEngine, .google)
     XCTAssertNil(localeSE.priorityEngine)
   }
 
@@ -287,13 +288,13 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       availableEngines,
       [
-        .yandex,
-        .braveSearch,
         .google,
+        .braveSearch,
         .bing,
         .duckduckgo,
         .qwant,
         .startpage,
+        .yandex,
       ]
     )
 
@@ -301,16 +302,16 @@ class InitialSearchEnginesTests: XCTestCase {
     XCTAssertEqual(
       onboardingEngines,
       [
-        .yandex,
         .google,
         .bing,
         .duckduckgo,
         .qwant,
         .startpage,
+        .yandex,
       ]
     )
 
-    XCTAssertEqual(russianLocale.defaultSearchEngine, .yandex)
+    XCTAssertEqual(russianLocale.defaultSearchEngine, .google)
     XCTAssertNil(russianLocale.priorityEngine)
   }
 }
