@@ -131,7 +131,8 @@ struct PlayerView: View {
         )
         .simultaneousGesture(activeTouchGesture)
         .opacity(isControlsVisible && isFullScreen ? 1 : 0)
-        .accessibilityHidden(isControlsVisible && isFullScreen)
+        // Hidden controls are hidden from VoiceOver too (Now Playing has its own).
+        .accessibilityHidden(!(isControlsVisible && isFullScreen))
         .background {
           if isFullScreen {
             GeometryReader { proxy in

@@ -14,6 +14,8 @@ enum ItemCacheState {
   // Fair Music Browser v2: a failed copy (tap retries) and an uncopied song while offline.
   case failed
   case needsInternet
+  /// Fair Music Browser: an uncopied song while online; it plays from the internet.
+  case notKept
 }
 
 struct PlaylistItemView: View {
@@ -120,7 +122,7 @@ struct PlaylistItemView: View {
       Text(Strings.FairMusicUI.notKeptTryAgain)
         .fairFont(.bodyCompact01)
         .foregroundStyle(Color(braveSystemName: .systemfeedbackErrorText))
-    case .needsInternet:
+    case .needsInternet, .notKept:
       if let line = joined(name, Strings.FairMusicUI.needsInternet) {
         FairNumberText(line, token: .bodyCompact01)
           .foregroundStyle(FairSleeveTheme.inkSecondary)

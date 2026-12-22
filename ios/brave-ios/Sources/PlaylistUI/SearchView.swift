@@ -102,7 +102,7 @@ struct SearchView: View {
             } label: {
               Text(Strings.done)
             }
-            .tint(Color.white)
+            .tint(FairSleeveTheme.accent)
           }
         } else {
           ToolbarItemGroup(placement: .principal) {
@@ -118,7 +118,7 @@ struct SearchView: View {
             } label: {
               Text(Strings.done)
             }
-            .tint(Color.white)
+            .tint(FairSleeveTheme.accent)
           }
         }
       }

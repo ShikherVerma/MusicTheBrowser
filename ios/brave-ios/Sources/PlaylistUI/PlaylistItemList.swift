@@ -71,7 +71,8 @@ struct PlaylistItemList: View {
               switch keepState {
               case .keeping(let fraction): return .downloading(percentComplete: fraction)
               case .kept: return .completed
-              case .failed, .notKept: return nil
+              case .notKept: return .notKept
+              case .failed: return .failed
               }
             }()
           )
