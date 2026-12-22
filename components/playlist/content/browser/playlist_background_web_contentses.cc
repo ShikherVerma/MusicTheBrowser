@@ -66,7 +66,8 @@ bool PlaylistBackgroundWebContentses::IsWantedMedia(
   // The same song can differ by a moment between the page's stream and its file.
   constexpr auto kTolerance = base::Seconds(3);
   const auto duration =
-      base::ValueToTimeDelta(base::Value(item.duration)).value_or({});
+      base::ValueToTimeDelta(base::Value(item.duration))
+      .value_or(base::TimeDelta());
   if (!wanted_duration.is_positive() || !duration.is_positive() ||
       duration.is_max()) {
     return true;  // Not known: nothing speaks against it.

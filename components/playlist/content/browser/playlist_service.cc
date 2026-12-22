@@ -68,7 +68,8 @@ constexpr base::TimeDelta kPageLookupTimeout = base::Seconds(10);
 
 // Zero when it isn't known.
 base::TimeDelta GetDuration(const mojom::PlaylistItem& item) {
-  return base::ValueToTimeDelta(base::Value(item.duration)).value_or({});
+  return base::ValueToTimeDelta(base::Value(item.duration))
+      .value_or(base::TimeDelta());
 }
 
 }  // namespace
