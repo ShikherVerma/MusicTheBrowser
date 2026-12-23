@@ -246,9 +246,10 @@
   }
 
   function coverOf (media) {
-    const size = image => Math.max(0, ...String(image?.sizes ?? '').split(/\s+/).map(s => parseInt(s) || 0))
+    const size = image => Math.max(0, ...(String(image?.sizes ?? '').match(/\d+/g) ?? []).map(Number))
     let artwork = []
-    try { artwork = [...navigator.mediaSession?.metadata?.artwork ?? []] } catch { /* None. */ }
+    // Without sizes the last one: lists go from small to large.
+    try { artwork = [...navigator.mediaSession?.metadata?.artwork ?? []].reverse() } catch { /* None. */ }
     artwork.sort((a, b) => size(b) - size(a))
     for (const image of artwork) {
       const url = webAddress(image?.src)
@@ -262,12 +263,57 @@
     return webAddress(media.poster)
   }
 
+  // The recordings a page lists for search engines (schema.org, JSON-LD). An
+  // album's page names all its songs there and its player none of them.
+  function pageRecordings () {
+    const found = []
+    const nameOf = value => text(Array.isArray(value) ? nameOf(value[0]) : value?.name ?? value)
+    const visit = (node, artist) => {
+      if (!node || typeof node !== 'object') return
+      if (Array.isArray(node)) {
+        node.forEach(item => visit(item, artist))
+        return
+      }
+      const by = nameOf(node.byArtist) || artist
+      if ([node['@type']].flat().includes('MusicRecording') && text(node.name)) {
+        // "PT3M15S", and "P00H03M15S" as some write it.
+        const [, hours, minutes, seconds] =
+          String(node.duration ?? '').match(/^P(?:0D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?$/) ?? []
+        found.push({
+          title: text(node.name),
+          artist: by,
+          seconds: 3600 * (hours ?? 0) + 60 * (minutes ?? 0) + Number(seconds ?? 0),
+          numbers: JSON.stringify(node).match(/\d{6,}/g) ?? []
+        })
+      }
+      Object.values(node).forEach(item => visit(item, by))
+    }
+    try {
+      for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+        optional(() => visit(JSON.parse(script.textContent), ''))
+      }
+    } catch { /* None. */ }
+    return found
+  }
+
+  // By the song's number in the media's address, else by a length no other has.
+  function recordingOf (media) {
+    const recordings = pageRecordings()
+    const numbers = new Set(sourceOf(media).split(/[?#]/)[0].match(/\d{6,}/g) ?? [])
+    const named = recordings.filter(({ numbers: own }) => own.some(number => numbers.has(number)))
+    if (named.length === 1) return named[0]
+    const asLong = recordings.filter(({ seconds }) =>
+      seconds > 0 && Math.abs(seconds - media.duration) <= 1.5)
+    return asLong.length === 1 ? asLong[0] : null
+  }
+
   function describe (media) {
     const session = navigator.mediaSession?.metadata
     const title = text(session?.title)
+    const recording = title ? null : recordingOf(media)
     return {
-      title: title || text(media.title) || text(document.title),
-      artist: title ? text(session?.artist) : '',
+      title: title || recording?.title || text(media.title) || text(document.title),
+      artist: title ? text(session?.artist) : recording?.artist ?? '',
       thumbnail: coverOf(media)
     }
   }
@@ -312,7 +358,9 @@
         src: list?.url ?? own,
         // The file behind it can only be found through its page.
         isPageResolved: isFedByPage && !list,
-        isProtected: state.isProtected || !!media.mediaKeys || !!list?.isProtected,
+        // A shop's sample is all that a protected song shows of itself.
+        isProtected: state.isProtected || !!media.mediaKeys || !!list?.isProtected ||
+          (media.duration < 95 && /[-_/.]preview[-_/.]|audiopreview/i.test(own.split(/[?#]/)[0])),
         isUserStarted: navigator.userActivation?.hasBeenActive ?? true,
         // Radio, a call: there is no whole song to keep.
         isEndless: media.duration === Infinity,

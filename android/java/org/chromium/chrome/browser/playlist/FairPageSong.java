@@ -132,7 +132,8 @@ final class FairPageSong {
         for (MediaImage image : images) {
             int size = 0;
             for (Rect rect : image.getSizes()) size = Math.max(size, rect.width());
-            if (size > largest && "https".equals(image.getSrc().getScheme())) {
+            // Without sizes the last one: lists go from small to large.
+            if (size >= largest && "https".equals(image.getSrc().getScheme())) {
                 largest = size;
                 address = image.getSrc().getSpec();
             }
