@@ -55,6 +55,8 @@ final class FairLanguage {
                 /* chosen= */ 0,
                 which -> {
                     if (which == 0) return;
+                    // Else Chromium ends the app at the new language before it can start again.
+                    ApplicationLifetime.setRestartForLocaleSwitch(true);
                     AppLocaleUtils.setAppLanguagePref(
                             languages.get(which).getCode(),
                             success -> {

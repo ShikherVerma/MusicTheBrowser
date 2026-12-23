@@ -27,6 +27,7 @@ import androidx.core.graphics.Insets;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.browsing_data.BraveClearBrowsingDataFragment;
+import org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragment;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
@@ -438,7 +439,11 @@ final class FairSettingsView extends LinearLayout {
 
     private void clearHistory() {
         SettingsNavigationFactory.createSettingsNavigation()
-                .startSettings(mActivity, BraveClearBrowsingDataFragment.class);
+                .startSettings(
+                        mActivity,
+                        BraveClearBrowsingDataFragment.class,
+                        ClearBrowsingDataFragment.createFragmentArgs(
+                                mActivity.getClass().getName()));
     }
 
     /** In Browse, which shows when Settings and Music have gone. */

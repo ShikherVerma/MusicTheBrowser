@@ -6,34 +6,22 @@
 package org.chromium.chrome.browser.browsing_data;
 
 import android.os.Bundle;
-import android.text.SpannableString;
 import android.view.View;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 
-import org.chromium.base.Callback;
 import org.chromium.build.annotations.NonNull;
-import org.chromium.chrome.R;
-import org.chromium.chrome.browser.BraveAdsNativeHelper;
-import org.chromium.chrome.browser.BraveRewardsHelper;
-import org.chromium.chrome.browser.app.BraveActivity;
-import org.chromium.chrome.browser.brave_leo.BraveLeoMojomHelper;
-import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BottomInsetViewProvider;
 import org.chromium.chrome.browser.settings.BraveSettingsPreferenceGroupAdapter;
-import org.chromium.chrome.browser.util.TabUtils;
-import org.chromium.components.browser_ui.settings.ClickableSpansTextMessagePreference;
-import org.chromium.components.browser_ui.settings.SpinnerPreference;
-import org.chromium.ui.text.ChromeClickableSpan;
-import org.chromium.ui.text.SpanApplier;
-import org.chromium.ui.text.SpanApplier.SpanInfo;
 
+/**
+ * Music Browser: what a visit to websites leaves behind, and nothing else. Brave's chats and ads, the
+ * way to an account's data and the one tab have no place in this app. It never touches Music.
+ */
 public class BraveClearBrowsingDataFragment extends ClearBrowsingDataFragment
         implements BottomInsetViewProvider {
-    ClearBrowsingDataCheckBoxPreference mClearAIChatDataCheckBoxPreference;
-
     @Override
     public View getBottomInsetView(View fragmentView) {
         // The delete button is outside the preference list.
@@ -50,112 +38,16 @@ public class BraveClearBrowsingDataFragment extends ClearBrowsingDataFragment
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         super.onCreatePreferences(savedInstanceState, rootKey);
 
-        getPreferenceScreen().addPreference(buildClearLeoAIHistory());
-        Preference braveAdsData =
-                BraveRewardsHelper.isRewardsEnabled()
-                        ? buildResetBraveRewardsDataPref()
-                        : buildClearBraveAdsDataPref();
-        getPreferenceScreen().addPreference(braveAdsData);
-
-        // addPreference() appends, which leaves Brave's rows below the sections
-        // that close the screen. Keep the Leo AI checkbox with the other
-        // checkboxes, then those sections, then the Brave Ads link last. The
-        // expandable section is absent while DbdPasswordRemovalOnAndroid is off.
-        int order = mClearAIChatDataCheckBoxPreference.getOrder() + 1;
+        // Its only entry leads to a help page about another app.
+        setHasOptionsMenu(false);
         for (String key :
                 new String[] {
-                    PREF_MANAGE_OTHER_GOOGLE_DATA_EXPANDABLE, PREF_SIGN_OUT_OF_CHROME_TEXT
+                    getPreferenceKey(DialogOption.CLEAR_TABS),
+                    PREF_MANAGE_OTHER_GOOGLE_DATA_EXPANDABLE,
+                    PREF_SIGN_OUT_OF_CHROME_TEXT
                 }) {
             Preference preference = findPreference(key);
-            if (preference != null) {
-                preference.setOrder(order++);
-            }
-        }
-        braveAdsData.setOrder(order);
-    }
-
-    private ClearBrowsingDataCheckBoxPreference buildClearLeoAIHistory() {
-        mClearAIChatDataCheckBoxPreference =
-                new ClearBrowsingDataCheckBoxPreference(getContext(), null);
-        mClearAIChatDataCheckBoxPreference.setTitle(R.string.brave_clear_ai_history_title);
-        mClearAIChatDataCheckBoxPreference.setSummary(R.string.brave_clear_ai_history_summary);
-        mClearAIChatDataCheckBoxPreference.setIcon(R.drawable.ic_product_brave_leo);
-
-        return mClearAIChatDataCheckBoxPreference;
-    }
-
-    private ClickableSpansTextMessagePreference buildResetBraveRewardsDataPref() {
-        SpannableString resetBraveRewardsDataText =
-                SpanApplier.applySpans(
-                        getContext().getString(R.string.reset_brave_rewards_data),
-                        new SpanInfo(
-                                "<link1>",
-                                "</link1>",
-                                new ChromeClickableSpan(
-                                        requireContext(), resetBraveRewardsDataCallback())));
-
-        ClickableSpansTextMessagePreference resetBraveRewardsDataPref =
-                new ClickableSpansTextMessagePreference(getContext(), null);
-        resetBraveRewardsDataPref.setSummary(resetBraveRewardsDataText);
-        return resetBraveRewardsDataPref;
-    }
-
-    private ClickableSpansTextMessagePreference buildClearBraveAdsDataPref() {
-        SpannableString clearBraveAdsDataText =
-                SpanApplier.applySpans(
-                        getContext().getString(R.string.clear_brave_ads_data),
-                        new SpanInfo(
-                                "<link1>",
-                                "</link1>",
-                                new ChromeClickableSpan(
-                                        requireContext(), clearBraveAdsDataCallback())));
-
-        ClickableSpansTextMessagePreference clearBraveAdsDataPref =
-                new ClickableSpansTextMessagePreference(getContext(), null);
-        clearBraveAdsDataPref.setSummary(clearBraveAdsDataText);
-        return clearBraveAdsDataPref;
-    }
-
-    private Callback<View> resetBraveRewardsDataCallback() {
-        return (view) -> {
-            try {
-                TabUtils.openUrlInNewTab(false, BraveActivity.BRAVE_REWARDS_RESET_PAGE);
-                TabUtils.bringChromeTabbedActivityToTheTop(BraveActivity.getBraveActivity());
-            } catch (BraveActivity.BraveActivityNotFoundException e) {
-            }
-        };
-    }
-
-    private Callback<View> clearBraveAdsDataCallback() {
-        return (view) -> {
-            Profile profile = getProfile();
-            if (profile != null) {
-                BraveAdsNativeHelper.nativeClearData(profile);
-            }
-
-            if (getActivity() != null) {
-                getActivity().finish();
-            }
-        };
-    }
-
-    @Override
-    protected void onClearBrowsingData() {
-        super.onClearBrowsingData();
-
-        if (mClearAIChatDataCheckBoxPreference != null
-                && mClearAIChatDataCheckBoxPreference.isChecked()) {
-            Profile profile = getProfile();
-            if (profile == null) {
-                return;
-            }
-            Object spinnerSelection =
-                    ((SpinnerPreference) findPreference(PREF_TIME_RANGE)).getSelectedOption();
-            @TimePeriod
-            int lastSelectedTimePeriod =
-                    ((TimePeriodUtils.TimePeriodSpinnerOption) spinnerSelection).getTimePeriod();
-
-            BraveLeoMojomHelper.getInstance(profile).deleteConversations(lastSelectedTimePeriod);
+            if (preference != null) preference.setVisible(false);
         }
     }
 }
