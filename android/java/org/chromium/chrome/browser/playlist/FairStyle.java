@@ -140,17 +140,26 @@ public final class FairStyle {
         }
 
         @Override
+        protected void onTextChanged(CharSequence text, int start, int before, int after) {
+            super.onTextChanged(text, start, before, after);
+            // The first text comes while the view is still being made.
+            if (mInk != null) makeRoom();
+        }
+
+        @Override
         protected void onMeasure(int width, int height) {
+            makeRoom();
+            super.onMeasure(width, height);
+        }
+
+        private void makeRoom() {
             String text = getText().toString();
             getPaint().getTextBounds(text, 0, text.length(), mInk);
             int room = Math.max(0, getPaint().getFontMetricsInt().ascent - mInk.top);
-            if (room != mRoom) {
-                int above = getPaddingTop() - mRoom + room;
-                mRoom = room;
-                setPaddingRelative(
-                        getPaddingStart(), above, getPaddingEnd(), getPaddingBottom());
-            }
-            super.onMeasure(width, height);
+            if (room == mRoom) return;
+            int above = getPaddingTop() - mRoom + room;
+            mRoom = room;
+            setPaddingRelative(getPaddingStart(), above, getPaddingEnd(), getPaddingBottom());
         }
     }
 

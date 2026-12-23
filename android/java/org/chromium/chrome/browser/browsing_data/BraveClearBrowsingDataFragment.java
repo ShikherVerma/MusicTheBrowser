@@ -13,6 +13,7 @@ import androidx.preference.PreferenceGroupAdapter;
 import androidx.preference.PreferenceScreen;
 
 import org.chromium.build.annotations.NonNull;
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.settings.BottomInsetViewProvider;
 import org.chromium.chrome.browser.settings.BraveSettingsPreferenceGroupAdapter;
 
@@ -32,6 +33,13 @@ public class BraveClearBrowsingDataFragment extends ClearBrowsingDataFragment
     protected @NonNull PreferenceGroupAdapter onCreateAdapter(
             @NonNull PreferenceScreen preferenceScreen) {
         return new BraveSettingsPreferenceGroupAdapter(preferenceScreen);
+    }
+
+    /** The settings behind it have another title. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        requireActivity().setTitle(R.string.clear_browsing_data_title);
     }
 
     @Override
