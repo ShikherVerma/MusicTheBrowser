@@ -2,7 +2,9 @@
 package org.chromium.chrome.browser.playlist;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -136,5 +138,20 @@ public class FairKeepGateTest {
                 FairKeepGate.decide(heard, false, true, false, true, 10, none));
         assertEquals(Decision.CANT_KEEP, heardFile(song(PAGE, "", 200)));
         assertEquals(Decision.CANT_KEEP, heardStream(song("http://example.com/", "", 200)));
+    }
+
+    @Test
+    public void testAPageSavedAsASongBecomesTheFirstSongHeardThere() {
+        String page = "https://label.example/track/one";
+        Song saved = new Song("1", page, page, 0);
+        Song heard = new Song(page, "https://cdn.example/1.mp3", 200);
+        assertTrue(FairKeepGate.isSameSong(heard, false, saved));
+        assertTrue(FairKeepGate.repairs(heard, false, saved));
+        Song repaired = new Song("1", page, "https://cdn.example/1.mp3", 200);
+        Song second = new Song(page, "https://cdn.example/2.mp3", 180);
+        assertFalse(FairKeepGate.isSameSong(second, false, repaired));
+        Song file = new Song("2", "https://x.example/a.mp3", "https://x.example/a.mp3", 100);
+        assertFalse(FairKeepGate.repairs(file, false, file));
+        assertTrue(FairKeepGate.isSameSong(file, false, file));
     }
 }

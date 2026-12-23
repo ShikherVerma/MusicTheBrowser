@@ -81,6 +81,8 @@ final class FairKeeper {
         Song before = mHeard;
         mHeard = heard;
         Song known = FairKeepGate.find(heard, false, librarySongs());
+        // It has to be heard as long as any other song first.
+        if (known != null && FairKeepGate.repairs(heard, false, known)) return;
         if (known != null) {
             mListener.onKnownSong(known.id);
         } else if (before != null && !FairKeepGate.isSameSong(heard, false, before)) {
@@ -92,10 +94,15 @@ final class FairKeeper {
         List<Song> library = librarySongs();
         Song known = FairKeepGate.find(heard, playback.isPageResolved, library);
         if (known != null) {
-            if (!playback.isPageResolved && !playback.isProtected) {
+            Runnable then = () -> mListener.onKnownSong(known.id);
+            if (playback.isPageResolved || playback.isProtected) {
+                then.run();
+            } else if (FairKeepGate.repairs(heard, false, known)) {
+                mLibrary.repair(known.id, newItem(heard, playback), then);
+            } else {
                 mLibrary.heardAt(known.id, playback.mediaSource);
+                then.run();
             }
-            mListener.onKnownSong(known.id);
             return;
         }
         library.addAll(mBeingKept);

@@ -85,12 +85,26 @@ public final class FairKeepGate {
     static boolean isSameSong(Song heard, boolean isPageResolved, Song kept) {
         boolean samePage = songPage(heard.page).equals(songPage(kept.page));
         if (isWatchPage(heard.page)) return samePage;
+        if (isPageItself(kept)) return samePage;
         if (isPageResolved) return samePage && canBeAsLong(heard, kept);
         if (heard.media.isEmpty()) return false;
         if (heard.media.equals(kept.media)) return true;
         return samePage
                 && withoutQuery(heard.media).equals(withoutQuery(kept.media))
                 && canBeAsLong(heard, kept);
+    }
+
+    /**
+     * On some sites the first version saved the web page in place of its song. Such an entry stands
+     * for the first song that is heard there. A file opened by its own address looks the same.
+     */
+    static boolean isPageItself(Song kept) {
+        return !kept.media.isEmpty() && kept.media.equals(kept.page);
+    }
+
+    /** Whether {@code heard} is what {@code kept} should have been. */
+    static boolean repairs(Song heard, boolean isPageResolved, Song kept) {
+        return !isPageResolved && isPageItself(kept) && !heard.media.equals(kept.media);
     }
 
     private static boolean canBeAsLong(Song a, Song b) {

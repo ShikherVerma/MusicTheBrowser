@@ -223,6 +223,32 @@ public final class FairLibrary
                 });
     }
 
+    /** {@code id} is a web page saved as a song: it becomes {@code heard}, where it stands. */
+    void repair(String id, PlaylistItem heard, Runnable then) {
+        FairSong song = mSongs.get(id);
+        if (song == null || !connect()) return;
+        if (song.hasCopy()) mService.removeLocalDataForItem(id);
+        mService.getPlaylistItem(
+                id,
+                item -> {
+                    if (item == null || mService == null) return;
+                    item.name = heard.name;
+                    item.author = heard.author;
+                    item.duration = heard.duration;
+                    item.pageRedirected = heard.pageRedirected;
+                    item.mediaSource = heard.mediaSource;
+                    item.mediaPath = heard.mediaPath;
+                    if (!heard.thumbnailSource.url.isEmpty()) {
+                        item.thumbnailSource = heard.thumbnailSource;
+                        item.thumbnailPath = heard.thumbnailPath;
+                    }
+                    mService.updateItem(item);
+                    mHeardAddresses.add(id);
+                    put(item);
+                    then.run();
+                });
+    }
+
     /**
      * Makes the copy of a song that has none, with a fresh address: the one it was just heard at,
      * else from its page. {@code then} runs when that ended, either way.
