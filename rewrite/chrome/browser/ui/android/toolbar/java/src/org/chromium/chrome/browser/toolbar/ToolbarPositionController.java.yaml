@@ -2,7 +2,8 @@
 
 substitutions:
   - description: |
-      Music Browser: the bar stays at the bottom on Home too, where Chromium has a second field.
+      Music Browser: the bar stays at the bottom on Home too, where Chromium has a second field, and
+      while an address is typed: the keyboard then lifts it.
     regex:
-      re_pattern: 'if \(ntpShowing\n\s+\|\| tabSwitcherShowing\n'
+      re_pattern: 'if \(ntpShowing\n\s+\|\| tabSwitcherShowing\n\s+\|\| isOmniboxFocused\n'
       replace: "if (tabSwitcherShowing\n"
