@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Browser: the song kept in Music. A third of the drawing on Home; all three have the same height. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="116dp" android:height="122dp"
+    android:viewportWidth="116" android:viewportHeight="122">
+    <path android:pathData="M16,8h92v92h-92z" android:fillColor="@color/fair_shelf" />
+    <path android:pathData="M10,14h92v92h-92z" android:fillColor="@color/fair_ink_secondary" />
+    <path android:pathData="M2,22h94v94h-94z" android:fillColor="@color/fair_raised" android:strokeColor="@color/fair_ink" android:strokeWidth="1.6" />
+    <path android:pathData="M44,86V52l19,-4v31" android:strokeColor="@color/fair_ink" android:strokeWidth="3" />
+    <path android:pathData="M33,87a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" android:fillColor="@color/fair_ink" />
+    <path android:pathData="M52,81a6,6 0,1 0,12 0a6,6 0,1 0,-12 0z" android:fillColor="@color/fair_ink" />
+    <path android:pathData="M82,22a14,14 0,1 0,28 0a14,14 0,1 0,-28 0z" android:fillColor="@color/fair_accent" />
+    <path android:pathData="M90,22l4,5l8,-9" android:strokeColor="@color/fair_on_accent" android:strokeWidth="2" />
+</vector>

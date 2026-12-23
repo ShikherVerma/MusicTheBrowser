@@ -1,0 +1,11 @@
+diff --git a/components/browser_ui/styles/android/java/res/values/colors.xml b/components/browser_ui/styles/android/java/res/values/colors.xml
+index ca0f368ccb913ad365e82dfddb07afd4295c14c3..0105ec612803cb9222a5f2392e5fdde872908abd 100644
+--- a/components/browser_ui/styles/android/java/res/values/colors.xml
++++ b/components/browser_ui/styles/android/java/res/values/colors.xml
+@@ -62,4 +62,6 @@ found in the LICENSE file.
+     <color name="empty_state_icon_bg_foreground_color">@color/material_primary_90</color>
+     <color name="empty_state_icon_color">@color/material_primary_40</color>
+     <!-- go/keep-sorted end -->
++    <!-- Music Browser: the bars, and the paper our own screens are on. -->
++    <color name="fair_paper">#f2ece2</color>
+ </resources>

@@ -5,14 +5,9 @@
 
 package org.chromium.chrome.browser.omnibox;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.text.TextUtils;
-import android.view.View;
 
-import androidx.appcompat.app.AppCompatActivity;
 
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
@@ -27,7 +22,6 @@ import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
 import org.chromium.chrome.browser.omnibox.suggestions.AutocompleteCoordinator;
 import org.chromium.chrome.browser.omnibox.suggestions.OmniboxLoadUrlParams;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.theme.ThemeUtils;
 import org.chromium.components.browser_ui.accessibility.PageZoomIndicatorCoordinator;
 import org.chromium.components.omnibox.AutocompleteInput;
 import org.chromium.components.omnibox.AutocompleteInput.AutocompleteState;
@@ -37,7 +31,6 @@ import org.chromium.components.search_engines.TemplateUrlService;
 import org.chromium.ui.base.PageTransition;
 import org.chromium.ui.base.WindowAndroid;
 import org.chromium.ui.modaldialog.ModalDialogManager;
-import org.chromium.ui.permissions.PermissionCallback;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -135,13 +128,10 @@ public class BraveLocationBarMediator extends LocationBarMediator {
     @Override
     void updateButtonVisibility() {
         super.updateButtonVisibility();
-        updateQRButtonVisibility();
-    }
-
-    @Override
-    public void onPrimaryColorChanged() {
-        super.onPrimaryColorChanged();
-        updateQRButtonColors();
+        if (mLocationBarLayout instanceof BraveLocationBarLayout) {
+            ((BraveLocationBarLayout) mLocationBarLayout)
+                    .setCanShowFairSign(!mUrlHasFocus && !mIsUrlFocusChangeInProgress);
+        }
     }
 
     @Override
@@ -154,71 +144,6 @@ public class BraveLocationBarMediator extends LocationBarMediator {
             return;
         }
         super.onResumeWithNative();
-    }
-
-    void updateQRButtonColors() {
-        if (mLocationBarLayout instanceof BraveLocationBarLayout) {
-            ((BraveLocationBarLayout) mLocationBarLayout)
-                    .setQRButtonTint(
-                            ThemeUtils.getThemedToolbarIconTint(mContext, getBrandedColorScheme()));
-        }
-    }
-
-    private void updateQRButtonVisibility() {
-        if (mLocationBarLayout instanceof BraveLocationBarLayout) {
-            ((BraveLocationBarLayout) mLocationBarLayout)
-                    .setQRButtonVisibility(shouldShowQRButton());
-        }
-    }
-
-    private boolean shouldShowQRButton() {
-        if (!mNativeInitialized) {
-            return false;
-        }
-        if (mIsTablet) {
-            return mUrlHasFocus || mIsUrlFocusChangeInProgress;
-        } else {
-            return !isUrlBarFocusedWithUserInput()
-                    && (mUrlHasFocus
-                            || mIsUrlFocusChangeInProgress
-                            || mIsLocationBarFocusedFromNtpScroll);
-        }
-    }
-
-    void qrButtonClicked(View view) {
-        if (!mNativeInitialized) return;
-        if (ensureCameraPermission()) {
-            openQRCodeDialog();
-        }
-    }
-
-    private boolean ensureCameraPermission() {
-        if (mWindowAndroid.hasPermission(Manifest.permission.CAMERA)) {
-            return true;
-        }
-
-        PermissionCallback callback = (permissions, grantResults) -> {
-            if (grantResults.length != 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                openQRCodeDialog();
-            }
-        };
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            mWindowAndroid.requestPermissions(new String[] {Manifest.permission.CAMERA}, callback);
-        }
-
-        return false;
-    }
-
-    private void openQRCodeDialog() {
-        if (mContext != null && mContext instanceof AppCompatActivity) {
-            BraveLocationBarQRDialogFragment braveLocationBarQRDialogFragment =
-                    BraveLocationBarQRDialogFragment.newInstance(this);
-            braveLocationBarQRDialogFragment.setCancelable(false);
-            braveLocationBarQRDialogFragment.show(
-                    ((AppCompatActivity) mContext).getSupportFragmentManager(),
-                    "BraveLocationBarQRDialogFragment");
-        }
     }
 
     // This method was removed at upstream's LocationBarMediator.

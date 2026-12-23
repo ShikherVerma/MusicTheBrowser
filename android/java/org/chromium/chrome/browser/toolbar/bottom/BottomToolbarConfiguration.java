@@ -80,7 +80,10 @@ public class BottomToolbarConfiguration {
     }
 
     public static boolean isToolbarTopAnchored() {
-        return AddressBarPreference.isToolbarConfiguredToShowOnTop();
+        // Music Browser: a phone has one bar, at the bottom. Chromium keeps a tablet's on top.
+        return DeviceFormFactor.isNonMultiDisplayContextOnTablet(
+                        ContextUtils.getApplicationContext())
+                || AddressBarPreference.isToolbarConfiguredToShowOnTop();
     }
 
     public static boolean isToolbarBottomAnchored() {

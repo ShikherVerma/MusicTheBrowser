@@ -46,9 +46,6 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.brave.playlist.util.ConstantUtils;
-import com.brave.playlist.util.PlaylistPreferenceUtils;
-import com.brave.playlist.util.PlaylistUtils;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
@@ -63,6 +60,7 @@ import com.wireguard.android.backend.GoBackend;
 import org.jni_zero.JNINamespace;
 import org.jni_zero.NativeMethods;
 
+import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationState;
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.ApplicationStatus.ApplicationStateListener;
@@ -99,7 +97,6 @@ import org.chromium.brave_wallet.mojom.SolanaTxManagerProxy;
 import org.chromium.brave_wallet.mojom.TxService;
 import org.chromium.build.annotations.MonotonicNonNull;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.BraveAdFreeCalloutDialogFragment;
 import org.chromium.chrome.browser.BraveConstants;
 import org.chromium.chrome.browser.BraveHelper;
 import org.chromium.chrome.browser.BraveIntentHandler;
@@ -170,6 +167,7 @@ import org.chromium.chrome.browser.ntp.NewTabPageManager;
 import org.chromium.chrome.browser.omaha.BraveUpdateStatusHelper;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.onboarding.v2.HighlightDialogFragment;
+import org.chromium.chrome.browser.playlist.FairBrowseController;
 import org.chromium.chrome.browser.playlist.PlaylistHostActivity;
 import org.chromium.chrome.browser.playlist.settings.BravePlaylistPreferences;
 import org.chromium.chrome.browser.preferences.BravePref;
@@ -184,7 +182,6 @@ import org.chromium.chrome.browser.prefetch.settings.PreloadPagesState;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
-import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
 import org.chromium.chrome.browser.rate.RateUtils;
 import org.chromium.chrome.browser.rewards.adaptive_captcha.AdaptiveCaptchaHelper;
 import org.chromium.chrome.browser.safe_browsing.SafeBrowsingBridge;
@@ -204,6 +201,7 @@ import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tab.TabSelectionType;
 import org.chromium.chrome.browser.tabbed_mode.BraveTabbedAppMenuPropertiesDelegate;
+import org.chromium.chrome.browser.tabmodel.BraveTabCreator;
 import org.chromium.chrome.browser.tabmodel.TabClosureParams;
 import org.chromium.chrome.browser.tabmodel.TabList;
 import org.chromium.chrome.browser.tabmodel.TabModel;
@@ -270,7 +268,6 @@ import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -365,6 +362,7 @@ public abstract class BraveActivity extends ChromeActivity
     private NewTabPageManager mNewTabPageManager;
     private UsageMonitor mUsageMonitor;
     private NotificationPermissionController mNotificationPermissionController;
+    private boolean mFocusesFairAddress;
     private MiscAndroidMetricsConnectionErrorHandler mMiscAndroidMetricsConnectionErrorHandler;
     private AppUpdateManager mAppUpdateManager;
     private boolean mWalletBadgeVisible;
@@ -478,6 +476,9 @@ public abstract class BraveActivity extends ChromeActivity
         }
 
         getYouTubePictureInPictureController().onResume();
+        FairBrowseController browse = fairBrowse();
+        if (browse != null) browse.onResume();
+        if (mFocusesFairAddress) ThreadUtils.postOnUiThread(this::focusFairAddress);
         Profile profile = mTabModelProfileSupplier.get();
         if (profile != null) {
             InAppPurchaseWrapper.getInstance()
@@ -540,10 +541,7 @@ public abstract class BraveActivity extends ChromeActivity
         } else if (id == R.id.brave_wallet_id) {
             openBraveWallet(false, false, false);
         } else if (id == R.id.brave_playlist_id) {
-            openPlaylist(true);
-        } else if (id == R.id.add_to_playlist_id) {
-            BraveToolbarLayoutImpl layout = getBraveToolbarLayout();
-            layout.addMediaToPlaylist();
+            PlaylistHostActivity.open(this);
         } else if (id == R.id.brave_news_id) {
             openBraveNewsSettings();
         } else if (id == R.id.request_brave_vpn_id || id == R.id.request_brave_vpn_check_id) {
@@ -1300,8 +1298,6 @@ public abstract class BraveActivity extends ChromeActivity
 
         boolean isFirstInstall = PackageUtils.isFirstInstall(this);
 
-        String countryCode = Locale.getDefault().getCountry();
-
         BraveVpnNativeWorker.getInstance().reloadPurchasedState();
 
         BraveHelper.maybeMigrateSettings();
@@ -1358,9 +1354,6 @@ public abstract class BraveActivity extends ChromeActivity
             enableSearchSuggestions();
         }
 
-        BraveSetDefaultBrowserUtils.checkForBraveSetDefaultBrowser(
-                appOpenCount, BraveActivity.this);
-
         Context app = ContextUtils.getApplicationContext();
         if (null != app
                 && BraveReflectionUtil.equalTypes(this.getClass(), ChromeTabbedActivity.class)) {
@@ -1371,22 +1364,6 @@ public abstract class BraveActivity extends ChromeActivity
         initMiscAndroidMetrics();
         checkForNotificationData();
         mDayZeroVariant = getDayZeroVariant();
-
-        if (RateUtils.getInstance().isLastSessionShown()) {
-            RateUtils.getInstance().setPrefNextRateDate();
-            RateUtils.getInstance().setLastSessionShown(false);
-        }
-
-        if (!RateUtils.getInstance().getPrefRateEnabled()) {
-            RateUtils.getInstance().setPrefRateEnabled(true);
-            RateUtils.getInstance().setPrefNextRateDate();
-        }
-        RateUtils.getInstance().setTodayDate();
-
-        if (RateUtils.getInstance().shouldShowRateDialog(this)) {
-            showBraveRateDialog();
-            RateUtils.getInstance().setLastSessionShown(true);
-        }
 
         // TODO commenting out below code as we may use it in next release
 
@@ -1441,8 +1418,6 @@ public abstract class BraveActivity extends ChromeActivity
         }
 
         checkFingerPrintingOnUpgrade(isFirstInstall);
-        checkForVpnCallout();
-
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_VPN_LINK_SUBSCRIPTION_ANDROID_UI)
                 && BraveVpnPrefUtils.isSubscriptionPurchase()
                 && !BraveVpnPrefUtils.isLinkSubscriptionDialogShown()
@@ -1492,27 +1467,12 @@ public abstract class BraveActivity extends ChromeActivity
 
         mNativeInitialized = true;
 
-        if (countryCode.equals(BraveConstants.INDIA_COUNTRY_CODE)
-                && ChromeSharedPreferences.getInstance()
-                        .readBoolean(BravePreferenceKeys.BRAVE_AD_FREE_CALLOUT_DIALOG, true)
-                && getActivityTab() != null
-                && getActivityTab().getUrl().getSpec() != null
-                && UrlUtilities.isNtpUrl(getActivityTab().getUrl().getSpec())
-                && (ChromeSharedPreferences.getInstance()
-                                .readBoolean(BravePreferenceKeys.BRAVE_OPENED_YOUTUBE, false)
-                        || ChromeSharedPreferences.getInstance()
-                                        .readInt(BravePreferenceKeys.BRAVE_APP_OPEN_COUNT)
-                                >= 7)
-                && !BraveOriginSubscriptionPrefs.getIsCredentialSummaryActiveCached()) {
-            showAdFreeCalloutDialog();
-        }
-
         initBraveNews();
         if (ChromeSharedPreferences.getInstance()
                 .readBoolean(BravePreferenceKeys.BRAVE_DEFERRED_DEEPLINK_PLAYLIST, false)) {
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BravePreferenceKeys.BRAVE_DEFERRED_DEEPLINK_PLAYLIST, false);
-            openPlaylist(false);
+            mIsDeepLink = true;
         } else if (ChromeSharedPreferences.getInstance()
                 .readBoolean(BravePreferenceKeys.BRAVE_DEFERRED_DEEPLINK_VPN, false)) {
             ChromeSharedPreferences.getInstance()
@@ -1788,21 +1748,6 @@ public abstract class BraveActivity extends ChromeActivity
         BraveVpnUtils.openBraveVpnPlansActivity(this);
     }
 
-    private void checkForVpnCallout() {
-        String countryCode = Locale.getDefault().getCountry();
-
-        if (!countryCode.equals(BraveConstants.INDIA_COUNTRY_CODE)
-                && BraveVpnUtils.isVpnFeatureSupported(BraveActivity.this)) {
-            if (!TextUtils.isEmpty(BraveVpnPrefUtils.getPurchaseToken())
-                    && !TextUtils.isEmpty(BraveVpnPrefUtils.getProductId())) {
-                mIsVerification = true;
-                BraveVpnNativeWorker.getInstance().verifyPurchaseToken(
-                        BraveVpnPrefUtils.getPurchaseToken(), BraveVpnPrefUtils.getProductId(),
-                        BraveVpnUtils.SUBSCRIPTION_PARAM_TEXT, getPackageName());
-            }
-        }
-    }
-
     private void initBraveNews() {
         ThreadUtils.assertOnUiThread();
         if (BravePrefServiceBridge.getInstance().getShowNews()
@@ -1816,27 +1761,6 @@ public abstract class BraveActivity extends ChromeActivity
         RetentionNotificationUtil.scheduleDormantUsersNotifications(this);
     }
 
-    private void openPlaylist(boolean shouldHandlePlaylistActivity) {
-        if (!shouldHandlePlaylistActivity) mIsDeepLink = true;
-
-        if (ChromeSharedPreferences.getInstance()
-                .readBoolean(PlaylistPreferenceUtils.SHOULD_SHOW_PLAYLIST_ONBOARDING, true)) {
-            PlaylistUtils.openPlaylistMenuOnboardingActivity(BraveActivity.this);
-            ChromeSharedPreferences.getInstance()
-                    .writeBoolean(PlaylistPreferenceUtils.SHOULD_SHOW_PLAYLIST_ONBOARDING, false);
-        } else if (shouldHandlePlaylistActivity) {
-            openPlaylistActivity(BraveActivity.this, ConstantUtils.ALL_PLAYLIST);
-        }
-    }
-
-    public void openPlaylistActivity(Context context, String playlistId) {
-        Intent playlistActivityIntent = new Intent(context, PlaylistHostActivity.class);
-        playlistActivityIntent.putExtra(ConstantUtils.PLAYLIST_ID, playlistId);
-        playlistActivityIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        playlistActivityIntent.setAction(Intent.ACTION_VIEW);
-        context.startActivity(playlistActivityIntent);
-    }
-
     private void showLinkVpnSubscriptionDialog() {
         LinkVpnSubscriptionDialogFragment linkVpnSubscriptionDialogFragment =
                 new LinkVpnSubscriptionDialogFragment();
@@ -1845,18 +1769,23 @@ public abstract class BraveActivity extends ChromeActivity
                 getSupportFragmentManager(), "LinkVpnSubscriptionDialogFragment");
     }
 
-    private void showAdFreeCalloutDialog() {
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(BravePreferenceKeys.BRAVE_AD_FREE_CALLOUT_DIALOG, false);
-
-        BraveAdFreeCalloutDialogFragment braveAdFreeCalloutDialogFragment =
-                new BraveAdFreeCalloutDialogFragment();
-        braveAdFreeCalloutDialogFragment.show(
-                getSupportFragmentManager(), "BraveAdFreeCalloutDialogFragment");
-    }
-
     public void setNewTabPageManager(NewTabPageManager manager) {
         mNewTabPageManager = manager;
+    }
+
+    private @Nullable FairBrowseController fairBrowse() {
+        return getToolbarManager() instanceof BraveToolbarManager
+                ? ((BraveToolbarManager) getToolbarManager()).getFairBrowse()
+                : null;
+    }
+
+    /** Music Browser: puts the cursor in the address field, once Browse is in front. */
+    public void focusFairAddress() {
+        mFocusesFairAddress =
+                ApplicationStatus.getStateForActivity(this) != ActivityState.RESUMED;
+        if (!mFocusesFairAddress && getToolbarManager() instanceof BraveToolbarManager) {
+            ((BraveToolbarManager) getToolbarManager()).focusFairAddress();
+        }
     }
 
     public void focusSearchBox() {
@@ -2431,11 +2360,6 @@ public abstract class BraveActivity extends ChromeActivity
                 .getPanelNetworkModel()
                 .mNeedToCreateAccountForNetwork
                 .removeObservers(this);
-    }
-
-    private void showBraveRateDialog() {
-        BraveRateDialogFragment rateDialogFragment = BraveRateDialogFragment.newInstance(false);
-        rateDialogFragment.show(getSupportFragmentManager(), BraveRateDialogFragment.TAG_FRAGMENT);
     }
 
     private void openYtInBraveDialog() {
@@ -3344,6 +3268,14 @@ public abstract class BraveActivity extends ChromeActivity
         // the session. Safe: both readers (CTA#initializeState, which consumes it before the
         // async onTabStateInitialized, and IncognitoRestoreAppLaunchDrawBlocker) run earlier.
         CommandLine.getInstance().removeSwitch(ChromeSwitches.NO_RESTORE_STATE);
+
+        // Music Browser: one tab.
+        ThreadUtils.postOnUiThread(
+                () -> {
+                    if (!isActivityFinishingOrDestroyed()) {
+                        BraveTabCreator.closeOtherTabs(getTabModelSelector());
+                    }
+                });
 
         Profile profile = getCurrentProfile();
         if (profile != null && mIsColdStart && !mAppCloseShredTriggered) {

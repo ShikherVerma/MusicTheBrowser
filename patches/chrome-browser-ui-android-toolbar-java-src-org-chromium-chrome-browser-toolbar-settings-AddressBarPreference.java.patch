@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
+index 1f36d990ea7bbba6a065b16be793ad7436a8e668..053c7876c41d5ad8b2965956cf9dad7a09982e8e 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
+@@ -85,9 +85,7 @@ public class AddressBarPreference extends ContainedRadioButtonGroupPreference
+      * configurable for experimental purposes but defaults to top.
+      */
+     public static boolean isToolbarConfiguredToShowOnTop() {
+-        // enumToBoolean is true if position is bottom, but this method wants whether it's on top.
+-        var t = computeToolbarPositionAndSource();
+-        return !isToolbarAtBottom(t);
++        return false;
+     }
+ 
+     /** Returns enum representing toolbar position and source (why the toolbar position was set.) */

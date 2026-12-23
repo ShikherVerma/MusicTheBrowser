@@ -446,7 +446,8 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
 
     @Override
     public @Nullable View buildFooterView(AppMenuHandler appMenuHandler) {
-        if (isMenuButtonAtBottom() && shouldShowPageMenu()) {
+        // Music Browser: Android has its own Back, and the menu names the rest.
+        if (hasFairIconRow() && isMenuButtonAtBottom() && shouldShowPageMenu()) {
             View footer =
                     LayoutInflater.from(mBraveContext).inflate(R.layout.icon_row_menu_footer, null);
 
@@ -455,6 +456,10 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
             return footer;
         }
         return null;
+    }
+
+    private static boolean hasFairIconRow() {
+        return false;
     }
 
     /**
@@ -1057,22 +1062,32 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
 
         // Music Browser: a music app's menu, not a full browser menu.
         if (menuGroup == MenuGroup.PAGE_MENU) {
-            // Music has its own button in the bottom bar.
-            List<Integer> musicBrowserKeep =
-                    Arrays.asList(
-                            R.id.open_history_menu_id,
-                            R.id.share_menu_id,
-                            R.id.preferences_id,
-                            R.id.exit_id);
-            for (int i = modelList.size() - 1; i >= 0; i--) {
-                int id = modelList.get(i).model.get(AppMenuItemProperties.MENU_ITEM_ID);
-                if (!musicBrowserKeep.contains(id)) {
-                    modelList.removeAt(i);
-                }
+            modelList.clear();
+            Tab tab = mActivityTabProvider.get();
+            boolean isWebPage = tab != null && !tab.isNativePage();
+            if (isWebPage) addFairItem(modelList, R.id.reload_menu_id, R.string.contextmenu_reload);
+            addFairItem(modelList, R.id.open_history_menu_id, R.string.menu_history);
+            if (isWebPage) {
+                addFairItem(modelList, R.id.share_menu_id, R.string.contextmenu_share_page);
+                addFairItem(modelList, R.id.find_in_page_id, R.string.menu_find_in_page);
             }
+            addFairItem(modelList, R.id.preferences_id, R.string.menu_settings);
         }
 
         return modelList;
+    }
+
+    private void addFairItem(MVCListAdapter.ModelList modelList, int id, int title) {
+        modelList.add(
+                new MVCListAdapter.ListItem(
+                        AppMenuHandler.AppMenuItemType.STANDARD,
+                        AppMenuItemUtils.buildModelForStandardMenuItem(
+                                mContext,
+                                mAppMenuItemTheme,
+                                id,
+                                title,
+                                /* iconResId= */ 0,
+                                isMenuIconAtStart())));
     }
 
     private void populateBravePageModeMenu(MVCListAdapter.ModelList modelList) {

@@ -1,0 +1,15 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: a page's theme color never colors the bars, nor the icons on them.
+    regex:
+      re_pattern: 'return tab\.isThemingAllowed\(\)(\s+&& isEligibleFormFactor)'
+      replace: 'return ALLOWS_PAGE_COLORS && tab.isThemingAllowed()\1'
+  - description: |
+      Its switch.
+    regex:
+      re_pattern: '(public class TopUiThemeColorProvider extends ThemeColorProvider \{)'
+      replace: |-
+        \1
+            private static final boolean ALLOWS_PAGE_COLORS = false;

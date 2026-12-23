@@ -27,4 +27,7 @@ public interface BraveToolbarLayout {
 
     public boolean isLocationBarValid(LocationBarCoordinator locationBar);
     public void drawAnimationOverlay(ViewGroup toolbarButtonsContainer, Canvas canvas);
+
+    /** Music Browser: another number when the record beside the address looks another way. */
+    public int fairRecordState();
 }

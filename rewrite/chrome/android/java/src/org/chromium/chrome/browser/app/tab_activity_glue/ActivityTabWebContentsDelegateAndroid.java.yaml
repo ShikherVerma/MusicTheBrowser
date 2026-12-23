@@ -1,0 +1,10 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: one tab. A window the page opens loads in the page's tab.
+    regex:
+      re_pattern: '(// Skip opening a new Tab if it doesn.t make sense\.\n\s+if \(mTab\.isClosing\(\)\) return false;)'
+      replace: |-
+        \1
+                if (org.chromium.chrome.browser.tabmodel.BraveTabCreator.opensInTab(mTab, targetUrl)) return false;

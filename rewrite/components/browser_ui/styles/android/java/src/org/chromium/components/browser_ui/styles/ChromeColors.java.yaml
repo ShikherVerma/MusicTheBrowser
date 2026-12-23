@@ -1,0 +1,14 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: the bars are paper on every page, light or dark.
+    regex:
+      re_pattern: '(\? context\.getColor\(R\.color\.toolbar_background_incognito\)\s+: )MaterialColors\.getColor\(context, R\.attr\.colorSurface, TAG\);'
+      replace: '\1context.getColor(R.color.fair_paper);'
+  - description: |
+      Unused now.
+    regex:
+      re_pattern: '(?:import com\.google\.android\.material\.color\.MaterialColors;\n|    private static final String TAG = "ChromeColors";\n)'
+      replace: ''
+    count: 2

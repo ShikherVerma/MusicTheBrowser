@@ -90,3 +90,9 @@ substitutions:
       re_pattern: |-
         (return !mIsToolbarUiRefactorEnabled) && !isNtpVisualState\(mVisualState\);
       replace: '\1;'
+  - description: |
+      Music Browser: the bar scrolls away as a picture. Its record, not a tab count, says when that
+      has to be taken again.
+    regex:
+      re_pattern: '(SupplierUtils\.getOr\(mTabCountSupplier, 0\))'
+      replace: '\1 + BraveToolbarLayout.class.cast(this).fairRecordState()'

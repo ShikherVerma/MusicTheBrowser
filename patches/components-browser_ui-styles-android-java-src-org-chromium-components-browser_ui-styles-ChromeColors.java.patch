@@ -1,0 +1,28 @@
+diff --git a/components/browser_ui/styles/android/java/src/org/chromium/components/browser_ui/styles/ChromeColors.java b/components/browser_ui/styles/android/java/src/org/chromium/components/browser_ui/styles/ChromeColors.java
+index ff1da80ecbf59cd6eaf62a446efb0a1ff5b16add..522abb2895f507367766fcd8557963ff6f48cada 100644
+--- a/components/browser_ui/styles/android/java/src/org/chromium/components/browser_ui/styles/ChromeColors.java
++++ b/components/browser_ui/styles/android/java/src/org/chromium/components/browser_ui/styles/ChromeColors.java
+@@ -10,14 +10,12 @@ import android.content.res.ColorStateList;
+ import androidx.annotation.ColorInt;
+ import androidx.annotation.ColorRes;
+ 
+-import com.google.android.material.color.MaterialColors;
+ 
+ import org.chromium.build.annotations.NullMarked;
+ 
+ /** Provides common default colors for Chrome UI. */
+ @NullMarked
+ public class ChromeColors {
+-    private static final String TAG = "ChromeColors";
+ 
+     /**
+      * Determines the default theme color used for toolbar based on the provided parameters.
+@@ -30,7 +28,7 @@ public class ChromeColors {
+     public static @ColorInt int getDefaultThemeColor(Context context, boolean isIncognito) {
+         return isIncognito
+                 ? context.getColor(R.color.toolbar_background_incognito)
+-                : MaterialColors.getColor(context, R.attr.colorSurface, TAG);
++                : context.getColor(R.color.fair_paper);
+     }
+ 
+     /**

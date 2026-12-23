@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browser/theme/TopUiThemeColorProvider.java b/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browser/theme/TopUiThemeColorProvider.java
+index 9771d224de8c0b4c85ecad28fa6246aed6f2b494..72304e1463325e92931d62a11712630943d9c862 100644
+--- a/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browser/theme/TopUiThemeColorProvider.java
++++ b/chrome/browser/ui/android/theme/java/src/org/chromium/chrome/browser/theme/TopUiThemeColorProvider.java
+@@ -31,6 +31,7 @@ import java.util.function.Supplier;
+  */
+ @NullMarked
+ public class TopUiThemeColorProvider extends ThemeColorProvider {
++    private static final boolean ALLOWS_PAGE_COLORS = false;
+     protected final Context mContext;
+     private final Supplier<Integer> mActivityThemeColorSupplier;
+     private final boolean mIsTablet;
+@@ -202,7 +203,7 @@ public class TopUiThemeColorProvider extends ThemeColorProvider {
+                 !mAllowThemingInNightMode && ColorUtils.inNightMode(tab.getContext());
+         final boolean isEligibleFormFactor = mAllowThemingOnTablets || !mIsTablet;
+ 
+-        return tab.isThemingAllowed()
++        return ALLOWS_PAGE_COLORS && tab.isThemingAllowed()
+                 && isEligibleFormFactor
+                 && !disallowDueToNightMode
+                 && !tab.isNativePage()

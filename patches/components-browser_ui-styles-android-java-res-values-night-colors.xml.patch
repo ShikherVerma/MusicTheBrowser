@@ -1,0 +1,11 @@
+diff --git a/components/browser_ui/styles/android/java/res/values-night/colors.xml b/components/browser_ui/styles/android/java/res/values-night/colors.xml
+index 4606bd1a293b388d8ea86d0126a8874f264e13a8..6c27cbad09c1a242d50a918a34b8be726a222af0 100644
+--- a/components/browser_ui/styles/android/java/res/values-night/colors.xml
++++ b/components/browser_ui/styles/android/java/res/values-night/colors.xml
+@@ -24,4 +24,6 @@ found in the LICENSE file.
+     <color name="empty_state_asset_bg_color_tab_container">@color/material_primary_20</color>
+     <color name="empty_state_asset_bg_color_tab_outline">@color/material_primary_80</color>
+     <color name="empty_state_asset_bg_color_empty_tab_fill">@color/material_secondary_50</color>
++    <!-- Music Browser: the bars, and the paper our own screens are on. -->
++    <color name="fair_paper">#16120f</color>
+ </resources>

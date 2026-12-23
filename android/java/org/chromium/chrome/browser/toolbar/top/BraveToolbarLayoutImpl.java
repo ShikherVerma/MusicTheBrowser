@@ -16,10 +16,6 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Canvas;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.drawable.Drawable;
 import android.graphics.PorterDuff;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -38,16 +34,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.widget.ImageViewCompat;
 
-import com.brave.playlist.enums.PlaylistOptionsEnum;
-import com.brave.playlist.listener.PlaylistOnboardingActionClickListener;
-import com.brave.playlist.listener.PlaylistOptionsListener;
-import com.brave.playlist.model.PlaylistOptionsModel;
-import com.brave.playlist.model.SnackBarActionModel;
-import com.brave.playlist.util.ConstantUtils;
-import com.brave.playlist.util.PlaylistViewUtils;
 
 import org.chromium.base.ApiCompatibilityUtils;
-import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.BraveReflectionUtil;
 import org.chromium.base.Log;
@@ -69,7 +57,6 @@ import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindo
 import org.chromium.chrome.browser.customtabs.FullScreenCustomTabActivity;
 import org.chromium.chrome.browser.customtabs.features.toolbar.CustomTabToolbar;
 import org.chromium.chrome.browser.dialogs.BraveAdsSignupDialog;
-import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.local_database.BraveStatsTable;
 import org.chromium.chrome.browser.local_database.DatabaseHelper;
 import org.chromium.chrome.browser.local_database.SavedBandwidthTable;
@@ -78,14 +65,7 @@ import org.chromium.chrome.browser.omnibox.BraveLocationBarCoordinator;
 import org.chromium.chrome.browser.omnibox.LocationBarCoordinator;
 import org.chromium.chrome.browser.omnibox.styles.OmniboxResourceProvider;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
-import org.chromium.chrome.browser.playlist.PlaylistServiceFactoryAndroid;
-import org.chromium.chrome.browser.playlist.FairKeeper;
-import org.chromium.chrome.browser.playlist.FairRecentSongs;
-import org.chromium.chrome.browser.playlist.FairSaveCount;
-import org.chromium.chrome.browser.playlist.FairUnlock;
-import org.chromium.chrome.browser.playlist.FairUnlockSheet;
-import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl;
-import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.PlaylistServiceObserverImplDelegate;
+import org.chromium.chrome.browser.playlist.FairRecordButton;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.preferences.website.BraveShieldsContentSettings;
 import org.chromium.chrome.browser.preferences.website.BraveShieldsContentSettingsObserver;
@@ -94,7 +74,6 @@ import org.chromium.chrome.browser.shields.BraveShieldsMenuObserver;
 import org.chromium.chrome.browser.shields.BraveShieldsUtils;
 import org.chromium.chrome.browser.shields.BraveUnifiedPanelHandler;
 import org.chromium.chrome.browser.tab.Tab;
-import org.chromium.chrome.browser.tab.TabHidingType;
 import org.chromium.chrome.browser.tab.TabSelectionType;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
@@ -124,11 +103,6 @@ import org.chromium.chrome.browser.youtube_script_injector.BraveYouTubeScriptInj
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.components.feature_engagement.Tracker;
 import org.chromium.content_public.browser.NavigationHandle;
-import org.chromium.mojo.bindings.ConnectionErrorHandler;
-import org.chromium.mojo.system.MojoException;
-import org.chromium.playlist.mojom.PagePlayback;
-import org.chromium.playlist.mojom.PlaylistItem;
-import org.chromium.playlist.mojom.PlaylistService;
 import org.chromium.ui.base.DeviceFormFactor;
 import org.chromium.ui.base.ViewUtils;
 import org.chromium.ui.base.WindowAndroid;
@@ -137,11 +111,9 @@ import org.chromium.ui.resources.dynamics.ViewResourceAdapter;
 import org.chromium.ui.util.ColorUtils;
 import org.chromium.ui.widget.Toast;
 import org.chromium.url.GURL;
-import org.chromium.url.mojom.Url;
 
 import java.net.URL;
 import java.net.URLEncoder;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
@@ -156,9 +128,7 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                 OnClickListener,
                 View.OnLongClickListener,
                 BraveRewardsObserver,
-                BraveRewardsNativeWorker.PublisherObserver,
-                ConnectionErrorHandler,
-                PlaylistServiceObserverImplDelegate {
+                BraveRewardsNativeWorker.PublisherObserver {
     private static final String TAG = "BraveToolbar";
 
     private static final String PREF_WAS_TOOLBAR_BAT_LOGO_BUTTON_PRESSED =
@@ -168,9 +138,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
 
     private static final int DAYS_7 = 7;
     public static boolean mShouldShowPlaylistMenu;
-
-    private PlaylistServiceObserverImpl mPlaylistServiceObserver;
-    private final Set<String> mMusicBrowserAddedSources = new HashSet<>();
 
     private final DatabaseHelper mDatabaseHelper = DatabaseHelper.getInstance();
 
@@ -224,10 +191,8 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
     private final Set<Integer> mTabsWithWalletIcon =
             Collections.synchronizedSet(new HashSet<Integer>());
 
-    private PlaylistService mPlaylistService;
-    // Music Browser: manual adds use the same detected-item/count gate as auto-save.
-    private boolean mFairManualAddRequested;
-    private FairKeeper mFairKeeper;
+    // Music Browser: opens Music; null in the toolbars of custom tabs.
+    @Nullable private FairRecordButton mFairRecord;
 
     public BraveToolbarLayoutImpl(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -253,14 +218,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
         if (mBraveShieldsContentSettings != null) {
             mBraveShieldsContentSettings.removeObserver(mBraveShieldsContentSettingsObserver);
         }
-        if (mPlaylistService != null) {
-            mPlaylistService.close();
-        }
-        if (mPlaylistServiceObserver != null) {
-            mPlaylistServiceObserver.close();
-            mPlaylistServiceObserver.destroy();
-            mPlaylistServiceObserver = null;
-        }
         super.destroy();
         if (mBraveRewardsNativeWorker != null) {
             mBraveRewardsNativeWorker.removeObserver(this);
@@ -272,40 +229,9 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
     protected void onFinishInflate() {
         super.onFinishInflate();
 
-        // Music Browser: the address field is an ancestor/sibling, not a child of these buttons.
-        // Wait for attachment so the full toolbar hierarchy is available.
-        post(() -> {
-            View field = getRootView().findViewById(R.id.location_bar);
-            if (field != null) {
-                field.setElevation(0);
-                field.setForeground(new Drawable() {
-                    private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    @Override public void draw(Canvas canvas) {
-                        boolean focused = isUrlBarFocused();
-                        float density = getResources().getDisplayMetrics().density;
-                        mPaint.setColor(getContext().getColor(
-                                focused ? R.color.text_interactive : R.color.divider_strong));
-                        mPaint.setStrokeWidth((focused ? 2 : 1) * density);
-                        mPaint.setStyle(Paint.Style.STROKE);
-                        if (focused) {
-                            float inset = density;
-                            canvas.drawRect(getBounds().left + inset, getBounds().top + inset,
-                                    getBounds().right - inset, getBounds().bottom - inset, mPaint);
-                        } else {
-                            float y = getBounds().bottom - density / 2;
-                            canvas.drawLine(getBounds().left, y, getBounds().right, y, mPaint);
-                        }
-                    }
-                    @Override public void setAlpha(int alpha) { mPaint.setAlpha(alpha); invalidateSelf(); }
-                    @Override public void setColorFilter(@Nullable ColorFilter filter) {
-                        mPaint.setColorFilter(filter); invalidateSelf();
-                    }
-                    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-                });
-                field.getViewTreeObserver().addOnGlobalFocusChangeListener(
-                        (oldFocus, newFocus) -> field.invalidate());
-            }
-        });
+        addFairRecord();
+        View braveButtons = findViewById(R.id.brave_toolbar_container);
+        if (braveButtons != null) braveButtons.setVisibility(GONE);
 
         mWalletLayout = findViewById(R.id.brave_wallet_button_layout);
         mShieldsLayout = findViewById(R.id.brave_shields_button_layout);
@@ -449,33 +375,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
     }
 
     @Override
-    public void onConnectionError(MojoException e) {
-        if (isPlaylistEnabledByPrefsAndFlags()) {
-            mPlaylistService = null;
-            initPlaylistService();
-        }
-    }
-
-    private void initPlaylistService() {
-        Tab currentTab = getToolbarDataProvider().getTab();
-        if (mPlaylistService != null || currentTab == null) {
-            return;
-        }
-
-        if (currentTab.isIncognito()) {
-            return;
-        }
-
-        mPlaylistService =
-                PlaylistServiceFactoryAndroid.getInstance()
-                        .getPlaylistService(
-                                Profile.fromWebContents(currentTab.getWebContents()), this);
-        FairSaveCount.get(getContext()).initialize(mPlaylistService);
-        mFairKeeper = new FairKeeper(getContext(), mPlaylistService);
-        FairUnlock.get(getContext());
-    }
-
-    @Override
     public void onTermsOfServiceUpdateAccepted() {
         showOrHideRewardsBadge(false);
     }
@@ -503,7 +402,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
     @Override
     protected void onNativeLibraryReady() {
         super.onNativeLibraryReady();
-        ensurePlaylistObserver();
 
         mBraveShieldsContentSettings = BraveShieldsContentSettings.getInstance();
         mBraveShieldsContentSettings.addObserver(mBraveShieldsContentSettingsObserver);
@@ -567,12 +465,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                         if (type != TabSelectionType.FROM_USER) {
                             dismissWalletPanelOrDialog();
                         }
-                        findMediaFiles();
-                    }
-
-                    @Override
-                    public void onHidden(Tab tab, @TabHidingType int reason) {
-                        hidePlaylistButton();
                     }
 
                     @Override
@@ -584,7 +476,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                         }
                         mUnifiedPanelHandler.clearBraveShieldsCount(tab.getId());
                         dismissShieldsTooltip();
-                        hidePlaylistButton();
                         mPublisherId = "";
                     }
 
@@ -638,7 +529,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                             mBraveRewardsNativeWorker.onNotifyFrontTabUrlChanged(
                                     tab.getId(), tab.getUrl().getSpec());
                         }
-                        hidePlaylistButton();
                     }
 
                     @Override
@@ -758,243 +648,6 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
         }
         adapter.invalidate(null);
         adapter.triggerBitmapCapture();
-    }
-
-    private boolean isPlaylistEnabledByPrefsAndFlags() {
-        Tab currentTab = getToolbarDataProvider().getTab();
-        if (currentTab == null) {
-            return false;
-        }
-        return ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_PLAYLIST)
-                && ChromeSharedPreferences.getInstance()
-                        .readBoolean(BravePreferenceKeys.PREF_ENABLE_PLAYLIST, true)
-                && !currentTab.isIncognito();
-    }
-
-    private void hidePlaylistButton() {
-        mShouldShowPlaylistMenu = false;
-        try {
-            ViewGroup viewGroup =
-                    BraveActivity.getBraveActivity().getWindow().getDecorView().findViewById(
-                            android.R.id.content);
-            View playlistButton = viewGroup.findViewById(R.id.playlist_button_id);
-            if (playlistButton != null && playlistButton.getVisibility() == View.VISIBLE) {
-                playlistButton.setVisibility(View.GONE);
-            }
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "hidePlaylistButton", e);
-        }
-    }
-
-    private boolean isPlaylistButtonVisible() {
-        try {
-            ViewGroup viewGroup =
-                    BraveActivity.getBraveActivity().getWindow().getDecorView().findViewById(
-                            android.R.id.content);
-            View playlistButton = viewGroup.findViewById(R.id.playlist_button_id);
-            return playlistButton != null && playlistButton.getVisibility() == View.VISIBLE;
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "isPlaylistButtonVisible", e);
-            return false;
-        }
-    }
-
-    // Music Browser: on a fresh install there is no tab yet when native is ready, so the
-    // playlist observer is attached lazily, once a tab exists. Without it nothing is saved.
-    private void ensurePlaylistObserver() {
-        if (mPlaylistServiceObserver != null || !isPlaylistEnabledByPrefsAndFlags()) {
-            return;
-        }
-        initPlaylistService();
-        if (mPlaylistService == null) {
-            return;
-        }
-        mPlaylistServiceObserver = new PlaylistServiceObserverImpl(this);
-        mPlaylistService.addObserver(mPlaylistServiceObserver);
-    }
-
-    private void findMediaFiles() {
-        ensurePlaylistObserver();
-        if (mPlaylistService != null && isPlaylistEnabledByPrefsAndFlags()) {
-            hidePlaylistButton();
-            mPlaylistService.findMediaFilesFromActiveTab();
-        }
-    }
-
-    // Music Browser: media is auto-saved instead of offering this button.
-    @SuppressWarnings("UnusedMethod")
-    private void showPlaylistButton(PlaylistItem[] items) {
-        try {
-            ViewGroup viewGroup =
-                    BraveActivity.getBraveActivity().getWindow().getDecorView().findViewById(
-                            android.R.id.content);
-
-            PlaylistOptionsListener playlistOptionsListener =
-                    new PlaylistOptionsListener() {
-                        @Override
-                        public void onPlaylistOptionClicked(
-                                PlaylistOptionsModel playlistOptionsModel) {
-                            try {
-                                if (playlistOptionsModel.getOptionType()
-                                        == PlaylistOptionsEnum.ADD_MEDIA) {
-                                    addMediaToPlaylist(items);
-                                } else if (playlistOptionsModel.getOptionType()
-                                        == PlaylistOptionsEnum.OPEN_PLAYLIST) {
-                                    BraveActivity.getBraveActivity()
-                                            .openPlaylistActivity(
-                                                    getContext(), ConstantUtils.DEFAULT_PLAYLIST);
-                                } else if (playlistOptionsModel.getOptionType()
-                                        == PlaylistOptionsEnum.PLAYLIST_SETTINGS) {
-                                    BraveActivity.getBraveActivity().openBravePlaylistSettings();
-                                }
-                            } catch (BraveActivity.BraveActivityNotFoundException e) {
-                                Log.e(TAG, "showPlaylistButton onOptionClicked", e);
-                            }
-                        }
-                    };
-            if (!isPlaylistButtonVisible()) {
-                PlaylistOnboardingActionClickListener playlistOnboardingActionClickListener =
-                        new PlaylistOnboardingActionClickListener() {
-                            @Override
-                            public void onOnboardingActionClick() {
-                                addMediaToPlaylist(items);
-                            }
-                        };
-
-                PlaylistViewUtils.showPlaylistButton(
-                        BraveActivity.getBraveActivity(),
-                        viewGroup,
-                        playlistOptionsListener,
-                        playlistOnboardingActionClickListener);
-            }
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "showPlaylistButton", e);
-        }
-    }
-
-    private void addMediaToPlaylist(PlaylistItem[] items) {
-        addMediaToPlaylist(items, /* showSnackBars= */ true);
-    }
-
-    private void addMediaToPlaylist(PlaylistItem[] items, boolean showSnackBars) {
-        if (mPlaylistService == null) return;
-        FairSaveCount saves = FairSaveCount.get(getContext());
-        FairUnlock unlock = FairUnlock.get(getContext());
-        saves.whenReady(() -> {
-            if (mPlaylistService == null) return;
-            // Music Browser: dedupe the entire library, including moved songs, before the gate.
-            mPlaylistService.getAllPlaylistItems(existing -> {
-                if (mPlaylistService == null) return;
-                Set<String> pageSources = new HashSet<>();
-                Set<String> mediaSources = new HashSet<>();
-                for (PlaylistItem saved : existing) {
-                    pageSources.add(saved.pageSource.url);
-                    mediaSources.add(saved.mediaSource.url);
-                }
-                List<PlaylistItem> candidates = new ArrayList<>();
-                List<String> reserved = new ArrayList<>();
-                boolean refused = false;
-                for (PlaylistItem item : items) {
-                    String media = item.mediaSource.url;
-                    String page = item.pageSource.url;
-                    String source = media.isEmpty() ? "page:" + page : "media:" + media;
-                    if (pageSources.contains(page) || (!media.isEmpty() && mediaSources.contains(media))
-                            || mMusicBrowserAddedSources.contains(source)
-                            || saves.isPending(source)) continue;
-                    if (!saves.reserve(source, unlock.isUnlocked())) {
-                        refused = true;
-                        continue;
-                    }
-                    mMusicBrowserAddedSources.add(source);
-                    candidates.add(item);
-                    reserved.add(source);
-                    pageSources.add(page);
-                    mediaSources.add(media);
-                }
-                if (refused && (showSnackBars || unlock.shouldPresentAfterRefusedSave())) {
-                    FairUnlockSheet.show(getContext());
-                }
-                if (!candidates.isEmpty()) {
-                    mPlaylistService.addMediaFiles(candidates.toArray(new PlaylistItem[0]),
-                            ConstantUtils.DEFAULT_PLAYLIST, true, added -> {
-                                saves.finish(reserved, added.length);
-                                FairRecentSongs.record(added);
-                                // Native dedupe now owns successful IDs; failed adds may retry.
-                                mMusicBrowserAddedSources.removeAll(reserved);
-                                if (added.length > 0 && showSnackBars) showAddedToPlaylistSnackBar();
-                            });
-                } else if (showSnackBars && !refused) {
-                    showAlreadyAddedToPlaylistSnackBar();
-                }
-            });
-        });
-    }
-
-    public void addMediaToPlaylist() {
-        Tab currentTab = getToolbarDataProvider().getTab();
-        if (mPlaylistService == null || currentTab == null) return;
-        // Music Browser: never call the native bulk-add bypass (it can exceed the remaining slots).
-        // Discovery returns through onMediaFilesUpdated and uses the exact same per-item gate.
-        mFairManualAddRequested = true;
-        mPlaylistService.findMediaFilesFromActiveTab();
-    }
-
-    private void showAddedToPlaylistSnackBar() {
-        SnackBarActionModel snackBarActionModel =
-                new SnackBarActionModel(
-                        getContext().getResources().getString(R.string.view_action),
-                        new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                try {
-                                    BraveActivity.getBraveActivity()
-                                            .openPlaylistActivity(
-                                                    getContext(), ConstantUtils.DEFAULT_PLAYLIST);
-                                } catch (BraveActivity.BraveActivityNotFoundException e) {
-                                    Log.e(TAG, "showAddedToPlaylistSnackBar onClick ", e);
-                                }
-                            }
-                        });
-        try {
-            ViewGroup viewGroup =
-                    BraveActivity.getBraveActivity().getWindow().getDecorView().findViewById(
-                            android.R.id.content);
-            String playlistName =
-                    getContext().getResources().getString(R.string.playlist_play_later);
-            PlaylistViewUtils.showSnackBarWithActions(
-                    viewGroup,
-                    String.format(
-                            getContext().getResources().getString(R.string.added_to_playlist),
-                            playlistName),
-                    snackBarActionModel);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "showAddedToPlaylistSnackBar ", e);
-        }
-    }
-
-    private void showAlreadyAddedToPlaylistSnackBar() {
-        SnackBarActionModel snackBarActionModel =
-                new SnackBarActionModel(
-                        getContext().getResources().getString(R.string.close_text),
-                        new View.OnClickListener() {
-                            @Override
-                            public void onClick(View v) {
-                                // Do nothing
-                            }
-                        });
-        try {
-            ViewGroup viewGroup =
-                    BraveActivity.getBraveActivity()
-                            .getWindow()
-                            .getDecorView()
-                            .findViewById(android.R.id.content);
-            PlaylistViewUtils.showSnackBarWithActions(
-                    viewGroup,
-                    getContext().getResources().getString(R.string.already_added_in_playlist),
-                    snackBarActionModel);
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "showAlreadyAddedToPlaylistSnackBar", e);
-        }
     }
 
     private void checkForTooltip(Tab tab) {
@@ -1600,6 +1253,24 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
         }
     }
 
+    /** Music Browser: the bar is address, menu, record. */
+    private void addFairRecord() {
+        View tabSwitcher = findViewById(R.id.tab_switcher_button);
+        if (tabSwitcher == null) return;
+        mFairRecord = new FairRecordButton(getContext());
+        ((ViewGroup) tabSwitcher.getParent()).addView(mFairRecord);
+    }
+
+    @Nullable
+    public FairRecordButton getFairRecord() {
+        return mFairRecord;
+    }
+
+    @Override
+    public int fairRecordState() {
+        return mFairRecord == null ? 0 : mFairRecord.stateForSnapshot();
+    }
+
     public void onBottomControlsVisibilityChanged(boolean isVisible) {
         mIsBottomControlsVisible = isVisible;
         // The tab switcher and menu buttons are only Brave's to move between the top toolbar and
@@ -1613,7 +1284,7 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
                 && getMenuButtonCoordinator() != null) {
             getMenuButtonCoordinator().setVisibility(!isVisible);
             ToggleTabStackButton toggleTabStackButton = findViewById(R.id.tab_switcher_button);
-            if (toggleTabStackButton != null) {
+            if (toggleTabStackButton != null && mFairRecord == null) {
                 toggleTabStackButton.setVisibility(
                         isTabSwitcherOnBottomControls() ? GONE : VISIBLE);
             }
@@ -1772,57 +1443,12 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
 
     @Override
     public void drawAnimationOverlay(ViewGroup toolbarButtonsContainer, Canvas canvas) {
-        if (mWalletLayout != null && mWalletLayout.getVisibility() != View.GONE) {
-            canvas.save();
-            ViewUtils.translateCanvasToView(toolbarButtonsContainer, mWalletLayout, canvas);
-            mWalletLayout.draw(canvas);
-            canvas.restore();
-        }
-        if (mShieldsLayout != null && mShieldsLayout.getVisibility() != View.GONE) {
-            canvas.save();
-            ViewUtils.translateCanvasToView(toolbarButtonsContainer, mShieldsLayout, canvas);
-            mShieldsLayout.draw(canvas);
-            canvas.restore();
-        }
-        if (mRewardsLayout != null && mRewardsLayout.getVisibility() != View.GONE) {
-            canvas.save();
-            ViewUtils.translateCanvasToView(toolbarButtonsContainer, mRewardsLayout, canvas);
-            mRewardsLayout.draw(canvas);
-            canvas.restore();
-        }
-        if (mYouTubePipLayout != null && mYouTubePipLayout.getVisibility() != View.GONE) {
-            canvas.save();
-            ViewUtils.translateCanvasToView(toolbarButtonsContainer, mYouTubePipLayout, canvas);
-            mYouTubePipLayout.draw(canvas);
-            canvas.restore();
-        }
-    }
-
-    @Override
-    public void onMediaFilesUpdated(Url pageUrl, PlaylistItem[] playlistItems) {
-        Tab currentTab = getToolbarDataProvider().getTab();
-        // Music Browser: sites like archive.org rewrite the address per track right as it
-        // starts, so accept detections from the same site, not only the exact page URL.
-        if (currentTab == null
-                || !(pageUrl.url.equals(currentTab.getUrl().getSpec())
-                        || new GURL(pageUrl.url)
-                                .getOrigin()
-                                .equals(currentTab.getUrl().getOrigin()))) {
-            return;
-        }
-        boolean manual = mFairManualAddRequested;
-        mFairManualAddRequested = false;
-        if (playlistItems.length > 0 && !UrlUtilities.isNtpUrl(currentTab.getUrl().getSpec())) {
-            mShouldShowPlaylistMenu = true;
-            // Music Browser: media that is only on the page is not a song, and no offer button.
-            // What was heard comes through onPagePlayback().
-            if (manual) addMediaToPlaylist(playlistItems);
-        }
-    }
-
-    @Override
-    public void onPagePlayback(Url pageUrl, PagePlayback playback) {
-        if (mFairKeeper != null) mFairKeeper.onPagePlayback(pageUrl, playback);
+        // Music Browser: Brave's own buttons don't show; the record does.
+        if (mFairRecord == null) return;
+        canvas.save();
+        ViewUtils.translateCanvasToView(toolbarButtonsContainer, mFairRecord, canvas);
+        mFairRecord.draw(canvas);
+        canvas.restore();
     }
 
     private boolean isMenuOnBottomWithBottomAddressBar() {
@@ -1858,7 +1484,7 @@ public abstract class BraveToolbarLayoutImpl extends ToolbarLayout
      * overrides the GONE state set in onBottomControlsVisibilityChanged.
      */
     private void maybeHideTopTabSwitcherButton() {
-        if (!isTabSwitcherOnBottomControls()) {
+        if (!isTabSwitcherOnBottomControls() && mFairRecord == null) {
             return;
         }
         View toggleTabStackButton = findViewById(R.id.tab_switcher_button);

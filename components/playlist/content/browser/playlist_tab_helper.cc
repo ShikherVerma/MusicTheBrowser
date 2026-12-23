@@ -25,8 +25,20 @@
 #include "content/public/browser/web_contents.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
+#include "third_party/blink/public/mojom/autoplay/autoplay.mojom.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
 namespace playlist {
+
+namespace {
+
+// Music Browser: our own page of openly licensed songs. "Play a free sample
+// song" opens it and starts the first one, so its player needs no second tap.
+constexpr char kSamplePage[] =
+    "https://shikherverma.com/fairapps/fairmusicbrowser/listen/";
+
+}  // namespace
 
 DEFINE_USER_DATA(PlaylistTabHelper);
 
@@ -171,6 +183,14 @@ void PlaylistTabHelper::ReadyToCommitNavigation(
   if (is_page) {
     frame_observer_config->AddMediaDetector(
         service_->GetMediaDetectorScript(url));
+  }
+  if (is_page && url == GURL(kSamplePage)) {
+    mojo::AssociatedRemote<blink::mojom::AutoplayConfigurationClient> autoplay;
+    navigation_handle->GetRenderFrameHost()
+        ->GetRemoteAssociatedInterfaces()
+        ->GetInterface(&autoplay);
+    autoplay->AddAutoplayFlags(url::Origin::Create(url),
+                               blink::mojom::kAutoplayFlagForceAllow);
   }
 }
 

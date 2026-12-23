@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Browser: the way from the page to Music. A third of the drawing on Home; all three have the same height. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp" android:height="122dp"
+    android:viewportWidth="28" android:viewportHeight="122"
+    android:autoMirrored="true">
+    <path android:pathData="M2,60h24M17,51l9,9l-9,9" android:strokeColor="@color/fair_ink" android:strokeWidth="1.6" />
+</vector>

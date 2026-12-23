@@ -57,6 +57,21 @@ public class BraveChromeContextMenuPopulator extends ChromeContextMenuPopulator 
                         group, R.id.contextmenu_open_in_new_tab_in_group);
             }
         }
+        // Music Browser: one tab, so there is nowhere else to open a link or a picture.
+        for (ModelList group : groupedItems) {
+            BraveTabUiFeatureUtilities.removeMenuItems(
+                    group,
+                    R.id.contextmenu_open_in_new_tab,
+                    R.id.contextmenu_open_in_new_tab_in_group,
+                    R.id.contextmenu_open_in_incognito_tab,
+                    R.id.contextmenu_open_in_new_window,
+                    R.id.contextmenu_open_in_other_window,
+                    R.id.contextmenu_open_in_incognito_window,
+                    R.id.contextmenu_open_in_ephemeral_tab,
+                    R.id.contextmenu_open_image_in_new_tab,
+                    R.id.contextmenu_open_image_in_ephemeral_tab,
+                    R.id.contextmenu_read_later);
+        }
         return groupedItems;
     }
 

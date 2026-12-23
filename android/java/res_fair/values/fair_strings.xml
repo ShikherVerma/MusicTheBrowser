@@ -1,32 +1,342 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Music Browser: copy owned by Fair, including the Playlist AAR override. -->
+<!-- Music Browser: our own words. A name is the iPhone app's key ("FairMusic.home.tile.classicalGuitar" is
+     fair_home_tile_classical_guitar), so its translations carry over by script. The first group is Android's only. -->
 <resources>
-    <string name="omnibox_empty_hint">Search or type URL</string>
-    <string name="omnibox_empty_hint_with_dse_name" formatted="false">Search or type URL</string>
-    <string name="fair_browse">Browse</string>
-    <string name="fair_music">Music</string>
-    <string name="fair_mode_accessibility">Mode, %1$s, %2$d of 2</string>
-    <string name="playlist_play_later">All music</string>
-    <string name="fair_app_name">Fair Music Browser</string>
-    <string name="fair_unlock_title">Keep saving everything you play</string>
-    <string name="fair_unlock_body">Unlimited saved songs. One payment, yours to keep. No account, no subscription.</string>
-    <string name="fair_free_songs">%1$s of %2$s free songs saved</string>
-    <string name="fair_unlock_price">Unlock for %1$s</string>
-    <string name="fair_loading_price">Loading price…</string>
-    <string name="fair_price_unavailable">Price unavailable</string>
-    <string name="fair_restore_purchase">Restore purchase</string>
-    <string name="fair_unlock_later">Not now</string>
-    <string name="fair_home_title">Play some music</string>
-    <string name="fair_home_intro">Search for a song or open any music site. Everything you play is saved to Music, ready to play offline.</string>
-    <string name="fair_recent_saves">Recently saved</string>
-    <string name="fair_show_all_music">Show all in Music</string>
-    <string name="fair_not_saved">Not saved</string>
-    <string name="fair_saving">Saving…</string>
-    <string name="fair_saving_percent">Saving… %1$d%%</string>
-    <string name="playlist_browse_and_add">Your music lives here</string>
-    <string name="playlist_browse_and_add_message">Play music on any website and it\'s saved here automatically, ready to play offline.</string>
-    <string name="playlist_feature_text">Music</string>
-    <string name="playlist_play_all">Play all</string>
-    <string name="fair_unlock_action">Unlock</string>
-    <string name="fair_unlocked_notice">Unlocked. Every song you play is saved again.</string>
+    <!-- Sleep timer choice. -->
+    <string name="fair_sleep_minutes_10">10 minutes</string>
+    <!-- Sleep timer choice. -->
+    <string name="fair_sleep_minutes_20">20 minutes</string>
+    <!-- Sleep timer choice. -->
+    <string name="fair_sleep_minutes_30">30 minutes</string>
+    <!-- Sleep timer choice. -->
+    <string name="fair_sleep_hour">1 hour</string>
+    <!-- Sleep timer choice: stop when this song ends. -->
+    <string name="fair_sleep_end_of_song">End of song</string>
+    <!-- Ends the sleep timer. -->
+    <string name="fair_sleep_off">Turn off timer</string>
+    <!-- Button that opens the phone's list of speakers and headphones. -->
+    <string name="fair_output">Play on another device</string>
+    <!-- Button. -->
+    <string name="fair_play">Play</string>
+    <!-- Button. -->
+    <string name="fair_pause">Pause</string>
+    <!-- Button. -->
+    <string name="fair_next">Next song</string>
+    <!-- Button. After three seconds it restarts the song. -->
+    <string name="fair_previous">Previous song</string>
+    <!-- State and name of the repeat button. -->
+    <string name="fair_repeat_off">Repeat is off</string>
+    <!-- State and name of the repeat button. -->
+    <string name="fair_repeat_all">Repeat all songs</string>
+    <!-- State and name of the repeat button. -->
+    <string name="fair_repeat_one">Repeat this song</string>
+    <!-- State and name of the shuffle button. -->
+    <string name="fair_shuffle_on">Shuffle is on</string>
+    <!-- State and name of the shuffle button. -->
+    <string name="fair_shuffle_off">Shuffle is off</string>
+    <!-- Screen reader name of the player's slider. -->
+    <string name="fair_position">Position in the song</string>
+    <!-- A playback speed, for example 1.5×. -->
+    <string name="fair_speed_value">%1$s×</string>
+    <!-- Screen reader name of a song: title, artist. -->
+    <string name="fair_song_row">%1$s, %2$s</string>
+    <!-- Screen reader name of the song that plays. -->
+    <string name="fair_song_playing">%1$s, playing now</string>
+    <!-- Placeholder of the search field in Music. -->
+    <string name="fair_search_music">Search your music</string>
+    <!-- Music search without a result. -->
+    <string name="fair_search_nothing">No songs found</string>
+    <!-- Menu item: select songs. -->
+    <string name="fair_edit">Edit</string>
+    <!-- Screen reader name of a song's checkbox; the song's title. -->
+    <string name="fair_select">Select %1$s</string>
+    <!-- Number of songs selected. -->
+    <string name="fair_selected">%1$s selected</string>
+    <!-- Screen reader action. -->
+    <string name="fair_move_up">Move up</string>
+    <!-- Screen reader action. -->
+    <string name="fair_move_down">Move down</string>
+    <!-- Menu item. -->
+    <string name="fair_add_to_playlist">Add to playlist</string>
+    <!-- Choice in a list of playlists, and title of the box that asks for a name. -->
+    <string name="fair_new_playlist">New playlist</string>
+    <!-- Hint of the field for a playlist's name. -->
+    <string name="fair_playlist_name">Playlist name</string>
+    <!-- Menu item. -->
+    <string name="fair_rename_playlist">Rename playlist</string>
+    <!-- Menu item. The song stays in Music. -->
+    <string name="fair_remove_from_playlist">Remove from playlist</string>
+    <!-- Menu item. Its songs stay in Music. -->
+    <string name="fair_delete_playlist">Delete playlist</string>
+    <!-- Below the question whether to delete a playlist. -->
+    <string name="fair_delete_playlist_body">Its songs stay in Music.</string>
+    <!-- Question; the song's title. -->
+    <string name="fair_delete_song">Delete “%1$s”?</string>
+    <!-- Question; a number above one. -->
+    <string name="fair_delete_songs">Delete %1$s songs?</string>
+    <!-- Below the question whether to delete songs. -->
+    <string name="fair_delete_body">They also leave your playlists.</string>
+    <!-- Below the question whether to delete a song. -->
+    <string name="fair_delete_body_one">It also leaves your playlists.</string>
+    <!-- What Fair Remote does. -->
+    <string name="fair_tagline_fairremote">Control your smart TV over Wi-Fi.</string>
+    <!-- What Fair Alarm Clock does. -->
+    <string name="fair_tagline_fairalarm">An alarm clock with wake-up missions.</string>
+    <!-- What Fair Workout Timer does. -->
+    <string name="fair_tagline_fairtimer">An interval timer for workouts.</string>
+    <!-- What Fair Scanner does. -->
+    <string name="fair_tagline_fairscanner">Scan paper documents to clean PDFs.</string>
+    <!-- What Fair Invoice does. -->
+    <string name="fair_tagline_fairinvoice">Make estimates and invoices and send them as PDFs.</string>
+    <!-- What Fair Widgets does. -->
+    <string name="fair_tagline_fairwidgets">Photo, countdown and clock widgets for your home screen.</string>
+    <!-- What Fair USA Permit Test does. -->
+    <string name="fair_tagline_fairpermittest">Practice for the DMV permit test in every US state.</string>
+    <string name="fair_tagline_fairmileage">Log your trips automatically for tax and expenses.</string>
+    <string name="fair_tagline_fairforbidden">Describe the word without saying the forbidden ones.</string>
+    <string name="fair_name_fairremote" translatable="false">Fair Remote</string>
+    <string name="fair_name_fairalarm" translatable="false">Fair Alarm Clock</string>
+    <string name="fair_name_fairtimer" translatable="false">Fair Workout Timer</string>
+    <string name="fair_name_fairscanner" translatable="false">Fair Scanner</string>
+    <string name="fair_name_fairinvoice" translatable="false">Fair Invoice</string>
+    <string name="fair_name_fairmileage" translatable="false">Fair Mileage</string>
+    <string name="fair_name_fairwidgets" translatable="false">Fair Widgets</string>
+    <string name="fair_name_fairpermittest" translatable="false">Fair USA Permit Test</string>
+    <string name="fair_name_fairforbidden" translatable="false">Fair Guess: Taboo Word Game</string>
+
+    <!-- Chromium's and Brave's own places that show our words. -->
+    <string name="omnibox_empty_hint">Search for a song or artist</string>
+    <string name="omnibox_empty_hint_with_dse_name" formatted="false">Search for a song or artist</string>
+
+    <!-- The iPhone app's. -->
+    <!-- Overline above the Home title. The app's name, a brand. -->
+    <string name="fair_home_overline">Fair Music Browser</string>
+    <!-- Home's title on the browser's new tab page. -->
+    <string name="fair_home_title">Find a song to play</string>
+    <!-- One line under Home's title on first run. -->
+    <string name="fair_home_body">Anything you play is kept in Music, ready to play offline.</string>
+    <!-- Heading above the start tiles on first run, below the sample-song button. -->
+    <string name="fair_home_start_first_run">Or start with</string>
+    <!-- Heading above the start tiles once songs are kept. -->
+    <string name="fair_home_start_returning">Start with</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_piano">Piano</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_jazz">Jazz</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_lofi">Lo-fi</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_classical_guitar">Classical guitar</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_film_scores">Film scores</string>
+    <!-- Start tile: a kind of music. -->
+    <string name="fair_home_tile_choir">Choir</string>
+    <!-- The web search a start tile runs. %1$s is the tile's name, e.g. 'Piano music'. -->
+    <string name="fair_home_tile_query">%1$s music</string>
+    <!-- Screen reader hint on a start tile. -->
+    <string name="fair_home_tile_a11y_hint">Searches the web</string>
+    <!-- First-run primary button: opens a free sample song page and plays it. -->
+    <string name="fair_home_sample">Play a free sample song</string>
+    <!-- One-line hint above the address field on a search results page, until the first song is kept. -->
+    <string name="fair_home_hint">Open a result and press play</string>
+    <!-- Heading of the row of the newest songs kept in Music. -->
+    <string name="fair_home_kept">Kept lately</string>
+    <!-- Link beside 'Kept lately' that opens the Music library. -->
+    <string name="fair_home_all_music">All music</string>
+    <!-- Screen reader label of Home's first-run drawing. -->
+    <string name="fair_home_illustration_a11y">A web page playing a song, and the song kept in Music</string>
+    <!-- Address-field status once the page's song is kept in Music. -->
+    <string name="fair_address_kept">Kept</string>
+    <!-- Address-field status when the page's song can't be kept. A tap explains why. -->
+    <string name="fair_address_not_kept">Not kept</string>
+    <!-- Toast title once a played song is kept in Music. -->
+    <string name="fair_toast_kept">Kept in Music</string>
+    <!-- Toast title when the site protects its stream so it can't be kept. -->
+    <string name="fair_toast_drm">Can\'t keep this one</string>
+    <!-- Toast line under 'Can't keep this one'. -->
+    <string name="fair_toast_drm_sub">The site protects it. It still plays here.</string>
+    <!-- Toast title when the free songs are used up. -->
+    <string name="fair_toast_limit">Free songs used up</string>
+    <!-- Toast line under 'Free songs used up'. -->
+    <string name="fair_toast_limit_sub">This one still plays here</string>
+    <!-- Toast title when a played song wasn't kept and the reason is unknown. -->
+    <string name="fair_toast_not_kept">Not kept from this page</string>
+    <!-- Toast line under 'Not kept from this page'. -->
+    <string name="fair_toast_not_kept_sub">It still plays here</string>
+    <!-- Toast action that opens the unlock sheet. -->
+    <string name="fair_toast_unlock">Unlock</string>
+    <!-- Toast title when keeping a song failed. -->
+    <string name="fair_toast_failed">Couldn\'t keep this song</string>
+    <!-- Toast line under 'Couldn't keep this song'. -->
+    <string name="fair_toast_failed_sub">The connection dropped</string>
+    <!-- Toast action that tries to keep the song again. -->
+    <string name="fair_toast_retry">Try again</string>
+    <!-- Mode switch segment that shows the web browser. -->
+    <string name="fair_mode_browse">Browse</string>
+    <!-- Mode switch segment that shows the kept songs. -->
+    <string name="fair_mode_music">Music</string>
+    <!-- Screen reader addition on the Music segment while it shows the kept check. -->
+    <string name="fair_mode_music_badge_a11y">New songs kept</string>
+    <!-- Settings screen title. -->
+    <string name="fair_settings_title">Settings</string>
+    <!-- Heading of the block that counts kept songs. -->
+    <string name="fair_settings_kept">Songs kept</string>
+    <!-- Kept-songs count before the unlock, e.g. '212 of 1,000 free'. -->
+    <string name="fair_settings_kept_free">%1$s of %2$s free</string>
+    <!-- Kept-songs count after the unlock, e.g. '212 · unlimited'. -->
+    <string name="fair_settings_kept_unlimited">%1$s · unlimited</string>
+    <!-- Button that opens the unlock sheet. %1$s is the store's localised price. -->
+    <string name="fair_settings_unlock_buy">Unlock for %1$s</string>
+    <!-- Unlock button label while the price isn't known. -->
+    <string name="fair_settings_unlock">Unlock</string>
+    <!-- Button that restores the one-time purchase. -->
+    <string name="fair_settings_restore">Restore purchase</string>
+    <!-- Settings section heading for playback and browsing options. -->
+    <string name="fair_settings_playing">Playing</string>
+    <!-- Switch that blocks ads. -->
+    <string name="fair_settings_ads">Block ads</string>
+    <!-- Helper line under 'Block ads'. -->
+    <string name="fair_settings_ads_helper">On every website</string>
+    <!-- Row and screen that pick the app's language. -->
+    <string name="fair_settings_language">Language</string>
+    <!-- Language choice that follows the phone's language. -->
+    <string name="fair_settings_language_default">Phone default</string>
+    <!-- Row that opens the screen to clear browsing data. It never clears Music. -->
+    <string name="fair_settings_clear_history">Clear web history</string>
+    <!-- Settings section with other Fair apps. -->
+    <string name="fair_settings_more_fair">More Fair apps</string>
+    <!-- Row that opens the list of every Fair app. -->
+    <string name="fair_settings_see_all">See all Fair apps</string>
+    <!-- Settings section heading. -->
+    <string name="fair_settings_about">About</string>
+    <!-- Row that opens the privacy policy. -->
+    <string name="fair_settings_privacy">Privacy policy</string>
+    <!-- Row that opens the open-source licence notices. -->
+    <string name="fair_settings_licences">Open-source licences</string>
+    <!-- Row showing the app version. -->
+    <string name="fair_settings_version">Version</string>
+    <!-- Section heading on the More Fair apps screen. 'Fair Apps' is a brand. -->
+    <string name="fair_more_fair_apps">Fair Apps</string>
+    <!-- Section heading on the More Fair apps screen. 'Fair Games' is a brand. -->
+    <string name="fair_more_fair_games">Fair Games</string>
+    <!-- Accessibility label of the × button that closes a notification. -->
+    <string name="fair_common_close">Close</string>
+    <!-- Library summary when the list has exactly one song. -->
+    <string name="fair_music_songs_one">1 song</string>
+    <!-- Library summary. %1$s is the formatted number of songs, e.g. 212 songs. -->
+    <string name="fair_music_songs_other">%1$s songs</string>
+    <!-- Appended to the library summary near the free limit. %1$s is the number of free songs left, e.g. 52 free left. -->
+    <string name="fair_music_free_left">%1$s free left</string>
+    <!-- Link beside the library summary near the free limit; opens the unlock sheet. -->
+    <string name="fair_music_unlock">Unlock</string>
+    <!-- Status line while songs are still being copied. %1$s is a number, e.g. 1 still keeping… -->
+    <string name="fair_music_still_keeping">%1$s still keeping…</string>
+    <!-- Status line when some songs are not kept yet. %1$s is a number, e.g. 2 need internet. -->
+    <string name="fair_music_need_internet">%1$s need internet</string>
+    <!-- Button that plays the list in random order. -->
+    <string name="fair_music_shuffle">Shuffle</string>
+    <!-- Button that plays the list from the top. -->
+    <string name="fair_music_play_all">Play all</string>
+    <!-- Notification above the library when the phone has no connection. -->
+    <string name="fair_music_offline">You\'re offline. Kept songs still play.</string>
+    <!-- Title of the one-time notification after the first song is kept. -->
+    <string name="fair_music_first_title">Your first song is kept</string>
+    <!-- Body of the one-time notification after the first song is kept. -->
+    <string name="fair_music_first_body">It plays here even in airplane mode.</string>
+    <!-- Notification shown once in the library after the unlock is bought or restored. -->
+    <string name="fair_music_unlocked">Unlocked. Every song you play from now on is kept.</string>
+    <!-- Accessibility label of the More (…) menu button. -->
+    <string name="fair_music_more">More</string>
+    <!-- Title of the empty library. -->
+    <string name="fair_music_empty_title">No songs yet</string>
+    <!-- Body of the empty library. -->
+    <string name="fair_music_empty_body">Play a song on any website and it lands here.</string>
+    <!-- Primary button of the empty library; switches to Browse with the address field focused. -->
+    <string name="fair_music_empty_find">Find music</string>
+    <!-- Heading above three short lines that explain the app. -->
+    <string name="fair_music_how">How it works</string>
+    <!-- First line of How it works. -->
+    <string name="fair_music_how_1">You play a song on a website</string>
+    <!-- Second line of How it works. -->
+    <string name="fair_music_how_2">It\'s kept here, automatically</string>
+    <!-- Third line of How it works. -->
+    <string name="fair_music_how_3">It plays again, even offline</string>
+    <!-- Fair Music Browser v3 "Sleeve" (Music) */
+
+/* Library summary under the title when the only song is kept on the phone. -->
+    <string name="fair_music_plays_offline_one">1 song, it plays offline</string>
+    <!-- Library summary under the title when every song is kept on the phone. %1$s is the number of songs, e.g. 392. -->
+    <string name="fair_music_plays_offline_other">%1$s songs, every one plays offline</string>
+    <!-- Heading of the shelf with the songs kept most recently. Also a queue name on Now Playing. -->
+    <string name="fair_music_kept_lately">Kept lately</string>
+    <!-- Link beside Kept lately that scrolls to the full list of songs. -->
+    <string name="fair_music_see_all">See all</string>
+    <!-- Heading of the cards that group kept songs (by artist, kept this week, kept at night). -->
+    <string name="fair_music_mixes">Mixes</string>
+    <!-- Note beside the Mixes heading: the mixes are made from the songs you kept. -->
+    <string name="fair_music_mixes_note">From what you keep</string>
+    <!-- Name of the mix of songs kept between 9 pm and 5 am. -->
+    <string name="fair_music_mix_after_dark">Kept after dark</string>
+    <!-- Name of the mix of songs kept in the last 7 days. -->
+    <string name="fair_music_mix_this_week">This week</string>
+    <!-- Heading of the list of the user's own playlists. -->
+    <string name="fair_music_playlists">Playlists</string>
+    <!-- Heading of the list of every kept song; also a link back to it from a playlist. -->
+    <string name="fair_music_all_songs">All songs</string>
+    <!-- A song that is being copied for offline play. %1$s is a percentage, e.g. Keeping… 64%. -->
+    <string name="fair_row_keeping">Keeping… %1$s</string>
+    <!-- A song whose copy failed; tapping it tries again. -->
+    <string name="fair_row_failed">Not kept · Try again</string>
+    <!-- A song that isn't kept yet while the phone is offline, so it can't play. -->
+    <string name="fair_row_needs_internet">Needs internet</string>
+    <!-- Accessibility label of the chevron that collapses Now Playing back to the library. -->
+    <string name="fair_player_close">Close player</string>
+    <!-- Mini player state when the song is paused. -->
+    <string name="fair_player_paused">Paused</string>
+    <!-- Caption under the sleep timer button. -->
+    <string name="fair_player_sleep">Sleep timer</string>
+    <!-- Caption under the button that shows the songs that play next. -->
+    <string name="fair_player_up_next">Up next</string>
+    <!-- More menu item that changes the playback speed. -->
+    <string name="fair_player_speed">Playback speed</string>
+    <!-- More menu item that opens the song's web page in Browse. -->
+    <string name="fair_player_open_page">Open page</string>
+    <!-- More menu item that shares the song's web page. -->
+    <string name="fair_player_share">Share</string>
+    <!-- Small caps label over the name of the list Now Playing plays from, e.g. Playing from / Kept lately. -->
+    <string name="fair_player_playing_from">Playing from</string>
+    <!-- The playing song's place in the list, e.g. 2 of 212. -->
+    <string name="fair_player_position">%1$s of %2$s</string>
+    <!-- Title of the unlock sheet. -->
+    <string name="fair_unlock_title">Keep every song you play</string>
+    <!-- How many of the free songs are used, e.g. 1,000 of 1,000 free songs kept. -->
+    <string name="fair_unlock_count">%1$s of %2$s free songs kept</string>
+    <!-- Label under the empty dashed sleeve when the refused song has no title. -->
+    <string name="fair_unlock_not_kept">Not kept</string>
+    <!-- First line of the unlock sheet. %1$@ is the number of kept songs, %2$@ is the title of the song that wasn't kept. -->
+    <string name="fair_unlock_reassure">Your %1$s songs stay and play offline. %2$s still plays here, it just isn\'t kept.</string>
+    <!-- First line of the unlock sheet when the song has no title. %1$s is the number of kept songs. -->
+    <string name="fair_unlock_reassure_no_title">Your %1$s songs stay and play offline. This song still plays here, it just isn\'t kept.</string>
+    <!-- The offer on the unlock sheet. -->
+    <string name="fair_unlock_body">Unlock once to keep every song you play from now on.</string>
+    <!-- Terms line on the unlock sheet. -->
+    <string name="fair_unlock_terms">One payment. No subscription. No account.</string>
+    <!-- Purchase button label while the purchase runs. -->
+    <string name="fair_unlock_buying">Unlocking…</string>
+    <!-- Link that closes the unlock sheet. -->
+    <string name="fair_unlock_not_now">Not now</string>
+    <!-- Disabled purchase button when the App Store can't be reached. -->
+    <string name="fair_unlock_no_price">Price unavailable</string>
+    <!-- Helper under the purchase button when the App Store can't be reached. -->
+    <string name="fair_unlock_no_store">Can\'t reach Google Play. Try again later.</string>
+    <!-- Error under the purchase button. -->
+    <string name="fair_unlock_failed">The purchase didn\'t go through. You weren\'t charged.</string>
+    <!-- Helper after Restore purchase finds nothing. -->
+    <string name="fair_unlock_nothing">No purchase found for this Google account.</string>
+    <!-- Helper when the purchase waits for approval. -->
+    <string name="fair_unlock_pending">Waiting for approval. Your songs stay and play.</string>
+    <!-- Error when the store's receipt for the purchase can't be verified. -->
+    <string name="fair_unlock_unverified">The purchase couldn\'t be checked. Try Restore purchase.</string>
+    <!-- Error when Restore purchase can't reach the App Store. -->
+    <string name="fair_unlock_restore_failed">Can\'t restore right now. Try again later.</string>
 </resources>

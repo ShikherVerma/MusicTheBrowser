@@ -70,6 +70,7 @@ static_library("browser") {
     "//services/network/public/cpp",
     "//services/preferences/public/cpp",
     "//third_party/blink/public/common",
+    "//third_party/blink/public/mojom:mojom_platform",
     "//third_party/re2",
     "//ui/gfx",
     "//url",

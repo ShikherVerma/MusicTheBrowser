@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+index 5a43e590c74c92816e5473150f7023bf86986d68..0fcfb8a61c584cb692391d8a860d3be9dd7f0df9 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+@@ -716,8 +716,7 @@ public class ToolbarPositionController implements OnSharedPreferenceChangeListen
+             boolean doesUserPreferTopToolbar,
+             @ControlsPosition int currentPosition) {
+         @ControlsPosition int newControlsPosition;
+-        if (ntpShowing
+-                || tabSwitcherShowing
++        if (tabSwitcherShowing
+                 || isOmniboxFocused
+                 || isFindInPageShowing
+                 || (isPictureInPictureShowing

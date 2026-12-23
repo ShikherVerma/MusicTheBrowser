@@ -14,10 +14,15 @@ import android.widget.ImageButton;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.widget.ImageViewCompat;
 
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.omnibox.status.StatusView;
+import org.chromium.chrome.browser.playlist.FairPageStatus.Sign;
 
 public class BraveLocationBarLayout extends LocationBarLayout {
+    // Music Browser: Brave's QR button has become the sign that the page's song is kept.
     private final ImageButton mQRButton;
+    private Sign mFairSign = Sign.NONE;
+    private boolean mCanShowFairSign;
 
     public BraveLocationBarLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -54,11 +59,42 @@ public class BraveLocationBarLayout extends LocationBarLayout {
         view.setLayoutParams(params);
     }
 
-    void setQRButtonTint(ColorStateList colorStateList) {
-        ImageViewCompat.setImageTintList(mQRButton, colorStateList);
+    public void setFairSignListener(OnClickListener listener) {
+        mQRButton.setOnClickListener(listener);
     }
 
-    void setQRButtonVisibility(boolean shouldShow) {
-        mQRButton.setVisibility(shouldShow ? VISIBLE : GONE);
+    public void setFairSign(Sign sign) {
+        if (mFairSign == sign) return;
+        mFairSign = sign;
+        updateFairSign();
+    }
+
+    /** Not while the address is being typed. */
+    void setCanShowFairSign(boolean canShow) {
+        mCanShowFairSign = canShow;
+        updateFairSign();
+    }
+
+    /** While a song is being kept, the ring around the record says so. */
+    private void updateFairSign() {
+        boolean isKept = mFairSign == Sign.KEPT;
+        boolean shows = mCanShowFairSign && (isKept || mFairSign == Sign.NOT_KEPT);
+        mQRButton.setVisibility(shows ? VISIBLE : GONE);
+        if (!shows) return;
+        mQRButton.setImageResource(isKept ? R.drawable.fair_ic_check : R.drawable.fair_ic_not_kept);
+        ImageViewCompat.setImageTintList(
+                mQRButton,
+                ColorStateList.valueOf(
+                        getContext()
+                                .getColor(
+                                        isKept
+                                                ? R.color.fair_accent
+                                                : R.color.fair_ink_secondary)));
+        mQRButton.setContentDescription(
+                getContext()
+                        .getString(
+                                isKept
+                                        ? R.string.fair_address_kept
+                                        : R.string.fair_address_not_kept));
     }
 }

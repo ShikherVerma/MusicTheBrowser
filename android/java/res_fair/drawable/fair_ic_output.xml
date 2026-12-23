@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Browser: Material shape; the view tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#ffffff" android:pathData="M17,2H7a2,2 0,0 0,-2 2v6h2V4h10v16h-6v2h6a2,2 0,0 0,2 -2V4a2,2 0,0 0,-2 -2zM12,7a1.6,1.6 0,1 1,0 3.2a1.6,1.6 0,1 1,0 -3.2zM12,12.5a3,3 0,0 1,2 5.3v-1.6a1.6,1.6 0,0 0,-2 -1.5zM1,20v2h2a2,2 0,0 0,-2 -2zM1,16.5v1.6A3.9,3.9 0,0 1,4.9 22h1.6A5.5,5.5 0,0 0,1 16.5zM1,13v1.6A7.4,7.4 0,0 1,8.4 22H10a9,9 0,0 0,-9 -9z" />
+</vector>

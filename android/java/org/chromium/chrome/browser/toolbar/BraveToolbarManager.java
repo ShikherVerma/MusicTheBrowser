@@ -59,9 +59,13 @@ import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
 import org.chromium.chrome.browser.merchant_viewer.MerchantTrustSignalsCoordinator;
 import org.chromium.chrome.browser.multiwindow.MultiWindowModeStateDispatcher;
 import org.chromium.chrome.browser.ntp.BraveNewTabPage;
+import org.chromium.chrome.browser.omnibox.BraveLocationBarLayout;
 import org.chromium.chrome.browser.omnibox.LocationBar;
 import org.chromium.chrome.browser.omnibox.OmniboxChipManager;
 import org.chromium.chrome.browser.omnibox.suggestions.action.OmniboxActionDelegateImpl;
+import org.chromium.chrome.browser.playlist.FairBrowseController;
+import org.chromium.chrome.browser.playlist.FairRecordButton;
+import org.chromium.chrome.browser.playlist.PlaylistHostActivity;
 import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.readaloud.ReadAloudController;
@@ -114,6 +118,7 @@ import org.chromium.components.browser_ui.widget.scrim.ScrimManager;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuPopulatorFactory;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.components.omnibox.AutocompleteInput;
+import org.chromium.components.omnibox.OmniboxFocusReason;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
 import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
 import org.chromium.misc_metrics.mojom.MiscAndroidMetrics;
@@ -187,6 +192,7 @@ public class BraveToolbarManager extends ToolbarManager
     private final Supplier<ShareDelegate> mShareDelegateSupplier;
     private final @Nullable ActionRegistry mBraveActionRegistry;
     private @Nullable BraveBottomBarActionCoordinator mBraveBottomBarActionCoordinator;
+    private @Nullable FairBrowseController mFairBrowse;
 
     // Hub layout state provider and observer for hiding the toolbar when the hub is shown.
     // See https://github.com/brave/brave-browser/issues/57997.
@@ -582,19 +588,8 @@ public class BraveToolbarManager extends ToolbarManager
             @Nullable ContextMenuPopulatorFactory contextMenuPopulatorFactory,
             @Nullable SelectionDropdownMenuDelegate selectionDropdownMenuDelegate) {
 
-        // Music Browser: the tab switcher button is the Music button. It opens
-        // the playlist instead of the tab grid; the tab tray is unreachable.
-        Runnable openMusicHandler =
-                () -> {
-                    try {
-                        BraveActivity.getBraveActivity()
-                                .openPlaylistActivity(
-                                        mActivity,
-                                        com.brave.playlist.util.ConstantUtils.DEFAULT_PLAYLIST);
-                    } catch (BraveActivity.BraveActivityNotFoundException e) {
-                        org.chromium.base.Log.e(TAG, "openMusicHandler " + e);
-                    }
-                };
+        // Music Browser: one tab, so whatever asks for the list of tabs gets Music.
+        Runnable openMusicHandler = () -> PlaylistHostActivity.open(mActivity);
 
         super.initializeWithNative(
                 layoutManager,
@@ -609,7 +604,6 @@ public class BraveToolbarManager extends ToolbarManager
                 selectionDropdownMenuDelegate);
 
         registerHubLayoutObserver();
-        // Music Browser: bottom bar tab switcher opens the playlist too.
         mOpenGridTabSwitcherHandler = openMusicHandler;
 
         // Registers the bottom bar buttons Brave adds to upstream's, alongside the ones upstream
@@ -637,7 +631,42 @@ public class BraveToolbarManager extends ToolbarManager
             final BraveToolbarLayoutImpl braveToolbarLayout =
                     (BraveToolbarLayoutImpl) toolbarLayout;
             braveToolbarLayout.setTabModelSelector(mTabModelSelectorSupplier.get());
+            createFairBrowse(braveToolbarLayout.getFairRecord());
         }
+    }
+
+    /** Music Browser: what Browse shows of the page's song. Not in custom tabs. */
+    private void createFairBrowse(@Nullable FairRecordButton record) {
+        if (record == null || !(mActivity instanceof BraveActivity) || mFairBrowse != null) return;
+        View field = mLocationBar.getContainerView();
+        mFairBrowse =
+                new FairBrowseController(
+                        mActivity,
+                        record,
+                        sign -> {
+                            if (field instanceof BraveLocationBarLayout) {
+                                ((BraveLocationBarLayout) field).setFairSign(sign);
+                            }
+                        },
+                        mBottomControlsStacker,
+                        mBrowserControlsSizer,
+                        mFullscreenManager,
+                        mWindowAndroid.getKeyboardDelegate(),
+                        mOmniboxFocusStateSupplier,
+                        mActivityTabProvider.asObservable());
+        if (field instanceof BraveLocationBarLayout) {
+            ((BraveLocationBarLayout) field)
+                    .setFairSignListener(view -> mFairBrowse.onSignClicked());
+        }
+    }
+
+    public @Nullable FairBrowseController getFairBrowse() {
+        return mFairBrowse;
+    }
+
+    /** Puts the cursor in the address field. */
+    public void focusFairAddress() {
+        beginFuseboxInput(new AutocompleteInput(OmniboxFocusReason.OMNIBOX_TAP));
     }
 
     @Override
@@ -668,6 +697,10 @@ public class BraveToolbarManager extends ToolbarManager
     @Override
     public void destroy() {
         unregisterHubLayoutObserver();
+        if (mFairBrowse != null) {
+            mFairBrowse.destroy();
+            mFairBrowse = null;
+        }
         super.destroy();
         HomepageManager.getInstance().removeListener(mBraveHomepageStateListener);
         if (mBraveBottomBarActionCoordinator != null) {
@@ -776,12 +809,10 @@ public class BraveToolbarManager extends ToolbarManager
         assert false;
     }
 
+    /** Music Browser: the long press only offers to move the bar to the top; it stays here. */
     @Override
     protected boolean shouldSuppressToolbarLongPress() {
-        return shouldSuppressToolbarLongPressForTab(
-                super.shouldSuppressToolbarLongPress(),
-                mLocationBarModel.getTab(),
-                mOmniboxFocusStateSupplier.get());
+        return true;
     }
 
     /**

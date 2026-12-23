@@ -1,0 +1,8 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: the bar stays at the bottom on Home too, where Chromium has a second field.
+    regex:
+      re_pattern: 'if \(ntpShowing\n\s+\|\| tabSwitcherShowing\n'
+      replace: "if (tabSwitcherShowing\n"

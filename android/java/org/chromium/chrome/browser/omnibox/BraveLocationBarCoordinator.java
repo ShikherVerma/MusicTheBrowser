@@ -53,8 +53,6 @@ public class BraveLocationBarCoordinator extends LocationBarCoordinator {
      */
     private @Nullable LocationBarMediator mLocationBarMediator;
 
-    private @Nullable View mQRButton;
-
     public BraveLocationBarCoordinator(
             View locationBarLayout,
             View autocompleteAnchorView,
@@ -143,20 +141,6 @@ public class BraveLocationBarCoordinator extends LocationBarCoordinator {
                 userEducationHelper);
 
         assertNonNull(mLocationBarMediator);
-        if (mLocationBarMediator instanceof BraveLocationBarMediator) {
-            mQRButton = locationBarLayout.findViewById(R.id.qr_button);
-            mQRButton.setOnClickListener(
-                    ((BraveLocationBarMediator) mLocationBarMediator)::qrButtonClicked);
-        }
-    }
-
-    @Override
-    public void destroy() {
-        super.destroy();
-        if (mQRButton != null) {
-            mQRButton.setOnClickListener(null);
-            mQRButton = null;
-        }
     }
 
     private static boolean isBraveBottomControlsVisible() {

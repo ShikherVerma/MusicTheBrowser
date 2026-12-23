@@ -1,0 +1,8 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: one bar, at the bottom. It isn't a setting.
+    regex:
+      re_pattern: '        // enumToBoolean is true if position is bottom, but this method wants whether it.s on top\.\n\s+var t = computeToolbarPositionAndSource\(\);\n\s+return !isToolbarAtBottom\(t\);'
+      replace: '        return false;'

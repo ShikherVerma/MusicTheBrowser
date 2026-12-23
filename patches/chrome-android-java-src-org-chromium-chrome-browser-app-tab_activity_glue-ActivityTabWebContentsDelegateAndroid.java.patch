@@ -1,0 +1,12 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java b/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
+index c29b8d10f28712774b0a864683a69f7a03045f3e..5c0b43682dcb1823d3b1056e42cd5600df917025 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/app/tab_activity_glue/ActivityTabWebContentsDelegateAndroid.java
+@@ -274,6 +274,7 @@ public class ActivityTabWebContentsDelegateAndroid extends TabWebContentsDelegat
+ 
+         // Skip opening a new Tab if it doesn't make sense.
+         if (mTab.isClosing()) return false;
++        if (org.chromium.chrome.browser.tabmodel.BraveTabCreator.opensInTab(mTab, targetUrl)) return false;
+ 
+         if (ChromeFeatureList.isEnabled(ChromeFeatureList.DOCUMENT_PICTURE_IN_PICTURE_API)
+                 && disposition == WindowOpenDisposition.NEW_PICTURE_IN_PICTURE) {

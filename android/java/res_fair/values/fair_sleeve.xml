@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Browser: the iPhone app's colours. Sleeve (paper, ink, terracotta) for Browse, Home and Music;
+     fair_system_* (Carbon) for Settings and the unlock sheet. fair_paper is in browser_ui's styles, where
+     Chromium's own bars read it. -->
+<resources>
+    <color name="fair_raised">#fbf8f2</color>
+    <color name="fair_chip">#e8e0d3</color>
+    <color name="fair_ink">#1f1a15</color>
+    <color name="fair_ink_secondary">#77695b</color>
+    <color name="fair_line">#e2d8c9</color>
+    <color name="fair_accent">#c4472a</color>
+    <color name="fair_on_accent">#ffffff</color>
+    <color name="fair_shelf">#d6c6ae</color>
+    <color name="fair_mix_artist">#ead7c4</color>
+    <color name="fair_mix_dark">#e4cfc4</color>
+    <color name="fair_mix_week">#d5dccf</color>
+    <color name="fair_system_page">#f4f4f4</color>
+    <color name="fair_system_block">#ffffff</color>
+    <color name="fair_system_text">#161616</color>
+    <color name="fair_system_text_secondary">#525252</color>
+    <color name="fair_system_line">#e0e0e0</color>
+    <color name="fair_system_link">#0f62fe</color>
+    <color name="fair_system_on">#198038</color>
+    <color name="fair_system_error">#da1e28</color>
+    <color name="fair_system_warning">#8e6a00</color>
+    <color name="fair_system_disabled">#c6c6c6</color>
+    <color name="toolbar_text_box_bg_color">@color/fair_chip</color>
+    <color name="home_surface_background_color">@color/fair_paper</color>
+    <color name="omnibox_suggestion_dropdown_bg">@color/fair_paper</color>
+    <color name="fair_system_button">#0f62fe</color>
+    <color name="fair_system_on_button">#ffffff</color>
+</resources>
