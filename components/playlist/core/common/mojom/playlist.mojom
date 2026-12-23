@@ -120,8 +120,9 @@ interface PlaylistService {
 
   // Try downloading media files again. Returns PlaylistItem after trying
   // recovery. If it succeeded, |cached| state of the return item would be true.
+  // Music Browser: |result| is null when the item was deleted meanwhile.
   RecoverLocalDataForItem(string id, bool update_media_src_before_recovery)
-      => (PlaylistItem result);
+      => (PlaylistItem? result);
 
   // Removes media files for a item stored in local directory.
   RemoveLocalDataForItem(string id);

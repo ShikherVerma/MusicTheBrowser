@@ -304,14 +304,21 @@ void PlaylistService::ReorderItemFromPlaylist(
 
     auto target_playlist = ConvertValueToPlaylist(
         *playlist_value, prefs_->GetDict(kPlaylistItemsPref));
-    DCHECK_GT(target_playlist->items.size(), static_cast<size_t>(position));
     auto it = std::ranges::find_if(
         target_playlist->items,
         [&item_id](const auto& item) { return item->id == item_id; });
-    DCHECK(it != target_playlist->items.end());
+    // Music Browser: the list can have changed since the screen asked. Always
+    // answer: dropping the callback closes the pipe to the app.
+    if (position < 0 ||
+        static_cast<size_t>(position) >= target_playlist->items.size() ||
+        it == target_playlist->items.end()) {
+      std::move(callback).Run(false);
+      return;
+    }
 
     auto old_position = std::distance(target_playlist->items.begin(), it);
     if (old_position == position) {
+      std::move(callback).Run(true);
       return;
     }
 
@@ -846,7 +853,10 @@ void PlaylistService::SanitizeImage(
 
 void PlaylistService::OnThumbnailDownloaded(const std::string& id,
                                             const base::FilePath& path) {
-  DCHECK(IsValidPlaylistItem(id));
+  // Music Browser: the song can have been deleted meanwhile.
+  if (!IsValidPlaylistItem(id)) {
+    return;
+  }
 
   if (path.empty()) {
     VLOG(2) << __func__ << ": thumbnail fetching failed for " << id;
@@ -976,6 +986,14 @@ void PlaylistService::RecoverLocalDataForItem(
         }
 
         DCHECK(old_item);
+        // Music Browser: the song was deleted while its page was looked up.
+        if (!service->HasPlaylistItem(old_item->id)) {
+          if (callback) {
+            std::move(callback).Run({});
+          }
+          return;
+        }
+
         if (found_items.empty()) {
           // In this case, just try recovering with existing data.
           service->RecoverLocalDataForItemImpl(
@@ -1155,6 +1173,9 @@ void PlaylistService::OnMediaFileDownloadFinished(
   DCHECK(item);
   if (!IsValidPlaylistItem(item->id)) {
     // As this callback is async, the item could have been removed.
+    if (callback) {
+      std::move(callback).Run({});
+    }
     return;
   }
 
