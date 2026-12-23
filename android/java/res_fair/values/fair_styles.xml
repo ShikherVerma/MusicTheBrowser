@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music Browser: our sheets go on behind the system's bar; what is in them ends above it. -->
 <resources>
+    <!-- Chromium's menu, in the colour of ours. -->
+    <macro name="menu_bg_color">@color/fair_raised</macro>
     <style name="FairSheetTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="enableEdgeToEdge">true</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>

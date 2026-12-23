@@ -3,6 +3,7 @@ package org.chromium.chrome.browser.playlist;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -23,11 +24,13 @@ import org.chromium.base.Callback;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.NullableObservableSupplier;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.browser_controls.BottomControlsLayer;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerScrollBehavior;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerType;
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker.LayerVisibility;
+import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider.ControlsPosition;
 import org.chromium.chrome.browser.browser_controls.BrowserControlsStateProvider;
 import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.playlist.FairPageStatus.Reason;
@@ -205,6 +208,13 @@ public final class FairBrowseController
         }
 
         @Override
+        public void onBackgroundColorChanged(Tab tab, int color) {
+            if (mActivity instanceof BraveActivity) {
+                ((BraveActivity) mActivity).updateFairStatusBar();
+            }
+        }
+
+        @Override
         public void onPageLoadFinished(Tab tab, GURL address) {
             FairPages.onPageLoaded(tab);
         }
@@ -225,6 +235,21 @@ public final class FairBrowseController
 
     private void describePage(Tab tab) {
         mPageSong.describePage(tab.getTitle(), tab.getUrl().getHost());
+    }
+
+    /**
+     * What the system's bar over a page shows: the site's own colour, else the page's. 0 where that
+     * isn't a page: Home, typing, or a bar of ours on top.
+     */
+    public int colorAbovePage(Tab tab) {
+        if (tab.isNativePage()
+                || mAddressFocus.get()
+                || mControls.getControlsPosition() == ControlsPosition.TOP) {
+            return 0;
+        }
+        int color = tab.getThemeColor();
+        if (Color.alpha(color) == 0) color = tab.getBackgroundColor();
+        return Color.alpha(color) == 0 ? 0 : color | 0xff000000;
     }
 
     @Override

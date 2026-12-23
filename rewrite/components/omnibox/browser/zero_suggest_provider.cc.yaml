@@ -1,0 +1,8 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: an empty field asks the web for nothing: no trending news, and no page's address sent.
+    regex:
+      re_pattern: 'return std::make_pair\(result_type, eligibility\);'
+      replace: 'return std::make_pair(result_type, eligibility && !BUILDFLAG(IS_ANDROID));'

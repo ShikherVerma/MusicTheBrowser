@@ -26,6 +26,8 @@
     <color name="fair_system_disabled">#c6c6c6</color>
     <color name="toolbar_text_box_bg_color">@color/fair_chip</color>
     <color name="home_surface_background_color">@color/fair_paper</color>
+    <color name="location_bar_background_color_for_ntp">@color/fair_chip</color>
+    <color name="toolbar_background_color_for_ntp">@color/fair_paper</color>
     <color name="omnibox_suggestion_dropdown_bg">@color/fair_paper</color>
     <color name="fair_system_button">#0f62fe</color>
     <color name="fair_system_on_button">#ffffff</color>

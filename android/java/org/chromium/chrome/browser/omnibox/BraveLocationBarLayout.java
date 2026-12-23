@@ -7,9 +7,13 @@ package org.chromium.chrome.browser.omnibox;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageButton;
+import android.widget.TextView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.widget.ImageViewCompat;
@@ -48,6 +52,29 @@ public class BraveLocationBarLayout extends LocationBarLayout {
         tieTopAndBottomToParent(R.id.mic_button);
         tieTopAndBottomToParent(R.id.delete_button);
         tieTopAndBottomToParent(R.id.install_button);
+
+        TextView address = findViewById(R.id.url_bar);
+        address.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        placeFairAddress();
+                    }
+                });
+    }
+
+    /** Music Browser: a site's name stands in the middle; what is typed, and the hint, at the start. */
+    private void placeFairAddress() {
+        TextView address = findViewById(R.id.url_bar);
+        boolean isSite = mCanShowFairSign && address.length() > 0;
+        address.setGravity(
+                Gravity.CENTER_VERTICAL | (isSite ? Gravity.CENTER_HORIZONTAL : Gravity.START));
     }
 
     void tieTopAndBottomToParent(int id) {
@@ -73,6 +100,7 @@ public class BraveLocationBarLayout extends LocationBarLayout {
     void setCanShowFairSign(boolean canShow) {
         mCanShowFairSign = canShow;
         updateFairSign();
+        placeFairAddress();
     }
 
     /** While a song is being kept, the ring around the record says so. */

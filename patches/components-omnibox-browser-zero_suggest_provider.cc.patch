@@ -1,0 +1,13 @@
+diff --git a/components/omnibox/browser/zero_suggest_provider.cc b/components/omnibox/browser/zero_suggest_provider.cc
+index 2f227010443cb10c9f38515846f5b2c1e2b6a3fd..86ff33b13e92ee243531cdc9f7e0add500fc4872 100644
+--- a/components/omnibox/browser/zero_suggest_provider.cc
++++ b/components/omnibox/browser/zero_suggest_provider.cc
+@@ -523,7 +523,7 @@ ZeroSuggestProvider::GetResultTypeAndEligibility(
+       break;
+     }
+   }
+-  return std::make_pair(result_type, eligibility);
++  return std::make_pair(result_type, eligibility && !BUILDFLAG(IS_ANDROID));
+ }
+ 
+ void ZeroSuggestProvider::StartPrefetch(const AutocompleteInput& input) {

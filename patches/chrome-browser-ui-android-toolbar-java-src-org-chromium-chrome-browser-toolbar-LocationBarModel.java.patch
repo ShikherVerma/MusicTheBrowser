@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/LocationBarModel.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/LocationBarModel.java
+index 0ad8b82893b9e072dfdb9a5f15723a62882efbcf..d9986ba7bc204d012d17cf3b4a47232b71256c99 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/LocationBarModel.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/LocationBarModel.java
+@@ -544,6 +544,11 @@ public class LocationBarModel implements ToolbarDataProvider, LocationBarDataPro
+             return UrlBarData.forUrl(url);
+         }
+ 
++        if (UrlUtilities.isHttpOrHttps(url)) {
++            int start = displayText.indexOf("://");
++            displayText = displayText.substring(start < 0 ? 0 : start + 3).split("[/?#]", 2)[0];
++        }
++
+         return UrlBarData.forUrlAndText(
+                 url,
+                 getOrCreateUrlBarDataStyledDisplayText(url, displayText, isOfflinePage),

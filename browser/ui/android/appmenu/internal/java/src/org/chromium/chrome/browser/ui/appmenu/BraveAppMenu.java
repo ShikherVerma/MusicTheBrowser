@@ -21,8 +21,10 @@ import org.chromium.ui.hierarchicalmenu.HierarchicalMenuController;
 @NullMarked
 public class BraveAppMenu extends BraveAppMenuDummySuper {
     private static final int BOTTOM_MENU_VERTICAL_OFFSET_DP = 44;
+    private static final int GAP_DP = 8;
     private static int sMenuHeight;
     private static int sNegativeVerticalOffsetNotTopAnchored;
+    private static int sGap;
 
     BraveAppMenu(
             AppMenuVisibilityDelegate visibilityDelegate,
@@ -33,6 +35,7 @@ public class BraveAppMenu extends BraveAppMenuDummySuper {
         final float scale = res.getDisplayMetrics().density;
         sNegativeVerticalOffsetNotTopAnchored =
                 (int) (BOTTOM_MENU_VERTICAL_OFFSET_DP * scale + 0.5f);
+        sGap = (int) (GAP_DP * scale);
     }
 
     public static Class getAppMenuVisibilityDelegateClass() {
@@ -67,6 +70,11 @@ public class BraveAppMenu extends BraveAppMenuDummySuper {
                         popupHeight,
                         viewLayoutDirection,
                         positionBelowAnchor);
+        // Music Browser: from the bar at the bottom it stands on that bar, not over it.
+        if (tempLocation[1] > appRect.centerY()) {
+            position[1] = tempLocation[1] - popupHeight + padding.bottom - sGap;
+            return position;
+        }
         if (isMenuFromBottom()) {
             anchorView.getLocationOnScreen(tempLocation);
             int anchorViewLocationOnScreenY = tempLocation[1];

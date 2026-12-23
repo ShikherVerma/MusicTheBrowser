@@ -114,32 +114,10 @@ public class BraveStatusBarColorControllerUnitTest {
     }
 
     @Test
-    @Config(sdk = Build.VERSION_CODES.S)
-    public void testBackgroundColorForNtp_dynamicColorsUserDisabled_returnsWhite() {
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED, false);
-        BraveStatusBarColorController controller = newController();
-        assertEquals(Color.WHITE, controller.getBackgroundColorForNtpForTesting());
-    }
-
-    @Test
-    @Config(sdk = Build.VERSION_CODES.S)
-    public void testBackgroundColorForNtp_dynamicColorsUserEnabled_returnsUpstreamDefault() {
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED, true);
-        BraveStatusBarColorController controller = newController();
+    public void testBackgroundColorForNtp_isPaper() {
         assertEquals(
-                TEST_UPSTREAM_NTP_BACKGROUND_COLOR,
-                controller.getBackgroundColorForNtpForTesting());
-    }
-
-    @Test
-    @Config(sdk = Build.VERSION_CODES.R)
-    public void testBackgroundColorForNtp_dynamicColorsUserEnabledBelowAndroidS_returnsWhite() {
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(BravePreferenceKeys.BRAVE_ANDROID_DYNAMIC_COLORS_ENABLED, true);
-        BraveStatusBarColorController controller = newController();
-        assertEquals(Color.WHITE, controller.getBackgroundColorForNtpForTesting());
+                mActivity.getColor(R.color.fair_paper),
+                newController().getBackgroundColorForNtpForTesting());
     }
 
     // The NTP toolbar takes the bottom bar's color, and the status bar must match it.

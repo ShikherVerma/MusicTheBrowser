@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/status/StatusMediator.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/status/StatusMediator.java
+index 3ef6e47b13053beb23b8d14bb8463677bd774824..8726c1cb0f4cf9eef26ef61e7f37d538b2b7b716 100644
+--- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/status/StatusMediator.java
++++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/status/StatusMediator.java
+@@ -844,7 +844,7 @@ public class StatusMediator
+             return true;
+         }
+ 
+-        return (isNtpVisible() || isIncognitoNtpVisible()) && mProfileSupplier.get() != null;
++        return false;
+     }
+ 
+     private @Nullable NavigationEntry getPendingEntry() {

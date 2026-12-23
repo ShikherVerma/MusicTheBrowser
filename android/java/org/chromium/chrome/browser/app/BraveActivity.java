@@ -1773,6 +1773,23 @@ public abstract class BraveActivity extends ChromeActivity
         mNewTabPageManager = manager;
     }
 
+    private boolean isFairAddressAboveKeyboard() {
+        return fairBrowse() != null;
+    }
+
+    /** Music Browser: the system's bar on top goes on with the page, as the picture shows it. */
+    @Override
+    public int getBaseStatusBarColor(@Nullable Tab tab) {
+        FairBrowseController browse = fairBrowse();
+        int color = browse == null || tab == null ? 0 : browse.colorAbovePage(tab);
+        return color == 0 ? super.getBaseStatusBarColor(tab) : color;
+    }
+
+    /** Music Browser: the page's colour is another one now. */
+    public void updateFairStatusBar() {
+        mRootUiCoordinator.getStatusBarColorController().updateStatusBarColor();
+    }
+
     private @Nullable FairBrowseController fairBrowse() {
         return getToolbarManager() instanceof BraveToolbarManager
                 ? ((BraveToolbarManager) getToolbarManager()).getFairBrowse()
@@ -3049,6 +3066,8 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     public void showQuickActionSearchEnginesView(int keypadHeight) {
+        // Music Browser: the address field stands there while typing.
+        if (isFairAddressAboveKeyboard()) return;
         if (mQuickSearchEnginesView != null
                 || !QuickSearchEnginesUtil.getQuickSearchEnginesFeature()) {
             return;

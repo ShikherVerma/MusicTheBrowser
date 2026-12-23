@@ -1,0 +1,8 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: the field on Home has no search engine's logo; while typing it does.
+    regex:
+      re_pattern: 'return \(isNtpVisible\(\) \|\| isIncognitoNtpVisible\(\)\) && mProfileSupplier\.get\(\) != null;'
+      replace: 'return false;'

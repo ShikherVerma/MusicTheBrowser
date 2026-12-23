@@ -1,0 +1,14 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: the field names the site alone. Its whole address is there to edit.
+    regex:
+      re_pattern: '(            return UrlBarData\.forUrl\(url\);\n        \}\n)(\n        return UrlBarData\.forUrlAndText\(\n                url,\n                getOrCreateUrlBarDataStyledDisplayText)'
+      replace: |-
+        \1
+                if (UrlUtilities.isHttpOrHttps(url)) {
+                    int start = displayText.indexOf("://");
+                    displayText = displayText.substring(start < 0 ? 0 : start + 3).split("[/?#]", 2)[0];
+                }
+        \2

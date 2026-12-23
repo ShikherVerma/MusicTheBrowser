@@ -1087,7 +1087,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                                 id,
                                 title,
                                 /* iconResId= */ 0,
-                                isMenuIconAtStart())));
+                                /* isMenuIconAtStart= */ false)));
     }
 
     private void populateBravePageModeMenu(MVCListAdapter.ModelList modelList) {
