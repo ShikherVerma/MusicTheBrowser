@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Site onu koruyor. Burada çalmaya devam eder.</string>
     <string name="fair_toast_limit">Ücretsiz şarkılar bitti</string>
     <string name="fair_toast_limit_sub">Bu, burada çalmaya devam eder</string>
-    <string name="fair_toast_not_kept">Bu sayfada saklanmadı</string>
+    <string name="fair_toast_not_kept">Bu sayfadan saklanmadı</string>
     <string name="fair_toast_not_kept_sub">Burada çalmaya devam eder</string>
     <string name="fair_toast_unlock">Kilidi aç</string>
     <string name="fair_toast_failed">Bu şarkı saklanamadı</string>
@@ -149,7 +149,7 @@
     <string name="fair_player_speed">Çalma hızı</string>
     <string name="fair_player_open_page">Sayfayı aç</string>
     <string name="fair_player_share">Paylaş</string>
-    <string name="fair_player_playing_from">Çalındığı liste</string>
+    <string name="fair_player_playing_from">Çalan liste</string>
     <string name="fair_player_position">%1$s / %2$s</string>
     <string name="fair_unlock_title">Çaldığın her şarkıyı sakla</string>
     <string name="fair_unlock_count">%2$s ücretsiz şarkının %1$s tanesi saklandı</string>

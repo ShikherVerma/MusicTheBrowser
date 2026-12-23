@@ -65,5 +65,10 @@
   "fair_tagline_fairmileage": "تسجيل الرحلات تلقائيًا للضرائب والمصاريف.",
   "fair_tagline_fairwidgets": "أدوات للصور والعدّ التنازلي والساعة على الشاشة الرئيسية.",
   "fair_tagline_fairpermittest": "التدرّب على اختبار تصريح القيادة لدى DMV في كل ولاية أمريكية.",
-  "fair_tagline_fairforbidden": "وصف الكلمة من دون قول الكلمات الممنوعة."
+  "fair_tagline_fairforbidden": "وصف الكلمة من دون قول الكلمات الممنوعة.",
+  "fair_toast_drm": "لا يمكن حفظ هذه الأغنية",
+  "fair_toast_limit_sub": "هذه الأغنية لا تزال تعمل هنا",
+  "fair_toast_not_kept": "لم تُحفظ من هذه الصفحة",
+  "fair_unlock_title": "احفظ كل أغنية تشغّلها",
+  "fair_unlock_body": "افتح القفل مرة واحدة لتُحفظ كل أغنية تشغّلها من الآن."
 }

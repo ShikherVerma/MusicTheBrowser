@@ -112,7 +112,7 @@
     <string name="fair_music_songs_other">%1$s lagu</string>
     <string name="fair_music_free_left">baki %1$s percuma</string>
     <string name="fair_music_unlock">Buka kunci</string>
-    <string name="fair_music_still_keeping">%1$s masih disimpan…</string>
+    <string name="fair_music_still_keeping">%1$s sedang disimpan…</string>
     <string name="fair_music_need_internet">%1$s perlukan internet</string>
     <string name="fair_music_shuffle">Rawak</string>
     <string name="fair_music_play_all">Main semua</string>

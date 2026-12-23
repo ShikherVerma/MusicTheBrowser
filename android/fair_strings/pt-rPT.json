@@ -62,5 +62,7 @@
   "fair_tagline_fairmileage": "Registe as suas deslocações automaticamente para impostos e despesas.",
   "fair_tagline_fairwidgets": "Widgets de fotos, contagem decrescente e relógio para o ecrã principal.",
   "fair_tagline_fairpermittest": "Pratique para o exame de código do DMV em qualquer estado dos EUA.",
-  "fair_tagline_fairforbidden": "Descreva a palavra sem dizer as proibidas."
+  "fair_tagline_fairforbidden": "Descreva a palavra sem dizer as proibidas.",
+  "fair_toast_not_kept": "Não guardada desta página",
+  "fair_music_free_left": "ainda %1$s grátis"
 }

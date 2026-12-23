@@ -79,7 +79,7 @@
     <string name="fair_toast_drm_sub">O site a protege. Ela continua tocando aqui.</string>
     <string name="fair_toast_limit">Músicas grátis esgotadas</string>
     <string name="fair_toast_limit_sub">Esta continua tocando aqui</string>
-    <string name="fair_toast_not_kept">Não guardada nesta página</string>
+    <string name="fair_toast_not_kept">Não guardada desta página</string>
     <string name="fair_toast_not_kept_sub">Continua tocando aqui</string>
     <string name="fair_toast_unlock">Desbloquear</string>
     <string name="fair_toast_failed">Não foi possível guardar esta música</string>
@@ -88,7 +88,7 @@
     <string name="fair_mode_browse">Navegar</string>
     <string name="fair_mode_music">Música</string>
     <string name="fair_mode_music_badge_a11y">Novas músicas guardadas</string>
-    <string name="fair_settings_title">Ajustes</string>
+    <string name="fair_settings_title">Configurações</string>
     <string name="fair_settings_kept">Músicas guardadas</string>
     <string name="fair_settings_kept_free">%1$s de %2$s grátis</string>
     <string name="fair_settings_kept_unlimited">%1$s · ilimitadas</string>
@@ -112,7 +112,7 @@
     <string name="fair_common_close">Fechar</string>
     <string name="fair_music_songs_one">1 música</string>
     <string name="fair_music_songs_other">%1$s músicas</string>
-    <string name="fair_music_free_left">restam %1$s grátis</string>
+    <string name="fair_music_free_left">ainda %1$s grátis</string>
     <string name="fair_music_unlock">Desbloquear</string>
     <string name="fair_music_still_keeping">%1$s em andamento…</string>
     <string name="fair_music_need_internet">Precisa de internet: %1$s</string>

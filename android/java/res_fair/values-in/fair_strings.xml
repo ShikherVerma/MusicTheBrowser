@@ -21,7 +21,7 @@
     <string name="fair_speed_value">%1$s×</string>
     <string name="fair_song_row">%1$s, %2$s</string>
     <string name="fair_song_playing">%1$s, sedang diputar</string>
-    <string name="fair_search_music">Cari di musik Anda</string>
+    <string name="fair_search_music">Cari di musik kamu</string>
     <string name="fair_search_nothing">Lagu tidak ditemukan</string>
     <string name="fair_edit">Edit</string>
     <string name="fair_select">Pilih %1$s</string>
@@ -39,9 +39,9 @@
     <plurals name="fair_delete_songs">
         <item quantity="other">Hapus %1$s lagu?</item>
     </plurals>
-    <string name="fair_delete_body">Lagu juga hilang dari playlist Anda.</string>
-    <string name="fair_delete_body_one">Lagu juga hilang dari playlist Anda.</string>
-    <string name="fair_tagline_fairremote">Kendalikan smart TV Anda lewat Wi-Fi.</string>
+    <string name="fair_delete_body">Lagunya juga hilang dari playlist kamu.</string>
+    <string name="fair_delete_body_one">Lagunya juga hilang dari playlist kamu.</string>
+    <string name="fair_tagline_fairremote">Kendalikan smart TV kamu lewat Wi-Fi.</string>
     <string name="fair_tagline_fairalarm">Jam alarm dengan misi bangun tidur.</string>
     <string name="fair_tagline_fairtimer">Timer interval untuk olahraga.</string>
     <string name="fair_tagline_fairscanner">Pindai dokumen kertas jadi PDF yang rapi.</string>
@@ -112,7 +112,7 @@
     <string name="fair_music_songs_other">%1$s lagu</string>
     <string name="fair_music_free_left">sisa %1$s gratis</string>
     <string name="fair_music_unlock">Buka kunci</string>
-    <string name="fair_music_still_keeping">%1$s masih disimpan…</string>
+    <string name="fair_music_still_keeping">%1$s sedang disimpan…</string>
     <string name="fair_music_need_internet">%1$s perlu internet</string>
     <string name="fair_music_shuffle">Acak</string>
     <string name="fair_music_play_all">Putar semua</string>
@@ -133,7 +133,7 @@
     <string name="fair_music_kept_lately">Baru tersimpan</string>
     <string name="fair_music_see_all">Lihat semua</string>
     <string name="fair_music_mixes">Mix</string>
-    <string name="fair_music_mixes_note">Dari yang Anda simpan</string>
+    <string name="fair_music_mixes_note">Dari yang kamu simpan</string>
     <string name="fair_music_mix_after_dark">Tersimpan malam hari</string>
     <string name="fair_music_mix_this_week">Minggu ini</string>
     <string name="fair_music_playlists">Playlist</string>

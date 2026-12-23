@@ -124,7 +124,9 @@ public final class FairUnlockSheet {
                                 ? activity.getString(
                                         R.string.fair_unlock_reassure_no_title, count)
                                 : activity.getString(
-                                        R.string.fair_unlock_reassure, count, refused));
+                                        R.string.fair_unlock_reassure,
+                                        count,
+                                        FairStyle.nameInSentence(refused)));
                 column.addView(calm, FairStyle.below(activity, 9));
             }
             column.addView(

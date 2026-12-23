@@ -34,7 +34,7 @@
     <string name="fair_rename_playlist">プレイリスト名を変更</string>
     <string name="fair_remove_from_playlist">プレイリストから外す</string>
     <string name="fair_delete_playlist">プレイリストを削除</string>
-    <string name="fair_delete_playlist_body">曲は音楽に残ります。</string>
+    <string name="fair_delete_playlist_body">曲は「音楽」に残ります。</string>
     <string name="fair_delete_song">「%1$s」を削除しますか？</string>
     <plurals name="fair_delete_songs">
         <item quantity="other">%1$s曲を削除しますか？</item>
@@ -54,7 +54,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">曲名やアーティストを検索</string>
     <string name="fair_home_overline">Fair Music Browser</string>
     <string name="fair_home_title">再生する曲を探す</string>
-    <string name="fair_home_body">再生した曲はすべて音楽に保存され、オフラインでも再生できます。</string>
+    <string name="fair_home_body">再生した曲はすべて「音楽」に保存され、オフラインでも再生できます。</string>
     <string name="fair_home_start_first_run">または、ここから</string>
     <string name="fair_home_start_returning">ここから始める</string>
     <string name="fair_home_tile_piano">ピアノ</string>
@@ -69,10 +69,10 @@
     <string name="fair_home_hint">結果を開いて再生ボタンを押してください</string>
     <string name="fair_home_kept">最近保存した曲</string>
     <string name="fair_home_all_music">すべての音楽</string>
-    <string name="fair_home_illustration_a11y">曲を再生しているWebページと、音楽に保存されたその曲</string>
+    <string name="fair_home_illustration_a11y">曲を再生しているWebページと、「音楽」に保存されたその曲</string>
     <string name="fair_address_kept">保存済み</string>
     <string name="fair_address_not_kept">未保存</string>
-    <string name="fair_toast_kept">音楽に保存しました</string>
+    <string name="fair_toast_kept">「音楽」に保存しました</string>
     <string name="fair_toast_drm">この曲は保存できません</string>
     <string name="fair_toast_drm_sub">サイトが保護しています。ここでは引き続き再生できます。</string>
     <string name="fair_toast_limit">無料の曲を使い切りました</string>

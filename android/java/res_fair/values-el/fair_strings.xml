@@ -47,14 +47,14 @@
     <string name="fair_tagline_fairtimer">Χρονόμετρο για διαλειμματική προπόνηση.</string>
     <string name="fair_tagline_fairscanner">Σκανάρισε έντυπα έγγραφα σε καθαρά PDF.</string>
     <string name="fair_tagline_fairinvoice">Φτιάξε προσφορές και τιμολόγια και στείλ’ τα ως PDF.</string>
-    <string name="fair_tagline_fairwidgets">Widget φωτογραφιών, αντίστροφης μέτρησης και ρολογιού για την οθόνη Αφετηρίας.</string>
+    <string name="fair_tagline_fairwidgets">Widget φωτογραφιών, αντίστροφης μέτρησης και ρολογιού για την αρχική οθόνη.</string>
     <string name="fair_tagline_fairpermittest">Προετοιμάσου για το θεωρητικό τεστ άδειας του DMV σε κάθε πολιτεία των ΗΠΑ.</string>
     <string name="fair_tagline_fairmileage">Κατέγραψε αυτόματα τις διαδρομές σου για φόρους και έξοδα.</string>
     <string name="fair_tagline_fairforbidden">Περίγραψε τη λέξη χωρίς να πεις τις απαγορευμένες.</string>
     <string name="omnibox_empty_hint">Αναζήτηση τραγουδιού ή καλλιτέχνη</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Αναζήτηση τραγουδιού ή καλλιτέχνη</string>
     <string name="fair_home_overline">Fair Music Browser</string>
-    <string name="fair_home_title">Βρες ένα τραγούδι να παίξεις</string>
+    <string name="fair_home_title">Βρες ένα τραγούδι να ακούσεις</string>
     <string name="fair_home_body">Ό,τι παίζεις φυλάγεται στη Μουσική, έτοιμο να παίξει εκτός σύνδεσης.</string>
     <string name="fair_home_start_first_run">Ή ξεκίνα με</string>
     <string name="fair_home_start_returning">Ξεκίνα με</string>
@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Ο ιστότοπος το προστατεύει. Εδώ παίζει κανονικά.</string>
     <string name="fair_toast_limit">Τα δωρεάν τραγούδια τελείωσαν</string>
     <string name="fair_toast_limit_sub">Αυτό εδώ παίζει κανονικά</string>
-    <string name="fair_toast_not_kept">Δεν φυλάχτηκε σε αυτή τη σελίδα</string>
+    <string name="fair_toast_not_kept">Δεν φυλάχτηκε από αυτή τη σελίδα</string>
     <string name="fair_toast_not_kept_sub">Εδώ παίζει κανονικά</string>
     <string name="fair_toast_unlock">Ξεκλείδωμα</string>
     <string name="fair_toast_failed">Το τραγούδι δεν φυλάχτηκε</string>

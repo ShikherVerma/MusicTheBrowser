@@ -61,5 +61,12 @@
   "fair_tagline_fairmileage": "Kirjaa ajosi automaattisesti verotusta ja kulukorvauksia varten.",
   "fair_tagline_fairwidgets": "Kuva-, lähtölaskenta- ja kellowidgetit kotinäytölle.",
   "fair_tagline_fairpermittest": "Harjoittele DMV:n teoriakokeeseen missä tahansa Yhdysvaltain osavaltiossa.",
-  "fair_tagline_fairforbidden": "Selitä sana sanomatta kiellettyjä sanoja."
+  "fair_tagline_fairforbidden": "Selitä sana sanomatta kiellettyjä sanoja.",
+  "fair_home_body": "Kaikki, mitä soitat, säilyy Musiikissa ja soi myös ilman verkkoa.",
+  "fair_home_illustration_a11y": "Verkkosivu soittaa kappaletta, ja kappale on säilytetty Musiikissa",
+  "fair_toast_kept": "Säilytetty Musiikissa",
+  "fair_toast_not_kept": "Tältä sivulta ei säilytetty",
+  "fair_settings_more_fair": "Lisää Fair-sovelluksia",
+  "fair_settings_see_all": "Näytä kaikki Fair-sovellukset",
+  "fair_music_how_2": "Se säilyy täällä automaattisesti"
 }

@@ -63,7 +63,7 @@
     <string name="fair_home_tile_lofi">लो-फ़ाई</string>
     <string name="fair_home_tile_classical_guitar">क्लासिकल गिटार</string>
     <string name="fair_home_tile_film_scores">फ़िल्म संगीत</string>
-    <string name="fair_home_tile_choir">कोरस</string>
+    <string name="fair_home_tile_choir">क्वायर</string>
     <string name="fair_home_tile_query">%1$s संगीत</string>
     <string name="fair_home_tile_a11y_hint">वेब पर खोजता है</string>
     <string name="fair_home_sample">एक मुफ़्त नमूना गाना चलाएं</string>
@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">साइट इसे सुरक्षित रखती है। यहां यह चलता रहेगा।</string>
     <string name="fair_toast_limit">मुफ़्त गाने खत्म हो गए</string>
     <string name="fair_toast_limit_sub">यह यहां चलता रहेगा</string>
-    <string name="fair_toast_not_kept">इस पेज पर सहेजा नहीं गया</string>
+    <string name="fair_toast_not_kept">इस पेज से सहेजा नहीं गया</string>
     <string name="fair_toast_not_kept_sub">यह यहां चलता रहेगा</string>
     <string name="fair_toast_unlock">अनलॉक करें</string>
     <string name="fair_toast_failed">यह गाना सहेजा नहीं जा सका</string>
@@ -100,7 +100,7 @@
     <string name="fair_settings_language">भाषा</string>
     <string name="fair_settings_language_default">फ़ोन की भाषा</string>
     <string name="fair_settings_clear_history">वेब इतिहास साफ़ करें</string>
-    <string name="fair_settings_more_fair">और Fair ऐप्स</string>
+    <string name="fair_settings_more_fair">अन्य Fair ऐप्स</string>
     <string name="fair_settings_see_all">सभी Fair ऐप्स देखें</string>
     <string name="fair_settings_about">जानकारी</string>
     <string name="fair_settings_privacy">निजता नीति</string>
@@ -145,13 +145,13 @@
     <string name="fair_player_close">प्लेयर बंद करें</string>
     <string name="fair_player_paused">रुका हुआ</string>
     <string name="fair_player_sleep">स्लीप टाइमर</string>
-    <string name="fair_player_up_next">आगे</string>
+    <string name="fair_player_up_next">इसके बाद</string>
     <string name="fair_player_speed">प्लेबैक स्पीड</string>
     <string name="fair_player_open_page">पेज खोलें</string>
     <string name="fair_player_share">शेयर करें</string>
     <string name="fair_player_playing_from">यहां से चल रहा है</string>
     <string name="fair_player_position">%2$s में से %1$s</string>
-    <string name="fair_unlock_title">हर चलाया गया गाना सहेजें</string>
+    <string name="fair_unlock_title">अपना चलाया हर गाना सहेजें</string>
     <string name="fair_unlock_count">%2$s में से %1$s मुफ़्त गाने सहेजे गए</string>
     <string name="fair_unlock_not_kept">सहेजा नहीं गया</string>
     <string name="fair_unlock_reassure">आपके %1$s गाने बने रहेंगे और ऑफ़लाइन चलेंगे। %2$s यहां अब भी चलेगा, बस सहेजा नहीं जाएगा।</string>

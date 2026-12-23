@@ -56,7 +56,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Caută o melodie sau un artist</string>
     <string name="fair_home_overline">Fair Music Browser</string>
     <string name="fair_home_title">Găsește o melodie de ascultat</string>
-    <string name="fair_home_body">Tot ce asculți e păstrat în Muzică, gata să se audă și offline.</string>
+    <string name="fair_home_body">Tot ce asculți e păstrat în Muzică și merge și offline.</string>
     <string name="fair_home_start_first_run">Sau începe cu</string>
     <string name="fair_home_start_returning">Începe cu</string>
     <string name="fair_home_tile_piano">Pian</string>
@@ -79,7 +79,7 @@
     <string name="fair_toast_drm_sub">Site-ul o protejează. Aici se aude în continuare.</string>
     <string name="fair_toast_limit">Melodiile gratuite s-au terminat</string>
     <string name="fair_toast_limit_sub">Aceasta se aude aici în continuare</string>
-    <string name="fair_toast_not_kept">Nepăstrată pe această pagină</string>
+    <string name="fair_toast_not_kept">Nepăstrată de pe această pagină</string>
     <string name="fair_toast_not_kept_sub">Aici se aude în continuare</string>
     <string name="fair_toast_unlock">Deblochează</string>
     <string name="fair_toast_failed">Melodia nu a putut fi păstrată</string>
@@ -88,7 +88,7 @@
     <string name="fair_mode_browse">Navigare</string>
     <string name="fair_mode_music">Muzică</string>
     <string name="fair_mode_music_badge_a11y">Melodii noi păstrate</string>
-    <string name="fair_settings_title">Configurări</string>
+    <string name="fair_settings_title">Setări</string>
     <string name="fair_settings_kept">Melodii păstrate</string>
     <string name="fair_settings_kept_free">%1$s din %2$s gratuite</string>
     <string name="fair_settings_kept_unlimited">%1$s · nelimitat</string>
@@ -116,13 +116,13 @@
     <string name="fair_music_unlock">Deblochează</string>
     <string name="fair_music_still_keeping">Încă în curs: %1$s…</string>
     <string name="fair_music_need_internet">Necesită internet: %1$s</string>
-    <string name="fair_music_shuffle">Amestecă</string>
+    <string name="fair_music_shuffle">Aleatoriu</string>
     <string name="fair_music_play_all">Redă tot</string>
     <string name="fair_music_offline">Ești offline. Melodiile păstrate se aud în continuare.</string>
     <string name="fair_music_first_title">Prima ta melodie e păstrată</string>
     <string name="fair_music_first_body">Se aude aici chiar și în modul Avion.</string>
     <string name="fair_music_unlocked">Deblocat. De acum, fiecare melodie pe care o asculți e păstrată.</string>
-    <string name="fair_music_more">Mai mult</string>
+    <string name="fair_music_more">Mai multe</string>
     <string name="fair_music_empty_title">Încă nicio melodie</string>
     <string name="fair_music_empty_body">Ascultă o melodie pe orice site și ajunge aici.</string>
     <string name="fair_music_empty_find">Găsește muzică</string>
@@ -150,7 +150,7 @@
     <string name="fair_player_speed">Viteză</string>
     <string name="fair_player_open_page">Deschide pagina</string>
     <string name="fair_player_share">Partajează</string>
-    <string name="fair_player_playing_from">Se redă din</string>
+    <string name="fair_player_playing_from">Din lista</string>
     <string name="fair_player_position">%1$s din %2$s</string>
     <string name="fair_unlock_title">Păstrează fiecare melodie pe care o asculți</string>
     <string name="fair_unlock_count">Melodii gratuite păstrate: %1$s din %2$s</string>

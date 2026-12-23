@@ -52,7 +52,7 @@
   "fair_music_mix_this_week": "Săptămâna aceasta",
   "fair_music_playlists": "Playlisturi",
   "fair_music_all_songs": "Toate melodiile",
-  "fair_player_playing_from": "Se redă din",
+  "fair_player_playing_from": "Din lista",
   "fair_music_kept_lately": "Păstrate recent",
   "fair_tagline_fairremote": "Controlează televizorul smart prin Wi-Fi.",
   "fair_tagline_fairalarm": "Un ceas deșteptător cu misiuni de trezire.",
@@ -62,5 +62,10 @@
   "fair_tagline_fairmileage": "Înregistrează automat drumurile pentru taxe și cheltuieli.",
   "fair_tagline_fairwidgets": "Widgeturi cu poze, numărătoare inversă și ceas pentru ecranul principal.",
   "fair_tagline_fairpermittest": "Exersează pentru testul teoretic DMV în orice stat din SUA.",
-  "fair_tagline_fairforbidden": "Descrie cuvântul fără să spui cuvintele interzise."
+  "fair_tagline_fairforbidden": "Descrie cuvântul fără să spui cuvintele interzise.",
+  "fair_home_body": "Tot ce asculți e păstrat în Muzică și merge și offline.",
+  "fair_toast_not_kept": "Nepăstrată de pe această pagină",
+  "fair_settings_title": "Setări",
+  "fair_music_shuffle": "Aleatoriu",
+  "fair_music_more": "Mai multe"
 }

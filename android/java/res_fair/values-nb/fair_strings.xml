@@ -47,7 +47,7 @@
     <string name="fair_tagline_fairtimer">En intervalltimer for trening.</string>
     <string name="fair_tagline_fairscanner">Skann papirdokumenter til rene PDF-er.</string>
     <string name="fair_tagline_fairinvoice">Lag tilbud og fakturaer og send dem som PDF.</string>
-    <string name="fair_tagline_fairwidgets">Foto-, nedtellings- og klokkewidgeter til Hjem-skjermen.</string>
+    <string name="fair_tagline_fairwidgets">Foto-, nedtellings- og klokkewidgeter til startskjermen.</string>
     <string name="fair_tagline_fairpermittest">Øv til teoriprøven hos DMV i alle amerikanske delstater.</string>
     <string name="fair_tagline_fairmileage">Loggfør turene dine automatisk for skatt og utgifter.</string>
     <string name="fair_tagline_fairforbidden">Forklar ordet uten å si de forbudte.</string>
@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Siden beskytter den. Den spilles fortsatt her.</string>
     <string name="fair_toast_limit">Gratis sanger brukt opp</string>
     <string name="fair_toast_limit_sub">Denne spilles fortsatt her</string>
-    <string name="fair_toast_not_kept">Ikke lagret på denne siden</string>
+    <string name="fair_toast_not_kept">Ikke lagret fra denne siden</string>
     <string name="fair_toast_not_kept_sub">Den spilles fortsatt her</string>
     <string name="fair_toast_unlock">Lås opp</string>
     <string name="fair_toast_failed">Kunne ikke lagre denne sangen</string>

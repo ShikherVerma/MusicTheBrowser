@@ -76,11 +76,11 @@
     <string name="fair_address_not_kept">Non conservé</string>
     <string name="fair_toast_kept">Conservé dans Musique</string>
     <string name="fair_toast_drm">Impossible de conserver celui-ci</string>
-    <string name="fair_toast_drm_sub">Le site le protège. Il se lit toujours ici.</string>
+    <string name="fair_toast_drm_sub">Le site le protège. Vous pouvez toujours l’écouter ici.</string>
     <string name="fair_toast_limit">Morceaux gratuits épuisés</string>
-    <string name="fair_toast_limit_sub">Celui-ci se lit toujours ici</string>
-    <string name="fair_toast_not_kept">Non conservé sur cette page</string>
-    <string name="fair_toast_not_kept_sub">Il se lit toujours ici</string>
+    <string name="fair_toast_limit_sub">Vous pouvez toujours l’écouter ici</string>
+    <string name="fair_toast_not_kept">Non conservé depuis cette page</string>
+    <string name="fair_toast_not_kept_sub">Vous pouvez toujours l’écouter ici</string>
     <string name="fair_toast_unlock">Débloquer</string>
     <string name="fair_toast_failed">Impossible de conserver ce morceau</string>
     <string name="fair_toast_failed_sub">La connexion a été coupée</string>
@@ -88,7 +88,7 @@
     <string name="fair_mode_browse">Navigation</string>
     <string name="fair_mode_music">Musique</string>
     <string name="fair_mode_music_badge_a11y">Nouveaux morceaux conservés</string>
-    <string name="fair_settings_title">Réglages</string>
+    <string name="fair_settings_title">Paramètres</string>
     <string name="fair_settings_kept">Morceaux conservés</string>
     <string name="fair_settings_kept_free">%1$s sur %2$s gratuits</string>
     <string name="fair_settings_kept_unlimited">%1$s · illimité</string>
@@ -101,8 +101,8 @@
     <string name="fair_settings_language">Langue</string>
     <string name="fair_settings_language_default">Langue du téléphone</string>
     <string name="fair_settings_clear_history">Effacer l’historique web</string>
-    <string name="fair_settings_more_fair">Plus d’apps Fair</string>
-    <string name="fair_settings_see_all">Voir toutes les apps Fair</string>
+    <string name="fair_settings_more_fair">Autres applis Fair</string>
+    <string name="fair_settings_see_all">Voir toutes les applis Fair</string>
     <string name="fair_settings_about">À propos</string>
     <string name="fair_settings_privacy">Politique de confidentialité</string>
     <string name="fair_settings_licences">Licences open source</string>
@@ -112,15 +112,15 @@
     <string name="fair_common_close">Fermer</string>
     <string name="fair_music_songs_one">1 morceau</string>
     <string name="fair_music_songs_other">%1$s morceaux</string>
-    <string name="fair_music_free_left">encore %1$s gratuits</string>
+    <string name="fair_music_free_left">gratuits restants : %1$s</string>
     <string name="fair_music_unlock">Débloquer</string>
     <string name="fair_music_still_keeping">Encore %1$s en cours…</string>
     <string name="fair_music_need_internet">Internet requis : %1$s</string>
     <string name="fair_music_shuffle">Aléatoire</string>
     <string name="fair_music_play_all">Tout lire</string>
-    <string name="fair_music_offline">Vous êtes hors ligne. Les morceaux conservés restent lisibles.</string>
+    <string name="fair_music_offline">Vous êtes hors ligne. Les morceaux conservés s’écoutent toujours.</string>
     <string name="fair_music_first_title">Votre premier morceau est conservé</string>
-    <string name="fair_music_first_body">Il se lit ici, même en mode Avion.</string>
+    <string name="fair_music_first_body">Vous pouvez l’écouter ici, même en mode Avion.</string>
     <string name="fair_music_unlocked">Débloqué. Chaque morceau que vous écoutez est désormais conservé.</string>
     <string name="fair_music_more">Plus</string>
     <string name="fair_music_empty_title">Aucun morceau pour l’instant</string>
@@ -155,8 +155,8 @@
     <string name="fair_unlock_title">Conservez chaque morceau écouté</string>
     <string name="fair_unlock_count">%1$s sur %2$s morceaux gratuits conservés</string>
     <string name="fair_unlock_not_kept">Non conservé</string>
-    <string name="fair_unlock_reassure">Vos %1$s morceaux restent et se lisent hors ligne. %2$s se lit toujours ici, il n’est simplement pas conservé.</string>
-    <string name="fair_unlock_reassure_no_title">Vos %1$s morceaux restent et se lisent hors ligne. Ce morceau se lit toujours ici, il n’est simplement pas conservé.</string>
+    <string name="fair_unlock_reassure">Vos %1$s morceaux restent là et s’écoutent hors ligne. Vous pouvez toujours écouter %2$s ici, mais ce morceau n’est pas conservé.</string>
+    <string name="fair_unlock_reassure_no_title">Vos %1$s morceaux restent là et s’écoutent hors ligne. Vous pouvez toujours écouter ce morceau ici, mais il n’est pas conservé.</string>
     <string name="fair_unlock_body">Débloquez une fois pour conserver chaque morceau que vous écoutez à partir de maintenant.</string>
     <string name="fair_unlock_terms">Un seul paiement. Pas d’abonnement. Pas de compte.</string>
     <string name="fair_unlock_buying">Déblocage…</string>
@@ -165,7 +165,7 @@
     <string name="fair_unlock_no_store">Impossible de joindre Google Play. Réessayez plus tard.</string>
     <string name="fair_unlock_failed">L’achat n’a pas abouti. Vous n’avez pas été débité.</string>
     <string name="fair_unlock_nothing">Aucun achat trouvé pour ce compte Google.</string>
-    <string name="fair_unlock_pending">En attente d’approbation. Vos morceaux restent et se lisent.</string>
+    <string name="fair_unlock_pending">En attente d’approbation. Vos morceaux restent là et s’écoutent toujours.</string>
     <string name="fair_unlock_unverified">L’achat n’a pas pu être vérifié. Essayez « Restaurer l’achat ».</string>
     <string name="fair_unlock_restore_failed">Restauration impossible pour le moment. Réessayez plus tard.</string>
 </resources>

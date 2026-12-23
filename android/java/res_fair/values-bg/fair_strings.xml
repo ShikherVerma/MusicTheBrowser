@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Сайтът я защитава. Тук продължава да звучи.</string>
     <string name="fair_toast_limit">Безплатните песни свършиха</string>
     <string name="fair_toast_limit_sub">Тази продължава да звучи тук</string>
-    <string name="fair_toast_not_kept">На тази страница не е запазена</string>
+    <string name="fair_toast_not_kept">Не е запазена от тази страница</string>
     <string name="fair_toast_not_kept_sub">Тук продължава да звучи</string>
     <string name="fair_toast_unlock">Отключи</string>
     <string name="fair_toast_failed">Песента не можа да се запази</string>
@@ -149,7 +149,7 @@
     <string name="fair_player_speed">Скорост</string>
     <string name="fair_player_open_page">Отвори страницата</string>
     <string name="fair_player_share">Сподели</string>
-    <string name="fair_player_playing_from">Звучи от</string>
+    <string name="fair_player_playing_from">От списъка</string>
     <string name="fair_player_position">%1$s от %2$s</string>
     <string name="fair_unlock_title">Запазвайте всяка песен, която пуснете</string>
     <string name="fair_unlock_count">Запазени %1$s от %2$s безплатни песни</string>

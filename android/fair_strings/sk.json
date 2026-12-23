@@ -53,7 +53,7 @@
   "fair_music_mix_this_week": "Tento týždeň",
   "fair_music_playlists": "Playlisty",
   "fair_music_all_songs": "Všetky skladby",
-  "fair_player_playing_from": "Hrá z",
+  "fair_player_playing_from": "Zo zoznamu",
   "fair_music_kept_lately": "Nedávno uchované",
   "fair_tagline_fairremote": "Ovládajte smart televízor cez Wi-Fi.",
   "fair_tagline_fairalarm": "Budík s úlohami na prebudenie.",
@@ -63,5 +63,9 @@
   "fair_tagline_fairmileage": "Zaznamenávajte jazdy automaticky kvôli daniam a výdavkom.",
   "fair_tagline_fairwidgets": "Widgety s fotkami, odpočítavaním a hodinami na plochu.",
   "fair_tagline_fairpermittest": "Precvičte si teoretický test DMV na vodičské povolenie v každom štáte USA.",
-  "fair_tagline_fairforbidden": "Vysvetlite slovo a nepovedzte tie zakázané."
+  "fair_tagline_fairforbidden": "Vysvetlite slovo a nepovedzte tie zakázané.",
+  "fair_toast_drm": "Táto sa nedá uchovať",
+  "fair_toast_not_kept": "Z tejto stránky neuchované",
+  "fair_music_free_left": "ešte %1$s zadarmo",
+  "fair_player_up_next": "Nasleduje"
 }

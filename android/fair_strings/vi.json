@@ -60,5 +60,7 @@
   "fair_tagline_fairmileage": "Tự động ghi lại các chuyến đi để khai thuế và tính chi phí.",
   "fair_tagline_fairwidgets": "Widget ảnh, đếm ngược và đồng hồ cho màn hình chính.",
   "fair_tagline_fairpermittest": "Luyện thi lý thuyết lấy giấy phép tập lái của DMV ở mọi bang tại Mỹ.",
-  "fair_tagline_fairforbidden": "Mô tả từ mà không nói ra những từ cấm."
+  "fair_tagline_fairforbidden": "Mô tả từ mà không nói ra những từ cấm.",
+  "fair_toast_not_kept": "Chưa giữ lại bài từ trang này",
+  "fair_unlock_terms": "Trả một lần. Không gói thuê bao. Không cần tài khoản."
 }

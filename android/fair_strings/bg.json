@@ -51,7 +51,7 @@
   "fair_music_mix_this_week": "Тази седмица",
   "fair_music_playlists": "Плейлисти",
   "fair_music_all_songs": "Всички песни",
-  "fair_player_playing_from": "Звучи от",
+  "fair_player_playing_from": "От списъка",
   "fair_music_kept_lately": "Наскоро запазени",
   "fair_tagline_fairremote": "Управлявайте смарт телевизора си през Wi-Fi.",
   "fair_tagline_fairalarm": "Будилник с мисии за събуждане.",
@@ -61,5 +61,6 @@
   "fair_tagline_fairmileage": "Записва пътуванията ви автоматично за данъци и разходи.",
   "fair_tagline_fairwidgets": "Уиджети със снимки, отброяване и часовник за началния екран.",
   "fair_tagline_fairpermittest": "Упражнения за листовките на DMV във всички щати на САЩ.",
-  "fair_tagline_fairforbidden": "Опишете думата, без да казвате забранените."
+  "fair_tagline_fairforbidden": "Опишете думата, без да казвате забранените.",
+  "fair_toast_not_kept": "Не е запазена от тази страница"
 }

@@ -80,7 +80,7 @@
     <string name="fair_toast_drm_sub">Web ji chrání. Tady dál hraje.</string>
     <string name="fair_toast_limit">Skladby zdarma vyčerpány</string>
     <string name="fair_toast_limit_sub">Tahle tu dál hraje</string>
-    <string name="fair_toast_not_kept">Na této stránce neuchováno</string>
+    <string name="fair_toast_not_kept">Z této stránky neuchováno</string>
     <string name="fair_toast_not_kept_sub">Tady dál hraje</string>
     <string name="fair_toast_unlock">Odemknout</string>
     <string name="fair_toast_failed">Skladbu se nepodařilo uchovat</string>
@@ -113,7 +113,7 @@
     <string name="fair_common_close">Zavřít</string>
     <string name="fair_music_songs_one">1 skladba</string>
     <string name="fair_music_songs_other">Skladby: %1$s</string>
-    <string name="fair_music_free_left">zbývá %1$s zdarma</string>
+    <string name="fair_music_free_left">ještě %1$s zdarma</string>
     <string name="fair_music_unlock">Odemknout</string>
     <string name="fair_music_still_keeping">Ještě probíhá: %1$s…</string>
     <string name="fair_music_need_internet">Nutný internet: %1$s</string>
@@ -123,7 +123,7 @@
     <string name="fair_music_first_title">Vaše první skladba je uchována</string>
     <string name="fair_music_first_body">Hraje tady i v režimu letadla.</string>
     <string name="fair_music_unlocked">Odemčeno. Od teď se uchová každá skladba, kterou pustíte.</string>
-    <string name="fair_music_more">Další</string>
+    <string name="fair_music_more">Více</string>
     <string name="fair_music_empty_title">Zatím žádné skladby</string>
     <string name="fair_music_empty_body">Pusťte skladbu na libovolném webu a objeví se tady.</string>
     <string name="fair_music_empty_find">Najít hudbu</string>
@@ -151,7 +151,7 @@
     <string name="fair_player_speed">Rychlost</string>
     <string name="fair_player_open_page">Otevřít stránku</string>
     <string name="fair_player_share">Sdílet</string>
-    <string name="fair_player_playing_from">Hraje z</string>
+    <string name="fair_player_playing_from">Ze seznamu</string>
     <string name="fair_player_position">%1$s z %2$s</string>
     <string name="fair_unlock_title">Uchovejte každou skladbu, kterou pustíte</string>
     <string name="fair_unlock_count">Uchováno %1$s z %2$s skladeb zdarma</string>

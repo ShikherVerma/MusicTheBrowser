@@ -18,7 +18,7 @@
   "fair_shuffle_on": "Reproducción aleatoria activada",
   "fair_shuffle_off": "Reproducción aleatoria desactivada",
   "fair_position": "Posición en la canción",
-  "fair_song_playing": "%1$s, reproduciendo",
+  "fair_song_playing": "%1$s, sonando ahora",
   "fair_search_music": "Busca en tu música",
   "fair_search_nothing": "No se encontraron canciones",
   "fair_edit": "Editar",
@@ -62,5 +62,7 @@
   "fair_tagline_fairmileage": "Registra tus trayectos automáticamente para impuestos y gastos.",
   "fair_tagline_fairwidgets": "Widgets de fotos, cuenta atrás y reloj para tu pantalla de inicio.",
   "fair_tagline_fairpermittest": "Prepara el examen teórico del permiso del DMV en cualquier estado de EE. UU.",
-  "fair_tagline_fairforbidden": "Describe la palabra sin decir las prohibidas."
+  "fair_tagline_fairforbidden": "Describe la palabra sin decir las prohibidas.",
+  "fair_toast_not_kept": "No conservada de esta página",
+  "fair_music_free_left": "aún %1$s gratis"
 }

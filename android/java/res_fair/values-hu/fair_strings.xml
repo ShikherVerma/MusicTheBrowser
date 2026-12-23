@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Az oldal védi. Itt továbbra is szól.</string>
     <string name="fair_toast_limit">Elfogytak az ingyenes dalok</string>
     <string name="fair_toast_limit_sub">Ez itt továbbra is szól</string>
-    <string name="fair_toast_not_kept">Ezen az oldalon nincs megtartva</string>
+    <string name="fair_toast_not_kept">Erről az oldalról nem tartottuk meg</string>
     <string name="fair_toast_not_kept_sub">Itt továbbra is szól</string>
     <string name="fair_toast_unlock">Feloldás</string>
     <string name="fair_toast_failed">Nem sikerült megtartani a dalt</string>
@@ -121,7 +121,7 @@
     <string name="fair_music_first_title">Megtartottuk az első dalodat</string>
     <string name="fair_music_first_body">Itt repülőgép módban is szól.</string>
     <string name="fair_music_unlocked">Feloldva. Mostantól minden lejátszott dalt megtartunk.</string>
-    <string name="fair_music_more">Több</string>
+    <string name="fair_music_more">Továbbiak</string>
     <string name="fair_music_empty_title">Még nincs dal</string>
     <string name="fair_music_empty_body">Játssz le egy dalt bármelyik weboldalon, és ide kerül.</string>
     <string name="fair_music_empty_find">Zene keresése</string>

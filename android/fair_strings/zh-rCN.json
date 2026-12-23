@@ -32,7 +32,7 @@
   "fair_rename_playlist": "重命名播放列表",
   "fair_remove_from_playlist": "从播放列表中移除",
   "fair_delete_playlist": "删除播放列表",
-  "fair_delete_playlist_body": "其中的歌曲仍保留在音乐中。",
+  "fair_delete_playlist_body": "其中的歌曲仍保留在“音乐”中。",
   "fair_delete_song": "删除“%1$s”？",
   "fair_delete_songs": {
     "other": "删除 %1$s 首歌？"
@@ -50,7 +50,7 @@
   "fair_music_mix_this_week": "本周",
   "fair_music_playlists": "播放列表",
   "fair_music_all_songs": "所有歌曲",
-  "fair_player_playing_from": "播放自",
+  "fair_player_playing_from": "播放来源",
   "fair_music_kept_lately": "最近保存",
   "fair_tagline_fairremote": "通过 Wi-Fi 控制你的智能电视。",
   "fair_tagline_fairalarm": "带起床任务的闹钟。",
@@ -60,5 +60,9 @@
   "fair_tagline_fairmileage": "自动记录行程，用于报税和报销。",
   "fair_tagline_fairwidgets": "适合主屏幕的照片、倒计时和时钟小组件。",
   "fair_tagline_fairpermittest": "备考美国各州 DMV 学习驾照笔试。",
-  "fair_tagline_fairforbidden": "描述这个词，但不能说出禁词。"
+  "fair_tagline_fairforbidden": "描述这个词，但不能说出禁词。",
+  "fair_home_body": "你播放的一切都会保存到“音乐”，离线也能播放。",
+  "fair_home_illustration_a11y": "一个正在播放歌曲的网页，以及保存到“音乐”中的这首歌",
+  "fair_toast_kept": "已保存到“音乐”",
+  "fair_toast_drm_sub": "网站保护了这首歌，但在这里仍可播放。"
 }

@@ -41,7 +41,7 @@
   "fair_delete_body": "De forsvinder også fra dine playlister.",
   "fair_delete_body_one": "Den forsvinder også fra dine playlister.",
   "fair_unlock_no_store": "Kan ikke få forbindelse til Google Play. Prøv igen senere.",
-  "fair_unlock_nothing": "Intet køb fundet for denne Google-konto.",
+  "fair_unlock_nothing": "Der blev ikke fundet noget køb på denne Google-konto.",
   "fair_music_plays_offline_one": "1 sang, kan afspilles offline",
   "fair_music_plays_offline_other": "%1$s sange, alle kan afspilles offline",
   "fair_music_see_all": "Se alle",
@@ -61,5 +61,8 @@
   "fair_tagline_fairmileage": "Registrer dine ture automatisk til skat og udgifter.",
   "fair_tagline_fairwidgets": "Foto-, nedtællings- og urwidgets til din hjemmeskærm.",
   "fair_tagline_fairpermittest": "Øv dig til DMV-teoriprøven i alle amerikanske stater.",
-  "fair_tagline_fairforbidden": "Forklar ordet uden at sige de forbudte."
+  "fair_tagline_fairforbidden": "Forklar ordet uden at sige de forbudte.",
+  "fair_toast_not_kept": "Ikke gemt fra denne side",
+  "fair_music_empty_body": "Afspil en sang på et hvilket som helst website, så lander den her.",
+  "fair_music_how_1": "Du afspiller en sang på et website"
 }

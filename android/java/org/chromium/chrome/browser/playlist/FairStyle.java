@@ -94,7 +94,16 @@ public final class FairStyle {
         view.setTextSize(sp);
         view.setTextColor(context.getColor(color));
         view.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        // By default the first letter decides: an Arabic line that starts with a Latin name would
+        // run from left to right. A line with no Arabic or Hebrew in it still does.
+        if (isRtl(context)) view.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         return view;
+    }
+
+    /** A song's or playlist's name that may run the other way than the sentence it is put in. */
+    public static String nameInSentence(String name) {
+        // First strong isolate, pop directional isolate.
+        return "\u2068" + name + "\u2069";
     }
 
     public static TextView text(

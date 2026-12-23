@@ -52,7 +52,7 @@
   "fair_music_mix_this_week": "Ove sedmice",
   "fair_music_playlists": "Plejliste",
   "fair_music_all_songs": "Sve pjesme",
-  "fair_player_playing_from": "Svira iz",
+  "fair_player_playing_from": "S liste",
   "fair_music_kept_lately": "Nedavno sačuvano",
   "fair_tagline_fairremote": "Upravljajte pametnim televizorom putem Wi-Fi mreže.",
   "fair_tagline_fairalarm": "Budilnik sa zadacima za buđenje.",
@@ -62,5 +62,10 @@
   "fair_tagline_fairmileage": "Automatski bilježi vaše vožnje za porez i troškove.",
   "fair_tagline_fairwidgets": "Vidžeti sa slikama, odbrojavanjem i satom za početni ekran.",
   "fair_tagline_fairpermittest": "Vježbajte za DMV ispit za dozvolu u svakoj saveznoj državi SAD-a.",
-  "fair_tagline_fairforbidden": "Opišite riječ, a da ne izgovorite zabranjene."
+  "fair_tagline_fairforbidden": "Opišite riječ, a da ne izgovorite zabranjene.",
+  "fair_home_hint": "Otvorite rezultat i pustite pjesmu",
+  "fair_toast_not_kept": "Nije sačuvano s ove stranice",
+  "fair_settings_restore": "Obnovi kupovinu",
+  "fair_unlock_unverified": "Kupovinu nije bilo moguće provjeriti. Pokušajte „Obnovi kupovinu”.",
+  "fair_unlock_restore_failed": "Obnavljanje trenutno nije moguće. Pokušajte kasnije."
 }

@@ -68,7 +68,7 @@
     <string name="fair_home_tile_query">música de %1$s</string>
     <string name="fair_home_tile_a11y_hint">Cerca al web</string>
     <string name="fair_home_sample">Escolta una cançó de mostra gratis</string>
-    <string name="fair_home_hint">Obre un resultat i prem reproduir</string>
+    <string name="fair_home_hint">Obre un resultat i prem el botó de reproduir</string>
     <string name="fair_home_kept">Conservades fa poc</string>
     <string name="fair_home_all_music">Tota la música</string>
     <string name="fair_home_illustration_a11y">Una pàgina web que reprodueix una cançó, i la cançó conservada a Música</string>
@@ -79,7 +79,7 @@
     <string name="fair_toast_drm_sub">El lloc la protegeix. Aquí continua sonant.</string>
     <string name="fair_toast_limit">Cançons gratis esgotades</string>
     <string name="fair_toast_limit_sub">Aquesta continua sonant aquí</string>
-    <string name="fair_toast_not_kept">No conservada en aquesta pàgina</string>
+    <string name="fair_toast_not_kept">No conservada d’aquesta pàgina</string>
     <string name="fair_toast_not_kept_sub">Continua sonant aquí</string>
     <string name="fair_toast_unlock">Desbloqueja</string>
     <string name="fair_toast_failed">No s’ha pogut conservar aquesta cançó</string>
@@ -112,7 +112,7 @@
     <string name="fair_common_close">Tanca</string>
     <string name="fair_music_songs_one">1 cançó</string>
     <string name="fair_music_songs_other">%1$s cançons</string>
-    <string name="fair_music_free_left">en queden %1$s gratis</string>
+    <string name="fair_music_free_left">encara %1$s gratis</string>
     <string name="fair_music_unlock">Desbloqueja</string>
     <string name="fair_music_still_keeping">%1$s en procés…</string>
     <string name="fair_music_need_internet">Cal internet: %1$s</string>

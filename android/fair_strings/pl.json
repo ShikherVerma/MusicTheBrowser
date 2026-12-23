@@ -53,9 +53,9 @@
   "fair_music_mix_this_week": "W tym tygodniu",
   "fair_music_playlists": "Playlisty",
   "fair_music_all_songs": "Wszystkie utwory",
-  "fair_player_playing_from": "Odtwarzane z",
+  "fair_player_playing_from": "Z listy",
   "fair_music_kept_lately": "Ostatnio zachowane",
-  "fair_tagline_fairremote": "Steruj telewizorem smart przez Wi-Fi.",
+  "fair_tagline_fairremote": "Steruj telewizorem Smart TV przez Wi-Fi.",
   "fair_tagline_fairalarm": "Budzik z zadaniami na pobudkę.",
   "fair_tagline_fairtimer": "Minutnik interwałowy do treningów.",
   "fair_tagline_fairscanner": "Skanuj papierowe dokumenty do czystych plików PDF.",
@@ -63,5 +63,6 @@
   "fair_tagline_fairmileage": "Automatycznie zapisuj przejazdy do rozliczeń podatkowych i kosztów.",
   "fair_tagline_fairwidgets": "Widżety ze zdjęciami, odliczaniem i zegarem na ekran główny.",
   "fair_tagline_fairpermittest": "Przygotuj się do egzaminu teoretycznego DMV w każdym stanie USA.",
-  "fair_tagline_fairforbidden": "Opisz hasło, nie mówiąc zakazanych słów."
+  "fair_tagline_fairforbidden": "Opisz hasło, nie mówiąc zakazanych słów.",
+  "fair_toast_not_kept": "Nie zachowano z tej strony"
 }

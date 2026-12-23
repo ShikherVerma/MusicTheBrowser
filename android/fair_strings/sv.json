@@ -23,7 +23,7 @@
   "fair_search_nothing": "Inga låtar hittades",
   "fair_edit": "Redigera",
   "fair_select": "Välj %1$s",
-  "fair_selected": "%1$s valda",
+  "fair_selected": "Valda: %1$s",
   "fair_move_up": "Flytta upp",
   "fair_move_down": "Flytta ned",
   "fair_add_to_playlist": "Lägg till i spellista",
@@ -61,5 +61,6 @@
   "fair_tagline_fairmileage": "Logga dina resor automatiskt för skatt och utlägg.",
   "fair_tagline_fairwidgets": "Foto-, nedräknings- och klockwidgetar för hemskärmen.",
   "fair_tagline_fairpermittest": "Öva inför DMV:s teoriprov i alla amerikanska delstater.",
-  "fair_tagline_fairforbidden": "Förklara ordet utan att säga de förbjudna."
+  "fair_tagline_fairforbidden": "Förklara ordet utan att säga de förbjudna.",
+  "fair_toast_not_kept": "Inte sparad från den här sidan"
 }

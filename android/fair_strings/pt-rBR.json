@@ -62,5 +62,8 @@
   "fair_tagline_fairmileage": "Registre suas viagens automaticamente para impostos e reembolsos.",
   "fair_tagline_fairwidgets": "Widgets de foto, contagem regressiva e relógio para sua tela de início.",
   "fair_tagline_fairpermittest": "Pratique para a prova teórica do DMV em qualquer estado dos EUA.",
-  "fair_tagline_fairforbidden": "Descreva a palavra sem dizer as proibidas."
+  "fair_tagline_fairforbidden": "Descreva a palavra sem dizer as proibidas.",
+  "fair_toast_not_kept": "Não guardada desta página",
+  "fair_settings_title": "Configurações",
+  "fair_music_free_left": "ainda %1$s grátis"
 }

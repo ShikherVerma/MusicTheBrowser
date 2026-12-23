@@ -68,7 +68,7 @@
     <string name="fair_home_tile_query">%1$s музика</string>
     <string name="fair_home_tile_a11y_hint">Претражује веб</string>
     <string name="fair_home_sample">Пусти бесплатну пробну песму</string>
-    <string name="fair_home_hint">Отворите резултат и притисните репродукцију</string>
+    <string name="fair_home_hint">Отворите резултат и пустите песму</string>
     <string name="fair_home_kept">Недавно сачувано</string>
     <string name="fair_home_all_music">Сва музика</string>
     <string name="fair_home_illustration_a11y">Веб-страница свира песму, а песма је сачувана у Музици</string>
@@ -79,7 +79,7 @@
     <string name="fair_toast_drm_sub">Сајт је штити. Овде и даље свира.</string>
     <string name="fair_toast_limit">Бесплатне песме су потрошене</string>
     <string name="fair_toast_limit_sub">Ова овде и даље свира</string>
-    <string name="fair_toast_not_kept">Није сачувано на овој страници</string>
+    <string name="fair_toast_not_kept">Није сачувано са ове странице</string>
     <string name="fair_toast_not_kept_sub">Овде и даље свира</string>
     <string name="fair_toast_unlock">Откључај</string>
     <string name="fair_toast_failed">Песма није могла да се сачува</string>
@@ -94,7 +94,7 @@
     <string name="fair_settings_kept_unlimited">%1$s · неограничено</string>
     <string name="fair_settings_unlock_buy">Откључај за %1$s</string>
     <string name="fair_settings_unlock">Откључај</string>
-    <string name="fair_settings_restore">Врати куповину</string>
+    <string name="fair_settings_restore">Обнови куповину</string>
     <string name="fair_settings_playing">Репродукција</string>
     <string name="fair_settings_ads">Блокирај огласе</string>
     <string name="fair_settings_ads_helper">На свим веб-сајтовима</string>
@@ -150,7 +150,7 @@
     <string name="fair_player_speed">Брзина</string>
     <string name="fair_player_open_page">Отвори страницу</string>
     <string name="fair_player_share">Дели</string>
-    <string name="fair_player_playing_from">Свира из</string>
+    <string name="fair_player_playing_from">Са листе</string>
     <string name="fair_player_position">%1$s од %2$s</string>
     <string name="fair_unlock_title">Сачувајте сваку песму коју пустите</string>
     <string name="fair_unlock_count">Сачувано %1$s од %2$s бесплатних песама</string>
@@ -166,6 +166,6 @@
     <string name="fair_unlock_failed">Куповина није успела. Ништа вам није наплаћено.</string>
     <string name="fair_unlock_nothing">За овај Google налог није пронађена куповина.</string>
     <string name="fair_unlock_pending">Чека одобрење. Ваше песме остају и свирају.</string>
-    <string name="fair_unlock_unverified">Куповину није било могуће проверити. Покушајте „Врати куповину”.</string>
-    <string name="fair_unlock_restore_failed">Враћање тренутно није могуће. Покушајте касније.</string>
+    <string name="fair_unlock_unverified">Куповину није било могуће проверити. Покушајте „Обнови куповину”.</string>
+    <string name="fair_unlock_restore_failed">Обнављање тренутно није могуће. Покушајте касније.</string>
 </resources>

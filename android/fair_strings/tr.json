@@ -51,7 +51,7 @@
   "fair_music_mix_this_week": "Bu hafta",
   "fair_music_playlists": "Çalma listeleri",
   "fair_music_all_songs": "Tüm şarkılar",
-  "fair_player_playing_from": "Çalındığı liste",
+  "fair_player_playing_from": "Çalan liste",
   "fair_music_kept_lately": "Son saklananlar",
   "fair_tagline_fairremote": "Akıllı TV’ni Wi-Fi üzerinden kontrol et.",
   "fair_tagline_fairalarm": "Uyandırma görevleri olan bir çalar saat.",
@@ -61,5 +61,6 @@
   "fair_tagline_fairmileage": "Vergi ve masraflar için yolculuklarını otomatik kaydet.",
   "fair_tagline_fairwidgets": "Ana ekranın için fotoğraf, geri sayım ve saat widget’ları.",
   "fair_tagline_fairpermittest": "ABD’nin her eyaletinde DMV ehliyet sınavına hazırlan.",
-  "fair_tagline_fairforbidden": "Yasaklı kelimeleri söylemeden kelimeyi anlat."
+  "fair_tagline_fairforbidden": "Yasaklı kelimeleri söylemeden kelimeyi anlat.",
+  "fair_toast_not_kept": "Bu sayfadan saklanmadı"
 }

@@ -59,7 +59,8 @@
   "fair_tagline_fairscanner": "Skann papirdokumenter til rene PDF-er.",
   "fair_tagline_fairinvoice": "Lag tilbud og fakturaer og send dem som PDF.",
   "fair_tagline_fairmileage": "Loggfør turene dine automatisk for skatt og utgifter.",
-  "fair_tagline_fairwidgets": "Foto-, nedtellings- og klokkewidgeter til Hjem-skjermen.",
+  "fair_tagline_fairwidgets": "Foto-, nedtellings- og klokkewidgeter til startskjermen.",
   "fair_tagline_fairpermittest": "Øv til teoriprøven hos DMV i alle amerikanske delstater.",
-  "fair_tagline_fairforbidden": "Forklar ordet uten å si de forbudte."
+  "fair_tagline_fairforbidden": "Forklar ordet uten å si de forbudte.",
+  "fair_toast_not_kept": "Ikke lagret fra denne siden"
 }

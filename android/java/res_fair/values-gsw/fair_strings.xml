@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Die Seite schützt ihn. Hier läuft er weiter.</string>
     <string name="fair_toast_limit">Gratis-Songs aufgebraucht</string>
     <string name="fair_toast_limit_sub">Dieser läuft hier weiter</string>
-    <string name="fair_toast_not_kept">Auf dieser Seite nicht aufbewahrt</string>
+    <string name="fair_toast_not_kept">Von dieser Seite nicht aufbewahrt</string>
     <string name="fair_toast_not_kept_sub">Hier läuft er weiter</string>
     <string name="fair_toast_unlock">Freischalten</string>
     <string name="fair_toast_failed">Song konnte nicht aufbewahrt werden</string>
@@ -158,7 +158,7 @@
     <string name="fair_unlock_reassure_no_title">Deine %1$s Songs bleiben und laufen offline. Dieser Song läuft hier weiter, wird nur nicht aufbewahrt.</string>
     <string name="fair_unlock_body">Einmal freischalten, und ab jetzt wird jeder Song aufbewahrt, den du spielst.</string>
     <string name="fair_unlock_terms">Eine Zahlung. Kein Abo. Kein Konto.</string>
-    <string name="fair_unlock_buying">Freischalten…</string>
+    <string name="fair_unlock_buying">Wird freigeschaltet…</string>
     <string name="fair_unlock_not_now">Nicht jetzt</string>
     <string name="fair_unlock_no_price">Preis nicht verfügbar</string>
     <string name="fair_unlock_no_store">Google Play ist nicht erreichbar. Versuch es später noch mal.</string>

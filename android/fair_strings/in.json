@@ -19,7 +19,7 @@
   "fair_shuffle_off": "Putar acak nonaktif",
   "fair_position": "Posisi dalam lagu",
   "fair_song_playing": "%1$s, sedang diputar",
-  "fair_search_music": "Cari di musik Anda",
+  "fair_search_music": "Cari di musik kamu",
   "fair_search_nothing": "Lagu tidak ditemukan",
   "fair_edit": "Edit",
   "fair_select": "Pilih %1$s",
@@ -37,22 +37,22 @@
   "fair_delete_songs": {
     "other": "Hapus %1$s lagu?"
   },
-  "fair_delete_body": "Lagu juga hilang dari playlist Anda.",
-  "fair_delete_body_one": "Lagu juga hilang dari playlist Anda.",
+  "fair_delete_body": "Lagunya juga hilang dari playlist kamu.",
+  "fair_delete_body_one": "Lagunya juga hilang dari playlist kamu.",
   "fair_unlock_no_store": "Tidak dapat terhubung ke Google Play. Coba lagi nanti.",
   "fair_unlock_nothing": "Tidak ada pembelian untuk Akun Google ini.",
   "fair_music_plays_offline_one": "1 lagu, bisa diputar offline",
   "fair_music_plays_offline_other": "%1$s lagu, semua bisa diputar offline",
   "fair_music_see_all": "Lihat semua",
   "fair_music_mixes": "Mix",
-  "fair_music_mixes_note": "Dari yang Anda simpan",
+  "fair_music_mixes_note": "Dari yang kamu simpan",
   "fair_music_mix_after_dark": "Tersimpan malam hari",
   "fair_music_mix_this_week": "Minggu ini",
   "fair_music_playlists": "Playlist",
   "fair_music_all_songs": "Semua lagu",
   "fair_player_playing_from": "Diputar dari",
   "fair_music_kept_lately": "Baru tersimpan",
-  "fair_tagline_fairremote": "Kendalikan smart TV Anda lewat Wi-Fi.",
+  "fair_tagline_fairremote": "Kendalikan smart TV kamu lewat Wi-Fi.",
   "fair_tagline_fairalarm": "Jam alarm dengan misi bangun tidur.",
   "fair_tagline_fairtimer": "Timer interval untuk olahraga.",
   "fair_tagline_fairscanner": "Pindai dokumen kertas jadi PDF yang rapi.",
@@ -60,5 +60,6 @@
   "fair_tagline_fairmileage": "Catat perjalanan otomatis untuk pajak dan pengeluaran.",
   "fair_tagline_fairwidgets": "Widget foto, hitung mundur, dan jam untuk layar utama.",
   "fair_tagline_fairpermittest": "Latihan tes izin mengemudi DMV untuk semua negara bagian AS.",
-  "fair_tagline_fairforbidden": "Jelaskan katanya tanpa mengucapkan kata terlarang."
+  "fair_tagline_fairforbidden": "Jelaskan katanya tanpa mengucapkan kata terlarang.",
+  "fair_music_still_keeping": "%1$s sedang disimpan…"
 }

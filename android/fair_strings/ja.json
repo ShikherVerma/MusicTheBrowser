@@ -32,7 +32,7 @@
   "fair_rename_playlist": "プレイリスト名を変更",
   "fair_remove_from_playlist": "プレイリストから外す",
   "fair_delete_playlist": "プレイリストを削除",
-  "fair_delete_playlist_body": "曲は音楽に残ります。",
+  "fair_delete_playlist_body": "曲は「音楽」に残ります。",
   "fair_delete_song": "「%1$s」を削除しますか？",
   "fair_delete_songs": {
     "other": "%1$s曲を削除しますか？"
@@ -60,5 +60,8 @@
   "fair_tagline_fairmileage": "税金や経費のために、移動を自動で記録。",
   "fair_tagline_fairwidgets": "ホーム画面に写真・カウントダウン・時計のウィジェットを。",
   "fair_tagline_fairpermittest": "全米各州に対応したDMV仮免許の筆記試験対策。",
-  "fair_tagline_fairforbidden": "NGワードを言わずに、お題を説明しよう。"
+  "fair_tagline_fairforbidden": "NGワードを言わずに、お題を説明しよう。",
+  "fair_home_body": "再生した曲はすべて「音楽」に保存され、オフラインでも再生できます。",
+  "fair_home_illustration_a11y": "曲を再生しているWebページと、「音楽」に保存されたその曲",
+  "fair_toast_kept": "「音楽」に保存しました"
 }

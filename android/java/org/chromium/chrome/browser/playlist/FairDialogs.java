@@ -65,7 +65,9 @@ final class FairDialogs {
         if (ids.size() == 1) {
             FairSong song = library.song(ids.iterator().next());
             if (song == null) return;
-            title = context.getString(R.string.fair_delete_song, song.title);
+            title =
+                    context.getString(
+                            R.string.fair_delete_song, FairStyle.nameInSentence(song.title));
         } else {
             title =
                     context.getResources()
@@ -87,7 +89,8 @@ final class FairDialogs {
     static void deletePlaylist(Context context, FairPlaylist playlist, Runnable onDeleted) {
         confirm(
                 context,
-                context.getString(R.string.fair_delete_song, playlist.name),
+                context.getString(
+                        R.string.fair_delete_song, FairStyle.nameInSentence(playlist.name)),
                 R.string.fair_delete_playlist_body,
                 () -> {
                     FairLibrary.get(context).deletePlaylist(playlist);

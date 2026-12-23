@@ -53,7 +53,7 @@
   "fair_music_mix_this_week": "Ta teden",
   "fair_music_playlists": "Seznami predvajanja",
   "fair_music_all_songs": "Vse skladbe",
-  "fair_player_playing_from": "Predvaja se iz",
+  "fair_player_playing_from": "S seznama",
   "fair_music_kept_lately": "Nedavno ohranjeno",
   "fair_tagline_fairremote": "Upravljajte pametni televizor prek Wi-Fi-ja.",
   "fair_tagline_fairalarm": "Budilka z nalogami za prebujanje.",
@@ -63,5 +63,6 @@
   "fair_tagline_fairmileage": "Samodejno beležite vožnje za davke in stroške.",
   "fair_tagline_fairwidgets": "Pripomočki s fotografijami, odštevanjem in uro za začetni zaslon.",
   "fair_tagline_fairpermittest": "Vadite za teoretični izpit DMV v kateri koli zvezni državi ZDA.",
-  "fair_tagline_fairforbidden": "Razložite besedo, a ne izrecite prepovedanih."
+  "fair_tagline_fairforbidden": "Razložite besedo, a ne izrecite prepovedanih.",
+  "fair_toast_not_kept": "S te strani ni ohranjeno"
 }

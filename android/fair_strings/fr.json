@@ -62,5 +62,18 @@
   "fair_tagline_fairmileage": "Enregistrez vos trajets automatiquement pour les impôts et les notes de frais.",
   "fair_tagline_fairwidgets": "Des widgets photo, compte à rebours et horloge pour votre écran d’accueil.",
   "fair_tagline_fairpermittest": "Entraînez-vous au test théorique du permis (DMV) dans tous les États américains.",
-  "fair_tagline_fairforbidden": "Faites deviner le mot sans dire les mots interdits."
+  "fair_tagline_fairforbidden": "Faites deviner le mot sans dire les mots interdits.",
+  "fair_toast_drm_sub": "Le site le protège. Vous pouvez toujours l’écouter ici.",
+  "fair_toast_limit_sub": "Vous pouvez toujours l’écouter ici",
+  "fair_toast_not_kept": "Non conservé depuis cette page",
+  "fair_toast_not_kept_sub": "Vous pouvez toujours l’écouter ici",
+  "fair_settings_title": "Paramètres",
+  "fair_settings_more_fair": "Autres applis Fair",
+  "fair_settings_see_all": "Voir toutes les applis Fair",
+  "fair_music_free_left": "gratuits restants : %1$s",
+  "fair_music_offline": "Vous êtes hors ligne. Les morceaux conservés s’écoutent toujours.",
+  "fair_music_first_body": "Vous pouvez l’écouter ici, même en mode Avion.",
+  "fair_unlock_reassure": "Vos %1$s morceaux restent là et s’écoutent hors ligne. Vous pouvez toujours écouter %2$s ici, mais ce morceau n’est pas conservé.",
+  "fair_unlock_reassure_no_title": "Vos %1$s morceaux restent là et s’écoutent hors ligne. Vous pouvez toujours écouter ce morceau ici, mais il n’est pas conservé.",
+  "fair_unlock_pending": "En attente d’approbation. Vos morceaux restent là et s’écoutent toujours."
 }

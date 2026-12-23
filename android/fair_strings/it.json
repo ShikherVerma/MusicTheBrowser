@@ -62,5 +62,14 @@
   "fair_tagline_fairmileage": "Registra i tuoi spostamenti in automatico per tasse e note spese.",
   "fair_tagline_fairwidgets": "Widget con foto, conto alla rovescia e orologio per la schermata Home.",
   "fair_tagline_fairpermittest": "Esercitati per l’esame teorico del DMV in tutti gli stati USA.",
-  "fair_tagline_fairforbidden": "Fai indovinare la parola senza dire quelle vietate."
+  "fair_tagline_fairforbidden": "Fai indovinare la parola senza dire quelle vietate.",
+  "fair_toast_drm_sub": "Il sito lo protegge. Qui puoi ascoltarlo comunque.",
+  "fair_toast_limit_sub": "Qui puoi ascoltarlo comunque",
+  "fair_toast_not_kept": "Non conservato da questa pagina",
+  "fair_toast_not_kept_sub": "Qui puoi ascoltarlo comunque",
+  "fair_music_offline": "Sei offline. I brani conservati si ascoltano lo stesso.",
+  "fair_music_first_body": "Lo ascolti qui anche in modalità aereo.",
+  "fair_unlock_reassure": "I tuoi %1$s brani restano e si ascoltano offline. Puoi ancora ascoltare %2$s qui, solo che non viene conservato.",
+  "fair_unlock_reassure_no_title": "I tuoi %1$s brani restano e si ascoltano offline. Puoi ancora ascoltare questo brano qui, solo che non viene conservato.",
+  "fair_unlock_pending": "In attesa di approvazione. I tuoi brani restano e si ascoltano sempre."
 }

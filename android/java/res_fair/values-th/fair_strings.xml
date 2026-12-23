@@ -54,7 +54,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">ค้นหาเพลงหรือศิลปิน</string>
     <string name="fair_home_overline">Fair Music Browser</string>
     <string name="fair_home_title">หาเพลงที่จะเล่น</string>
-    <string name="fair_home_body">ทุกอย่างที่คุณเล่นจะถูกเก็บไว้ในเพลง พร้อมเล่นแบบออฟไลน์</string>
+    <string name="fair_home_body">ทุกอย่างที่คุณเล่นจะถูกเก็บไว้ในหน้าเพลง พร้อมเล่นแบบออฟไลน์</string>
     <string name="fair_home_start_first_run">หรือเริ่มจาก</string>
     <string name="fair_home_start_returning">เริ่มจาก</string>
     <string name="fair_home_tile_piano">เปียโน</string>
@@ -69,10 +69,10 @@
     <string name="fair_home_hint">เปิดผลลัพธ์แล้วกดเล่น</string>
     <string name="fair_home_kept">เก็บไว้ล่าสุด</string>
     <string name="fair_home_all_music">เพลงทั้งหมด</string>
-    <string name="fair_home_illustration_a11y">หน้าเว็บที่กำลังเล่นเพลง และเพลงนั้นถูกเก็บไว้ในเพลง</string>
+    <string name="fair_home_illustration_a11y">หน้าเว็บที่กำลังเล่นเพลง และเพลงนั้นถูกเก็บไว้ในหน้าเพลง</string>
     <string name="fair_address_kept">เก็บแล้ว</string>
     <string name="fair_address_not_kept">ไม่ได้เก็บ</string>
-    <string name="fair_toast_kept">เก็บไว้ในเพลงแล้ว</string>
+    <string name="fair_toast_kept">เก็บไว้ในหน้าเพลงแล้ว</string>
     <string name="fair_toast_drm">เก็บเพลงนี้ไม่ได้</string>
     <string name="fair_toast_drm_sub">เว็บไซต์ปกป้องเพลงนี้ไว้ แต่ยังเล่นที่นี่ได้</string>
     <string name="fair_toast_limit">ใช้เพลงฟรีครบแล้ว</string>

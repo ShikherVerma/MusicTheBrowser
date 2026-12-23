@@ -62,5 +62,8 @@
   "fair_tagline_fairmileage": "תיעוד נסיעות אוטומטי למס ולהוצאות.",
   "fair_tagline_fairwidgets": "ווידג׳טים של תמונות, ספירה לאחור ושעון למסך הבית.",
   "fair_tagline_fairpermittest": "תרגול למבחן התיאוריה של ה-DMV בכל מדינה בארה״ב.",
-  "fair_tagline_fairforbidden": "לתאר את המילה בלי להגיד את המילים האסורות."
+  "fair_tagline_fairforbidden": "לתאר את המילה בלי להגיד את המילים האסורות.",
+  "fair_home_title": "למצוא שיר לשמוע",
+  "fair_toast_not_kept": "לא נשמר מהדף הזה",
+  "fair_music_free_left": "עוד %1$s בחינם"
 }

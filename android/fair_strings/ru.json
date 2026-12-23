@@ -53,7 +53,7 @@
   "fair_music_mix_this_week": "На этой неделе",
   "fair_music_playlists": "Плейлисты",
   "fair_music_all_songs": "Все песни",
-  "fair_player_playing_from": "Играет из",
+  "fair_player_playing_from": "Из списка",
   "fair_music_kept_lately": "Недавно сохранённые",
   "fair_tagline_fairremote": "Управляйте смарт-телевизором по Wi-Fi.",
   "fair_tagline_fairalarm": "Будильник с заданиями для пробуждения.",
@@ -63,5 +63,7 @@
   "fair_tagline_fairmileage": "Автоматически записывайте поездки для налогов и отчётов о расходах.",
   "fair_tagline_fairwidgets": "Виджеты с фото, обратным отсчётом и часами для главного экрана.",
   "fair_tagline_fairpermittest": "Готовьтесь к тесту DMV на ученические права в любом штате США.",
-  "fair_tagline_fairforbidden": "Объясните слово, не называя запретных."
+  "fair_tagline_fairforbidden": "Объясните слово, не называя запретных.",
+  "fair_home_sample": "Послушать бесплатную песню",
+  "fair_toast_not_kept": "С этой страницы не сохранено"
 }

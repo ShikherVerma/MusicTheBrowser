@@ -55,7 +55,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Hae kappaletta tai artistia</string>
     <string name="fair_home_overline">Fair Music Browser</string>
     <string name="fair_home_title">Etsi kappale soitettavaksi</string>
-    <string name="fair_home_body">Kaikki, mitä soitat, säilytetään Musiikkiin valmiiksi soimaan ilman verkkoa.</string>
+    <string name="fair_home_body">Kaikki, mitä soitat, säilyy Musiikissa ja soi myös ilman verkkoa.</string>
     <string name="fair_home_start_first_run">Tai aloita näistä</string>
     <string name="fair_home_start_returning">Aloita näistä</string>
     <string name="fair_home_tile_piano">Piano</string>
@@ -70,15 +70,15 @@
     <string name="fair_home_hint">Avaa tulos ja paina toistoa</string>
     <string name="fair_home_kept">Äskettäin säilytetyt</string>
     <string name="fair_home_all_music">Kaikki musiikki</string>
-    <string name="fair_home_illustration_a11y">Verkkosivu soittaa kappaletta, ja kappale on säilytetty Musiikkiin</string>
+    <string name="fair_home_illustration_a11y">Verkkosivu soittaa kappaletta, ja kappale on säilytetty Musiikissa</string>
     <string name="fair_address_kept">Säilytetty</string>
     <string name="fair_address_not_kept">Ei säilytetty</string>
-    <string name="fair_toast_kept">Säilytetty Musiikkiin</string>
+    <string name="fair_toast_kept">Säilytetty Musiikissa</string>
     <string name="fair_toast_drm">Tätä ei voi säilyttää</string>
     <string name="fair_toast_drm_sub">Sivusto suojaa sen. Se soi silti täällä.</string>
     <string name="fair_toast_limit">Ilmaiset kappaleet käytetty</string>
     <string name="fair_toast_limit_sub">Tämä soi silti täällä</string>
-    <string name="fair_toast_not_kept">Tällä sivulla ei säilytetty</string>
+    <string name="fair_toast_not_kept">Tältä sivulta ei säilytetty</string>
     <string name="fair_toast_not_kept_sub">Se soi silti täällä</string>
     <string name="fair_toast_unlock">Avaa lukitus</string>
     <string name="fair_toast_failed">Kappaletta ei voitu säilyttää</string>
@@ -100,8 +100,8 @@
     <string name="fair_settings_language">Kieli</string>
     <string name="fair_settings_language_default">Puhelimen kieli</string>
     <string name="fair_settings_clear_history">Tyhjennä selaushistoria</string>
-    <string name="fair_settings_more_fair">Lisää Fair-appeja</string>
-    <string name="fair_settings_see_all">Näytä kaikki Fair-apit</string>
+    <string name="fair_settings_more_fair">Lisää Fair-sovelluksia</string>
+    <string name="fair_settings_see_all">Näytä kaikki Fair-sovellukset</string>
     <string name="fair_settings_about">Tietoja</string>
     <string name="fair_settings_privacy">Tietosuojakäytäntö</string>
     <string name="fair_settings_licences">Avoimen lähdekoodin lisenssit</string>
@@ -127,7 +127,7 @@
     <string name="fair_music_empty_find">Etsi musiikkia</string>
     <string name="fair_music_how">Näin se toimii</string>
     <string name="fair_music_how_1">Toistat kappaleen sivustolla</string>
-    <string name="fair_music_how_2">Se säilytetään tänne automaattisesti</string>
+    <string name="fair_music_how_2">Se säilyy täällä automaattisesti</string>
     <string name="fair_music_how_3">Se soi uudelleen, myös ilman verkkoa</string>
     <string name="fair_music_plays_offline_one">1 kappale, soi myös ilman verkkoa</string>
     <string name="fair_music_plays_offline_other">%1$s kappaletta, kaikki soivat ilman verkkoa</string>

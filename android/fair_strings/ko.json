@@ -32,7 +32,7 @@
   "fair_rename_playlist": "재생목록 이름 변경",
   "fair_remove_from_playlist": "재생목록에서 제거",
   "fair_delete_playlist": "재생목록 삭제",
-  "fair_delete_playlist_body": "곡은 음악에 그대로 남습니다.",
+  "fair_delete_playlist_body": "곡은 ‘음악’에 그대로 남습니다.",
   "fair_delete_song": "‘%1$s’을(를) 삭제할까요?",
   "fair_delete_songs": {
     "other": "%1$s곡을 삭제할까요?"
@@ -40,7 +40,7 @@
   "fair_delete_body": "재생목록에서도 사라집니다.",
   "fair_delete_body_one": "재생목록에서도 사라집니다.",
   "fair_unlock_no_store": "Google Play에 연결할 수 없습니다. 나중에 다시 시도하세요.",
-  "fair_unlock_nothing": "이 Google 계정으로 구입한 내역이 없습니다.",
+  "fair_unlock_nothing": "이 Google 계정으로 구매한 내역이 없습니다.",
   "fair_music_plays_offline_one": "1곡, 오프라인 재생 가능",
   "fair_music_plays_offline_other": "%1$s곡, 모두 오프라인 재생 가능",
   "fair_music_see_all": "모두 보기",
@@ -60,5 +60,13 @@
   "fair_tagline_fairmileage": "세금과 경비 처리를 위한 이동 자동 기록.",
   "fair_tagline_fairwidgets": "홈 화면용 사진, 카운트다운, 시계 위젯.",
   "fair_tagline_fairpermittest": "미국 모든 주의 DMV 퍼밋 필기시험 연습.",
-  "fair_tagline_fairforbidden": "금지어를 말하지 않고 단어 설명하기."
+  "fair_tagline_fairforbidden": "금지어를 말하지 않고 단어 설명하기.",
+  "fair_home_body": "재생한 모든 곡은 ‘음악’에 보관되어 오프라인에서도 재생할 수 있습니다.",
+  "fair_home_illustration_a11y": "곡을 재생하는 웹 페이지와 ‘음악’에 보관된 그 곡",
+  "fair_toast_kept": "‘음악’에 보관됨",
+  "fair_settings_restore": "구매 복원",
+  "fair_settings_clear_history": "방문 기록 삭제",
+  "fair_player_paused": "일시정지됨",
+  "fair_unlock_failed": "구매가 완료되지 않았습니다. 요금은 청구되지 않았습니다.",
+  "fair_unlock_unverified": "구매를 확인할 수 없습니다. ‘구매 복원’을 시도해 보세요."
 }

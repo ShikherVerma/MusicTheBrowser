@@ -55,7 +55,7 @@
     <string name="omnibox_empty_hint">חיפוש שיר או אמן</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">חיפוש שיר או אמן</string>
     <string name="fair_home_overline">Fair Music Browser</string>
-    <string name="fair_home_title">למצוא שיר לנגן</string>
+    <string name="fair_home_title">למצוא שיר לשמוע</string>
     <string name="fair_home_body">כל מה שמתנגן נשמר במוזיקה, מוכן לניגון גם בלי חיבור.</string>
     <string name="fair_home_start_first_run">או להתחיל עם</string>
     <string name="fair_home_start_returning">להתחיל עם</string>
@@ -79,7 +79,7 @@
     <string name="fair_toast_drm_sub">האתר מגן עליו. כאן הוא ממשיך להתנגן.</string>
     <string name="fair_toast_limit">השירים בחינם נגמרו</string>
     <string name="fair_toast_limit_sub">השיר הזה ממשיך להתנגן כאן</string>
-    <string name="fair_toast_not_kept">לא נשמר בדף הזה</string>
+    <string name="fair_toast_not_kept">לא נשמר מהדף הזה</string>
     <string name="fair_toast_not_kept_sub">הוא ממשיך להתנגן כאן</string>
     <string name="fair_toast_unlock">ביטול נעילה</string>
     <string name="fair_toast_failed">לא ניתן היה לשמור את השיר</string>
@@ -112,7 +112,7 @@
     <string name="fair_common_close">סגירה</string>
     <string name="fair_music_songs_one">שיר אחד</string>
     <string name="fair_music_songs_other">%1$s שירים</string>
-    <string name="fair_music_free_left">נותרו %1$s בחינם</string>
+    <string name="fair_music_free_left">עוד %1$s בחינם</string>
     <string name="fair_music_unlock">ביטול נעילה</string>
     <string name="fair_music_still_keeping">עוד %1$s בתהליך…</string>
     <string name="fair_music_need_internet">נדרש אינטרנט: %1$s</string>

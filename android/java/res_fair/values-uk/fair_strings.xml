@@ -68,7 +68,7 @@
     <string name="fair_home_tile_choir">Хор</string>
     <string name="fair_home_tile_query">%1$s музика</string>
     <string name="fair_home_tile_a11y_hint">Шукає в інтернеті</string>
-    <string name="fair_home_sample">Увімкнути безплатну пісню-приклад</string>
+    <string name="fair_home_sample">Послухати безплатну пісню</string>
     <string name="fair_home_hint">Відкрийте результат і ввімкніть відтворення</string>
     <string name="fair_home_kept">Нещодавно збережені</string>
     <string name="fair_home_all_music">Уся музика</string>
@@ -80,7 +80,7 @@
     <string name="fair_toast_drm_sub">Сайт її захищає. Тут вона й далі грає.</string>
     <string name="fair_toast_limit">Безплатні пісні закінчилися</string>
     <string name="fair_toast_limit_sub">Ця пісня й далі грає тут</string>
-    <string name="fair_toast_not_kept">На цій сторінці не збережено</string>
+    <string name="fair_toast_not_kept">Із цієї сторінки не збережено</string>
     <string name="fair_toast_not_kept_sub">Тут вона й далі грає</string>
     <string name="fair_toast_unlock">Розблокувати</string>
     <string name="fair_toast_failed">Не вдалося зберегти пісню</string>
@@ -151,7 +151,7 @@
     <string name="fair_player_speed">Швидкість</string>
     <string name="fair_player_open_page">Відкрити сторінку</string>
     <string name="fair_player_share">Поділитися</string>
-    <string name="fair_player_playing_from">Грає з</string>
+    <string name="fair_player_playing_from">Зі списку</string>
     <string name="fair_player_position">%1$s з %2$s</string>
     <string name="fair_unlock_title">Зберігайте кожну пісню, яку слухаєте</string>
     <string name="fair_unlock_count">Збережено %1$s з %2$s безплатних пісень</string>

@@ -80,7 +80,7 @@
     <string name="fair_toast_drm_sub">Stran jo ščiti. Tukaj se še vedno predvaja.</string>
     <string name="fair_toast_limit">Brezplačne skladbe so porabljene</string>
     <string name="fair_toast_limit_sub">Ta se tukaj še vedno predvaja</string>
-    <string name="fair_toast_not_kept">Na tej strani ni ohranjeno</string>
+    <string name="fair_toast_not_kept">S te strani ni ohranjeno</string>
     <string name="fair_toast_not_kept_sub">Tukaj se še vedno predvaja</string>
     <string name="fair_toast_unlock">Odkleni</string>
     <string name="fair_toast_failed">Skladbe ni bilo mogoče ohraniti</string>
@@ -151,7 +151,7 @@
     <string name="fair_player_speed">Hitrost</string>
     <string name="fair_player_open_page">Odpri stran</string>
     <string name="fair_player_share">Deli</string>
-    <string name="fair_player_playing_from">Predvaja se iz</string>
+    <string name="fair_player_playing_from">S seznama</string>
     <string name="fair_player_position">%1$s od %2$s</string>
     <string name="fair_unlock_title">Ohranite vsako skladbo, ki jo predvajate</string>
     <string name="fair_unlock_count">Ohranjeno %1$s od %2$s brezplačnih skladb</string>

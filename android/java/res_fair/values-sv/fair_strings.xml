@@ -25,7 +25,7 @@
     <string name="fair_search_nothing">Inga låtar hittades</string>
     <string name="fair_edit">Redigera</string>
     <string name="fair_select">Välj %1$s</string>
-    <string name="fair_selected">%1$s valda</string>
+    <string name="fair_selected">Valda: %1$s</string>
     <string name="fair_move_up">Flytta upp</string>
     <string name="fair_move_down">Flytta ned</string>
     <string name="fair_add_to_playlist">Lägg till i spellista</string>
@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Sidan skyddar den. Den spelas fortfarande här.</string>
     <string name="fair_toast_limit">Gratislåtarna är slut</string>
     <string name="fair_toast_limit_sub">Den här spelas fortfarande här</string>
-    <string name="fair_toast_not_kept">Inte sparad på den här sidan</string>
+    <string name="fair_toast_not_kept">Inte sparad från den här sidan</string>
     <string name="fair_toast_not_kept_sub">Den spelas fortfarande här</string>
     <string name="fair_toast_unlock">Lås upp</string>
     <string name="fair_toast_failed">Det gick inte att spara låten</string>

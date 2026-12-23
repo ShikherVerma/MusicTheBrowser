@@ -52,7 +52,7 @@
   "fair_music_mix_this_week": "Ovaj tjedan",
   "fair_music_playlists": "Playliste",
   "fair_music_all_songs": "Sve pjesme",
-  "fair_player_playing_from": "Reproducira se iz",
+  "fair_player_playing_from": "S popisa",
   "fair_music_kept_lately": "Nedavno sačuvano",
   "fair_tagline_fairremote": "Upravljajte pametnim televizorom putem Wi-Fija.",
   "fair_tagline_fairalarm": "Budilica sa zadacima za buđenje.",
@@ -62,5 +62,13 @@
   "fair_tagline_fairmileage": "Automatski bilježi vožnje za porez i troškove.",
   "fair_tagline_fairwidgets": "Widgeti s fotografijama, odbrojavanjem i satom za početni zaslon.",
   "fair_tagline_fairpermittest": "Vježbajte za teorijski ispit DMV-a u bilo kojoj saveznoj državi SAD-a.",
-  "fair_tagline_fairforbidden": "Objasnite riječ, a da ne izgovorite zabranjene."
+  "fair_tagline_fairforbidden": "Objasnite riječ, a da ne izgovorite zabranjene.",
+  "fair_home_hint": "Otvorite rezultat i pustite pjesmu",
+  "fair_toast_not_kept": "Nije sačuvano s ove stranice",
+  "fair_settings_restore": "Obnovi kupnju",
+  "fair_music_empty_body": "Pustite pjesmu na bilo kojoj web-stranici i stići će ovamo.",
+  "fair_music_how_1": "Pustite pjesmu na web-stranici",
+  "fair_player_close": "Zatvori player",
+  "fair_unlock_unverified": "Kupnju nije bilo moguće provjeriti. Pokušajte „Obnovi kupnju”.",
+  "fair_unlock_restore_failed": "Obnavljanje trenutno nije moguće. Pokušajte kasnije."
 }

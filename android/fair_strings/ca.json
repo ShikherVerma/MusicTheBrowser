@@ -62,5 +62,8 @@
   "fair_tagline_fairmileage": "Registra els teus trajectes automàticament per a impostos i despeses.",
   "fair_tagline_fairwidgets": "Ginys de fotos, compte enrere i rellotge per a la pantalla d’inici.",
   "fair_tagline_fairpermittest": "Practica per a l’examen teòric del permís del DMV a qualsevol estat dels EUA.",
-  "fair_tagline_fairforbidden": "Descriu la paraula sense dir les prohibides."
+  "fair_tagline_fairforbidden": "Descriu la paraula sense dir les prohibides.",
+  "fair_home_hint": "Obre un resultat i prem el botó de reproduir",
+  "fair_toast_not_kept": "No conservada d’aquesta pàgina",
+  "fair_music_free_left": "encara %1$s gratis"
 }

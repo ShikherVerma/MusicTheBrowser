@@ -78,7 +78,7 @@
     <string name="fair_toast_drm_sub">Siden beskytter den. Den spiller stadig her.</string>
     <string name="fair_toast_limit">Gratis sange brugt op</string>
     <string name="fair_toast_limit_sub">Denne spiller stadig her</string>
-    <string name="fair_toast_not_kept">Ikke gemt på denne side</string>
+    <string name="fair_toast_not_kept">Ikke gemt fra denne side</string>
     <string name="fair_toast_not_kept_sub">Den spiller stadig her</string>
     <string name="fair_toast_unlock">Lås op</string>
     <string name="fair_toast_failed">Sangen kunne ikke gemmes</string>
@@ -123,10 +123,10 @@
     <string name="fair_music_unlocked">Låst op. Hver sang, du afspiller fra nu af, bliver gemt.</string>
     <string name="fair_music_more">Mere</string>
     <string name="fair_music_empty_title">Ingen sange endnu</string>
-    <string name="fair_music_empty_body">Afspil en sang på et hvilket som helst websted, så lander den her.</string>
+    <string name="fair_music_empty_body">Afspil en sang på et hvilket som helst website, så lander den her.</string>
     <string name="fair_music_empty_find">Find musik</string>
     <string name="fair_music_how">Sådan virker det</string>
-    <string name="fair_music_how_1">Du afspiller en sang på et websted</string>
+    <string name="fair_music_how_1">Du afspiller en sang på et website</string>
     <string name="fair_music_how_2">Den bliver gemt her, automatisk</string>
     <string name="fair_music_how_3">Den spiller igen, også offline</string>
     <string name="fair_music_plays_offline_one">1 sang, kan afspilles offline</string>
@@ -163,7 +163,7 @@
     <string name="fair_unlock_no_price">Pris ikke tilgængelig</string>
     <string name="fair_unlock_no_store">Kan ikke få forbindelse til Google Play. Prøv igen senere.</string>
     <string name="fair_unlock_failed">Købet gik ikke igennem. Du er ikke blevet opkrævet.</string>
-    <string name="fair_unlock_nothing">Intet køb fundet for denne Google-konto.</string>
+    <string name="fair_unlock_nothing">Der blev ikke fundet noget køb på denne Google-konto.</string>
     <string name="fair_unlock_pending">Venter på godkendelse. Dine sange bliver og spiller.</string>
     <string name="fair_unlock_unverified">Købet kunne ikke kontrolleres. Prøv »Gendan køb«.</string>
     <string name="fair_unlock_restore_failed">Kan ikke gendanne lige nu. Prøv igen senere.</string>

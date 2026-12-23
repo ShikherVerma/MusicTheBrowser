@@ -34,7 +34,7 @@
     <string name="fair_rename_playlist">재생목록 이름 변경</string>
     <string name="fair_remove_from_playlist">재생목록에서 제거</string>
     <string name="fair_delete_playlist">재생목록 삭제</string>
-    <string name="fair_delete_playlist_body">곡은 음악에 그대로 남습니다.</string>
+    <string name="fair_delete_playlist_body">곡은 ‘음악’에 그대로 남습니다.</string>
     <string name="fair_delete_song">‘%1$s’을(를) 삭제할까요?</string>
     <plurals name="fair_delete_songs">
         <item quantity="other">%1$s곡을 삭제할까요?</item>
@@ -54,7 +54,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">곡 또는 아티스트 검색</string>
     <string name="fair_home_overline">Fair Music Browser</string>
     <string name="fair_home_title">재생할 곡 찾기</string>
-    <string name="fair_home_body">재생한 모든 곡은 음악에 보관되어 오프라인에서도 재생할 수 있습니다.</string>
+    <string name="fair_home_body">재생한 모든 곡은 ‘음악’에 보관되어 오프라인에서도 재생할 수 있습니다.</string>
     <string name="fair_home_start_first_run">또는 여기서 시작</string>
     <string name="fair_home_start_returning">여기서 시작</string>
     <string name="fair_home_tile_piano">피아노</string>
@@ -69,10 +69,10 @@
     <string name="fair_home_hint">결과를 열고 재생을 누르세요</string>
     <string name="fair_home_kept">최근 보관한 곡</string>
     <string name="fair_home_all_music">모든 음악</string>
-    <string name="fair_home_illustration_a11y">곡을 재생하는 웹 페이지와 음악에 보관된 그 곡</string>
+    <string name="fair_home_illustration_a11y">곡을 재생하는 웹 페이지와 ‘음악’에 보관된 그 곡</string>
     <string name="fair_address_kept">보관됨</string>
     <string name="fair_address_not_kept">보관 안 됨</string>
-    <string name="fair_toast_kept">음악에 보관됨</string>
+    <string name="fair_toast_kept">‘음악’에 보관됨</string>
     <string name="fair_toast_drm">이 곡은 보관할 수 없습니다</string>
     <string name="fair_toast_drm_sub">사이트가 보호하는 곡입니다. 여기서는 계속 재생됩니다.</string>
     <string name="fair_toast_limit">무료 곡을 모두 사용했습니다</string>
@@ -92,13 +92,13 @@
     <string name="fair_settings_kept_unlimited">%1$s곡 · 무제한</string>
     <string name="fair_settings_unlock_buy">%1$s에 잠금 해제</string>
     <string name="fair_settings_unlock">잠금 해제</string>
-    <string name="fair_settings_restore">구입 복원</string>
+    <string name="fair_settings_restore">구매 복원</string>
     <string name="fair_settings_playing">재생</string>
     <string name="fair_settings_ads">광고 차단</string>
     <string name="fair_settings_ads_helper">모든 웹사이트에서</string>
     <string name="fair_settings_language">언어</string>
     <string name="fair_settings_language_default">휴대폰 기본값</string>
-    <string name="fair_settings_clear_history">웹 기록 지우기</string>
+    <string name="fair_settings_clear_history">방문 기록 삭제</string>
     <string name="fair_settings_more_fair">다른 Fair 앱</string>
     <string name="fair_settings_see_all">모든 Fair 앱 보기</string>
     <string name="fair_settings_about">정보</string>
@@ -142,7 +142,7 @@
     <string name="fair_row_failed">보관 안 됨 · 다시 시도</string>
     <string name="fair_row_needs_internet">인터넷 필요</string>
     <string name="fair_player_close">플레이어 닫기</string>
-    <string name="fair_player_paused">일시 정지됨</string>
+    <string name="fair_player_paused">일시정지됨</string>
     <string name="fair_player_sleep">취침 타이머</string>
     <string name="fair_player_up_next">다음 곡</string>
     <string name="fair_player_speed">재생 속도</string>
@@ -161,9 +161,9 @@
     <string name="fair_unlock_not_now">나중에</string>
     <string name="fair_unlock_no_price">가격 정보 없음</string>
     <string name="fair_unlock_no_store">Google Play에 연결할 수 없습니다. 나중에 다시 시도하세요.</string>
-    <string name="fair_unlock_failed">구입이 완료되지 않았습니다. 요금은 청구되지 않았습니다.</string>
-    <string name="fair_unlock_nothing">이 Google 계정으로 구입한 내역이 없습니다.</string>
+    <string name="fair_unlock_failed">구매가 완료되지 않았습니다. 요금은 청구되지 않았습니다.</string>
+    <string name="fair_unlock_nothing">이 Google 계정으로 구매한 내역이 없습니다.</string>
     <string name="fair_unlock_pending">승인을 기다리는 중입니다. 곡은 그대로 남아 재생됩니다.</string>
-    <string name="fair_unlock_unverified">구입을 확인할 수 없습니다. \'구입 복원\'을 시도해 보세요.</string>
+    <string name="fair_unlock_unverified">구매를 확인할 수 없습니다. ‘구매 복원’을 시도해 보세요.</string>
     <string name="fair_unlock_restore_failed">지금은 복원할 수 없습니다. 나중에 다시 시도하세요.</string>
 </resources>
