@@ -453,6 +453,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 });
 
         mRecyclerView = findViewById(R.id.recyclerview);
+        mRecyclerView.setBackgroundColor(getContext().getColor(R.color.fair_paper));
         LinearLayoutManagerWrapper linearLayoutManager =
                 new LinearLayoutManagerWrapper(mActivity, LinearLayoutManager.VERTICAL, false);
         mRecyclerView.setLayoutManager(linearLayoutManager);

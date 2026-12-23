@@ -5,6 +5,7 @@
 
 package org.chromium.chrome.browser.settings;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -16,6 +17,7 @@ import org.chromium.chrome.browser.browsing_data.BraveClearBrowsingDataFragment;
 import org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragment;
 import org.chromium.chrome.browser.download.settings.BraveDownloadSettings;
 import org.chromium.chrome.browser.download.settings.DownloadSettings;
+import org.chromium.chrome.browser.playlist.FairSettingsActivity;
 import org.chromium.chrome.browser.safe_browsing.settings.BraveStandardProtectionSettingsFragment;
 import org.chromium.chrome.browser.safe_browsing.settings.StandardProtectionSettingsFragment;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
@@ -38,14 +40,21 @@ public class BraveSettingsLauncherImpl extends SettingsNavigationImpl {
             @Nullable Bundle fragmentArgs,
             boolean addToBackStack,
             @Nullable String tag) {
+        // Music Browser: Settings are our own screen; of Chromium's only single pages open, each
+        // by itself, so that Back never leads to the browser's whole list.
+        if (fragment == null) {
+            Intent settings = new Intent(context, FairSettingsActivity.class);
+            settings.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            if (!(context instanceof Activity)) settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            return settings;
+        }
         // Substitute before calling super: SettingsIntentUtil decides whether the fragment is
         // standalone by reflecting on the fragment name, so it has to see the Brave class.
-        if (fragment != null) {
-            fragment = substituteFragment(fragment);
-        }
+        fragment = substituteFragment(fragment);
         Intent intent =
                 super.createSettingsIntent(context, fragment, fragmentArgs, addToBackStack, tag);
         intent.setClass(context, BraveSettingsActivity.class);
+        intent.putExtra(SettingsIntentUtil.EXTRA_SHOW_FRAGMENT_STANDALONE, true);
         return intent;
     }
 

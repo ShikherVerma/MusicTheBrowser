@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.annotation.StringRes;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -20,6 +21,7 @@ import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
 
+import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 
 import java.util.Collections;
@@ -39,7 +41,7 @@ public final class FairUnlock {
     private boolean mConnecting;
     private boolean mRestoreRequested;
     private boolean mBusy;
-    private String mError;
+    private @StringRes int mError;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     // Billing v9 can deliver setup failures and other callbacks on its worker pool.
@@ -60,7 +62,7 @@ public final class FairUnlock {
                         acceptPurchases(purchases, false);
                     } else if (result.getResponseCode()
                             != BillingClient.BillingResponseCode.USER_CANCELED) {
-                        mError = "The purchase couldn't be completed. Try again later.";
+                        mError = R.string.fair_unlock_failed;
                     }
                     changed();
                 })).build();
@@ -76,7 +78,8 @@ public final class FairUnlock {
     public boolean hasUnlockNotice() { return mJustUnlocked; }
     public void clearUnlockNotice() { mJustUnlocked = false; }
     public boolean isBusy() { return mBusy || mConnecting; }
-    public String error() { return mError; }
+    /** What went wrong last; 0 for nothing. */
+    public @StringRes int error() { return mError; }
     public LiveData<Integer> changes() { return mChanges; }
     public String price() {
         if (mProduct == null || mProduct.getOneTimePurchaseOfferDetails() == null) return null;
@@ -92,7 +95,7 @@ public final class FairUnlock {
             return;
         }
         mConnecting = true;
-        mError = null;
+        mError = 0;
         changed();
         mClient.startConnection(new BillingClientStateListener() {
             @Override
@@ -103,7 +106,7 @@ public final class FairUnlock {
                         queryPrice();
                         queryOwned();
                     } else {
-                        mError = "Can't reach Google Play. Try again later.";
+                        mError = R.string.fair_unlock_no_store;
                         mBusy = false;
                     }
                     changed();
@@ -115,7 +118,7 @@ public final class FairUnlock {
                 onMain(() -> {
                     mConnecting = false;
                     mBusy = false;
-                    mError = "Can't reach Google Play. Try again later.";
+                    mError = R.string.fair_unlock_no_store;
                     // Keep the cached entitlement offline. An explicit retry reconnects.
                     changed();
                 });
@@ -133,7 +136,7 @@ public final class FairUnlock {
                             if (PRODUCT_ID.equals(found.getProductId())) mProduct = found;
                         }
                     }
-                    if (price() == null) mError = "Can't reach Google Play. Try again later.";
+                    if (price() == null) mError = R.string.fair_unlock_no_store;
                     changed();
                 }));
     }
@@ -145,10 +148,10 @@ public final class FairUnlock {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                         acceptPurchases(purchases, true);
                         if (mRestoreRequested && !mUnlocked) {
-                            mError = "No purchase found for this Google account.";
+                            mError = R.string.fair_unlock_nothing;
                         }
                     } else if (mRestoreRequested) {
-                        mError = "Can't restore purchases right now. Try again later.";
+                        mError = R.string.fair_unlock_restore_failed;
                     }
                     mRestoreRequested = false;
                     changed();
@@ -160,7 +163,7 @@ public final class FairUnlock {
         for (Purchase purchase : purchases) {
             if (!purchase.getProducts().contains(PRODUCT_ID)) continue;
             if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                mError = "Purchase awaiting approval. Your songs are still available.";
+                mError = R.string.fair_unlock_pending;
                 continue;
             }
             if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
@@ -170,7 +173,7 @@ public final class FairUnlock {
                         .setPurchaseToken(purchase.getPurchaseToken()).build(), result -> onMain(() -> {
                             // A failed acknowledgement is retried on the next owned-purchase query.
                             if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                                mError = "Purchase saved. Reopen the app online to finish confirmation.";
+                                mError = R.string.fair_unlock_unverified;
                                 changed();
                             }
                         }));
@@ -186,7 +189,7 @@ public final class FairUnlock {
     public void purchase(Activity activity) {
         if (mProduct == null || isBusy() || mUnlocked) return;
         mBusy = true;
-        mError = null;
+        mError = 0;
         BillingFlowParams.ProductDetailsParams.Builder productBuilder =
                 BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(mProduct);
         var offer = mProduct.getOneTimePurchaseOfferDetails();
@@ -198,7 +201,7 @@ public final class FairUnlock {
                 .setProductDetailsParamsList(Collections.singletonList(product)).build());
         if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
             mBusy = false;
-            mError = "The purchase couldn't be opened. Try again later.";
+            mError = R.string.fair_unlock_failed;
         }
         changed();
     }
@@ -206,7 +209,7 @@ public final class FairUnlock {
     public void restore() {
         mRestoreRequested = true;
         mBusy = true;
-        mError = null;
+        mError = 0;
         connect();
     }
 

@@ -184,11 +184,8 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        // Music Browser: replace the otherwise-empty image-credit slot with Home.
-        if (holder instanceof FairHomeViewHolder) {
-            ((FairHomeViewHolder) holder).refresh();
-            return;
-        }
+        // Music Browser: Home follows the library by itself.
+        if (holder instanceof FairHomeViewHolder) return;
         if (holder instanceof StatsViewHolder) {
             StatsViewHolder statsViewHolder = (StatsViewHolder) holder;
 
@@ -542,7 +539,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 return new NewContentViewHolder(view);
             case TYPE_IMAGE_CREDIT:
                 // Music Browser: replace the otherwise-empty image-credit slot with Home.
-                return new FairHomeViewHolder(mActivity, mGlide);
+                return new FairHomeViewHolder(mActivity);
             case TYPE_NEWS_OPTIN:
                 view =
                         LayoutInflater.from(parent.getContext())
@@ -564,19 +561,6 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                                 .inflate(R.layout.brave_news_row, parent, false);
                 return new NewsViewHolder(view);
         }
-    }
-
-    // Music Browser: the holder owns its mojo observer only while Home is visible.
-    @Override
-    public void onViewAttachedToWindow(RecyclerView.ViewHolder holder) {
-        super.onViewAttachedToWindow(holder);
-        if (holder instanceof FairHomeViewHolder) ((FairHomeViewHolder) holder).attach();
-    }
-
-    @Override
-    public void onViewDetachedFromWindow(RecyclerView.ViewHolder holder) {
-        if (holder instanceof FairHomeViewHolder) ((FairHomeViewHolder) holder).detach();
-        super.onViewDetachedFromWindow(holder);
     }
 
     @Override

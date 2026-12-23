@@ -29,6 +29,7 @@ import org.chromium.chrome.browser.browsing_data.ClearBrowsingDataFragment;
 import org.chromium.chrome.browser.download.settings.BraveDownloadSettings;
 import org.chromium.chrome.browser.download.settings.DownloadSettings;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
+import org.chromium.chrome.browser.playlist.FairSettingsActivity;
 import org.chromium.chrome.browser.safe_browsing.settings.BraveStandardProtectionSettingsFragment;
 import org.chromium.chrome.browser.safe_browsing.settings.StandardProtectionSettingsFragment;
 import org.chromium.components.browser_ui.settings.SettingsNavigation.SettingsFragment;
@@ -125,15 +126,13 @@ public class BraveSettingsLauncherImplTest {
     }
 
     @Test
-    public void testMainSettingsStillOpensBraveSettingsActivity() {
+    public void testMainSettingsAreOurOwnScreen() {
         Intent intent =
                 mSettingsNavigation.createSettingsIntent(
                         mContext, SettingsFragment.MAIN, /* fragmentArgs= */ null);
 
-        // MAIN maps to a null fragment, so there is nothing to substitute, but the intent must
-        // still target the Brave settings activity.
         assertNull(showFragmentName(intent));
-        assertEquals(BraveSettingsActivity.class.getName(), intent.getComponent().getClassName());
+        assertEquals(FairSettingsActivity.class.getName(), intent.getComponent().getClassName());
     }
 
     private void assertShowsBraveClearBrowsingData(Intent intent) {
