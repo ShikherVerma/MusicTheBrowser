@@ -82,6 +82,9 @@ final class FairSleeveDrawable extends Drawable {
         }
         mText.setTypeface(mSerif);
         mText.setTextSize(side * 0.105f);
+        // A longer title gets smaller letters first.
+        float needed = mText.measureText(mTitle);
+        if (needed > room) mText.setTextSize(side * 0.105f * Math.max(0.7f, room / needed * 0.99f));
         canvas.drawText(fitted(mTitle, room), left, bottom, mText);
     }
 
