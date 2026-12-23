@@ -133,7 +133,6 @@ import java.util.function.Supplier;
 @SuppressWarnings("UseSharedPreferencesManagerFromChromeCheck")
 public class BraveToolbarManager extends ToolbarManager
         implements OnSharedPreferenceChangeListener {
-    private static final String TAG = "BraveToolbarManager";
 
     // To delete in bytecode, members from parent class will be used instead.
     private SettableMonotonicObservableSupplier<BottomControlsCoordinator>
