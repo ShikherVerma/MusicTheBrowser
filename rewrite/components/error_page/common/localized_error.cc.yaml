@@ -1,0 +1,8 @@
+# Copyright 2026 The Music Browser Authors. MPL-2.0.
+
+substitutions:
+  - description: |
+      Music Browser: a page without a connection offers no "Load page later": it promises a notification, and this app sends none.
+    regex:
+      re_pattern: '#if BUILDFLAG\(IS_ANDROID\)(\n  if \(!is_post && !result\.reload_button_shown && !is_incognito &&)'
+      replace: '#if 0  // Music Browser\1'
