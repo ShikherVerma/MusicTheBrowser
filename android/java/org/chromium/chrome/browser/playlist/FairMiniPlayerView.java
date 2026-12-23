@@ -58,6 +58,7 @@ final class FairMiniPlayerView extends FrameLayout
         card.setElevation(FairStyle.dp(context, 5));
         // The page or the list below must not get its taps.
         card.setClickable(true);
+        card.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         addView(card, new LayoutParams(FairStyle.match(), FairStyle.match()));
 
         LinearLayout row = FairStyle.row(context);

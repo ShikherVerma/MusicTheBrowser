@@ -78,20 +78,25 @@ public final class FairKeepGate {
 
     /**
      * One page can play many songs, so a page stands for its song only when the media has no
-     * address of its own. Otherwise the media's address tells songs apart, except that a signed one
-     * is new at every visit: the same file on the same page is the same song, unless its length
-     * says otherwise.
+     * address of its own, and then only while the length is the same. Otherwise the media's address
+     * tells songs apart, except that a signed one is new at every visit: the same file on the same
+     * page is the same song, unless its length says otherwise.
      */
     static boolean isSameSong(Song heard, boolean isPageResolved, Song kept) {
         boolean samePage = songPage(heard.page).equals(songPage(kept.page));
-        if (isPageResolved || isWatchPage(heard.page)) return samePage;
+        if (isWatchPage(heard.page)) return samePage;
+        if (isPageResolved) return samePage && canBeAsLong(heard, kept);
         if (heard.media.isEmpty()) return false;
         if (heard.media.equals(kept.media)) return true;
         return samePage
                 && withoutQuery(heard.media).equals(withoutQuery(kept.media))
-                && (heard.seconds <= 0
-                        || kept.seconds <= 0
-                        || Math.abs(heard.seconds - kept.seconds) <= SAME_LENGTH_SECONDS);
+                && canBeAsLong(heard, kept);
+    }
+
+    private static boolean canBeAsLong(Song a, Song b) {
+        return a.seconds <= 0
+                || b.seconds <= 0
+                || Math.abs(a.seconds - b.seconds) <= SAME_LENGTH_SECONDS;
     }
 
     private static final Pattern VIDEO_ID = Pattern.compile("(?:^|&)v=([\\w-]{11})(?:&|$)");

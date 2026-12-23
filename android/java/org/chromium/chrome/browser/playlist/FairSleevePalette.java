@@ -36,11 +36,12 @@ public final class FairSleevePalette {
 
     /** The first letter or digit; empty when there is none. */
     public static String mark(String title) {
-        return title.codePoints()
-                .filter(Character::isLetterOrDigit)
-                .mapToObj(c -> new String(Character.toChars(Character.toUpperCase(c))))
-                .findFirst()
-                .orElse("");
+        for (int c : title.codePoints().toArray()) {
+            if (Character.isLetterOrDigit(c)) {
+                return new String(Character.toChars(Character.toUpperCase(c)));
+            }
+        }
+        return "";
     }
 
     private FairSleevePalette() {}

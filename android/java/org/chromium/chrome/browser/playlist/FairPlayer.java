@@ -21,6 +21,7 @@ import androidx.media3.datasource.ResolvingDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 
+import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.chrome.browser.content.ContentUtils;
 import org.chromium.chrome.browser.playlist.FairLibrary.KeepState;
@@ -82,7 +83,7 @@ public final class FairPlayer implements Player.Listener, FairLibrary.Listener {
     private long mSleepsAt;
 
     public static FairPlayer get(Context context) {
-        if (sInstance == null) sInstance = new FairPlayer(context.getApplicationContext());
+        if (sInstance == null) sInstance = new FairPlayer(ContextUtils.getApplicationContext());
         return sInstance;
     }
 
@@ -443,6 +444,15 @@ public final class FairPlayer implements Player.Listener, FairLibrary.Listener {
         // Our own lookup gives its answer itself.
         if (kept || !id.equals(mWaitingForCopy) || mLookedUp.contains(id)) return;
         if (!lookUp(id)) lookUpEnded(id);
+    }
+
+    /** A song that left the library while nobody could say so. */
+    @Override
+    public void onLibraryChanged() {
+        if (mQueue == null) return;
+        for (String id : new ArrayList<>(mQueue.order())) {
+            if (mLibrary.song(id) == null) onSongDeleted(id);
+        }
     }
 
     @Override

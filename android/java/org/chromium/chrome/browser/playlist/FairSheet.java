@@ -14,6 +14,10 @@ import org.chromium.chrome.R;
 
 /** Music Browser: the shape of our sheets: as high as what is in them, with round corners. */
 final class FairSheet {
+    static BottomSheetDialog dialog(Context context) {
+        return new BottomSheetDialog(context, R.style.FairSheetTheme);
+    }
+
     /** After {@code setContentView}. */
     static void style(BottomSheetDialog dialog, @ColorRes int color) {
         View sheet = dialog.findViewById(R.id.design_bottom_sheet);

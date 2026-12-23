@@ -48,7 +48,7 @@ public final class FairUnlockSheet {
         BottomSheetDialog open = sOpen.get();
         if (open != null && open.isShowing()) return;
 
-        BottomSheetDialog dialog = new BottomSheetDialog(activity);
+        BottomSheetDialog dialog = FairSheet.dialog(activity);
         Sheet sheet = new Sheet(activity, refused, dialog::dismiss);
         dialog.setContentView(sheet);
         FairSheet.style(dialog, R.color.fair_system_page);

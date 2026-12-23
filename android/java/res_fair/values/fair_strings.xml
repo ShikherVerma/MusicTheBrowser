@@ -73,7 +73,10 @@
     <!-- Question; the song's title. -->
     <string name="fair_delete_song">Delete “%1$s”?</string>
     <!-- Question; a number above one. -->
-    <string name="fair_delete_songs">Delete %1$s songs?</string>
+    <plurals name="fair_delete_songs">
+        <item quantity="one">Delete %1$s song?</item>
+        <item quantity="other">Delete %1$s songs?</item>
+    </plurals>
     <!-- Below the question whether to delete songs. -->
     <string name="fair_delete_body">They also leave your playlists.</string>
     <!-- Below the question whether to delete a song. -->

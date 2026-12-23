@@ -3,6 +3,7 @@ package org.chromium.chrome.browser.playlist;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 
@@ -12,6 +13,7 @@ import com.bumptech.glide.request.target.Target;
 import com.bumptech.glide.request.transition.Transition;
 
 import org.chromium.base.Callback;
+import org.chromium.base.ContextUtils;
 
 /**
  * Music Browser: a song's cover for one place on the screen. The printed sleeve shows at once and
@@ -51,7 +53,7 @@ final class FairCovers {
                     @Override
                     public void onLoadCleared(Drawable placeholder) {}
                 };
-        Glide.with(mContext.getApplicationContext())
+        Glide.with(ContextUtils.getApplicationContext())
                 .asBitmap()
                 .load(cover)
                 .centerCrop()
@@ -71,14 +73,25 @@ final class FairCovers {
 
     private void stop() {
         if (mLoading == null) return;
-        Glide.with(mContext.getApplicationContext()).clear(mLoading);
+        Glide.with(ContextUtils.getApplicationContext()).clear(mLoading);
         mLoading = null;
     }
 
     static int averageColor(Drawable cover) {
         if (cover instanceof FairSleeveDrawable) return ((FairSleeveDrawable) cover).averageColor();
         Bitmap picture = ((BitmapDrawable) cover).getBitmap();
-        Bitmap one = Bitmap.createScaledBitmap(picture, 1, 1, /* filter= */ true);
-        return one.getPixel(0, 0);
+        int width = picture.getWidth();
+        int[] pixels = new int[width * picture.getHeight()];
+        picture.getPixels(pixels, 0, width, 0, 0, width, picture.getHeight());
+        long red = 0;
+        long green = 0;
+        long blue = 0;
+        for (int pixel : pixels) {
+            red += Color.red(pixel);
+            green += Color.green(pixel);
+            blue += Color.blue(pixel);
+        }
+        int count = pixels.length;
+        return Color.rgb((int) (red / count), (int) (green / count), (int) (blue / count));
     }
 }

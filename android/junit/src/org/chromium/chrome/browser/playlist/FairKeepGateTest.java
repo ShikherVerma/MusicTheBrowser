@@ -104,7 +104,10 @@ public class FairKeepGateTest {
     public void testAPageStandsForAStreamWithoutAnAddress() {
         Song kept = song(PAGE, "https://cdn.example/found.mp4", 200);
         assertEquals(Decision.ALREADY_KEPT, heardStream(song(PAGE, "", 200), kept));
+        assertEquals(Decision.ALREADY_KEPT, heardStream(song(PAGE, "", 0), kept));
         assertEquals(Decision.KEEP, heardStream(song(PAGE + "/2", "", 200), kept));
+        // The page went on to its next song.
+        assertEquals(Decision.KEEP, heardStream(song(PAGE, "", 241), kept));
     }
 
     @Test

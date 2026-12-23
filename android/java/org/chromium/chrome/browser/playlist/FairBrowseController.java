@@ -564,6 +564,7 @@ public final class FairBrowseController
         row.setBackgroundColor(context.getColor(R.color.fair_paper));
         row.setPadding(FairStyle.dp(context, 16), 0, FairStyle.dp(context, 4), 0);
         row.setClickable(true);
+        row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         TextView words =
                 FairStyle.text(context, R.string.fair_home_hint, 15, R.color.fair_ink);
         int above = FairStyle.dp(context, 8);

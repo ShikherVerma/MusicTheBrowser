@@ -55,7 +55,8 @@ public class BraveTabCreator extends ChromeTabCreator {
 
     /**
      * Music Browser: one tab. What would open another loads in it: links, other apps, Home. Only
-     * the first tab, and tabs that move here with their page, are made as usual.
+     * the first tab, tabs that come back at a start (the others are closed then), and tabs that move
+     * here with their page are made as usual.
      */
     @Override
     @Nullable Tab createNewTab(
@@ -69,6 +70,7 @@ public class BraveTabCreator extends ChromeTabCreator {
         Tab tab = mIsPrivate ? null : currentTab();
         if (tab == null
                 || copyHistory
+                || type == TabLaunchType.FROM_RESTORE
                 || type == TabLaunchType.FROM_SYNC_BACKGROUND
                 || type == TabLaunchType.FROM_SPECULATIVE_BACKGROUND_CREATION
                 || TabLaunchTypeUtils.isReparentingLaunch(type)

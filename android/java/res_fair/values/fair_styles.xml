@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Browser: our sheets go on behind the system's bar; what is in them ends above it. -->
+<resources>
+    <style name="FairSheetTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="bottomSheetStyle">@style/FairSheetStyle</item>
+    </style>
+    <style name="FairSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="paddingBottomSystemWindowInsets">true</item>
+    </style>
+</resources>

@@ -8,7 +8,6 @@ package org.chromium.chrome.browser.omnibox;
 import android.content.Context;
 import android.text.TextUtils;
 
-
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.OneshotSupplier;
@@ -38,19 +37,15 @@ import java.util.function.Supplier;
 @NullMarked
 public class BraveLocationBarMediator extends LocationBarMediator {
     // To delete in bytecode, members from parent class will be used instead.
-    private WindowAndroid mWindowAndroid;
     private LocationBarLayout mLocationBarLayout;
     private boolean mIsUrlFocusChangeInProgress;
     private boolean mUrlHasFocus;
-    private boolean mIsTablet;
     private boolean mNativeInitialized;
-    private boolean mIsLocationBarFocusedFromNtpScroll;
-    private Context mContext;
     private OneshotSupplier<TemplateUrlService> mTemplateUrlServiceSupplier;
     private AutocompleteCoordinator mAutocompleteCoordinator;
     private UrlBarCoordinator mUrlCoordinator;
 
-    // The fields mWindowAndroid, mLocationBarLayout, mContext, mTemplateUrlServiceSupplier are
+    // The fields mLocationBarLayout and mTemplateUrlServiceSupplier are
     // initialized at LocationBarMediator.ctor and are declared here only to be removed later
     // with asm. NullAway expects them to be initialized here, so ignore this warning.
     @SuppressWarnings("NullAway")

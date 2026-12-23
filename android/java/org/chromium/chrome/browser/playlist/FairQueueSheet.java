@@ -22,7 +22,7 @@ import java.util.List;
 /** Music Browser: all of Up next, from the song that plays on, in the order it plays. */
 final class FairQueueSheet {
     static void show(Context context) {
-        BottomSheetDialog dialog = new BottomSheetDialog(context);
+        BottomSheetDialog dialog = FairSheet.dialog(context);
         LinearLayout column = FairStyle.column(context);
         TextView heading = FairStyle.heading(context, R.string.fair_player_up_next, 23);
         int side = FairStyle.dp(context, 20);

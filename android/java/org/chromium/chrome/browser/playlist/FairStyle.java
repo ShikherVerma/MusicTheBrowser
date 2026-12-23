@@ -9,8 +9,10 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -37,6 +39,9 @@ import org.chromium.chrome.R;
 public final class FairStyle {
     /** From here on rows of buttons stack instead of standing side by side. */
     private static final float LARGE_TEXT = 1.5f;
+
+    /** The least a finger needs. */
+    private static final int TOUCH_DP = 48;
 
     public static int dp(Context context, float value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
@@ -179,19 +184,18 @@ public final class FairStyle {
 
     /** {@code content} null for a borderless one. */
     public static Drawable ripple(Context context, Drawable content) {
-        int ink = context.getColor(R.color.fair_ink);
-        ColorStateList touch =
-                ColorStateList.valueOf(
-                        Color.argb(31, Color.red(ink), Color.green(ink), Color.blue(ink)));
-        return new RippleDrawable(touch, content, null);
+        return new RippleDrawable(touch(context), content, null);
     }
 
     /** For rows as wide as the screen. */
     public static Drawable rowRipple(Context context) {
-        return new RippleDrawable(
-                ((RippleDrawable) ripple(context, null)).getEffectColor(),
-                null,
-                new android.graphics.drawable.ColorDrawable(Color.WHITE));
+        return new RippleDrawable(touch(context), null, new ColorDrawable(Color.WHITE));
+    }
+
+    private static ColorStateList touch(Context context) {
+        int ink = context.getColor(R.color.fair_ink);
+        return ColorStateList.valueOf(
+                Color.argb(31, Color.red(ink), Color.green(ink), Color.blue(ink)));
     }
 
     // ---- Buttons ----
@@ -234,9 +238,10 @@ public final class FairStyle {
         LinearLayout pill = new LinearLayout(context);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         int side = dp(context, 18);
-        pill.setPadding(side, dp(context, 4), side, dp(context, 4));
-        pill.setMinimumHeight(dp(context, heightDp));
-        pill.setBackground(
+        // A lower one is still as easy to hit.
+        int around = dp(context, Math.max(0, TOUCH_DP - heightDp) / 2f);
+        pill.setMinimumHeight(dp(context, heightDp) + 2 * around);
+        Drawable shape =
                 ripple(
                         context,
                         isFilled
@@ -246,7 +251,10 @@ public final class FairStyle {
                                         R.color.fair_paper,
                                         R.color.fair_ink,
                                         1.5f,
-                                        heightDp)));
+                                        heightDp));
+        pill.setBackground(new InsetDrawable(shape, 0, around, 0, around));
+        // After the background, which has a padding of its own.
+        pill.setPadding(side, around + dp(context, 4), side, around + dp(context, 4));
         TextView words = capped(text(context, label, sp, color), sp, 2);
         ImageView icon = icon(context, image, color);
         int size = dp(context, 21);

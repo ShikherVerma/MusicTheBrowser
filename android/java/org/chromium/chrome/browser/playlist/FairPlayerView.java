@@ -55,6 +55,10 @@ final class FairPlayerView extends FrameLayout
     private final FairPlayer mPlayer;
     private final FairLibrary mLibrary;
     private final FairPlayerLayout mSizes;
+
+    /** Of the window without the system's bars, in pixels. */
+    private final int mWidth;
+
     private final Runnable mFollow = this::follow;
 
     private final FairRecordView mRecord;
@@ -97,12 +101,14 @@ final class FairPlayerView extends FrameLayout
         mPlayer = FairPlayer.get(context);
         mLibrary = FairLibrary.get(context);
         float density = context.getResources().getDisplayMetrics().density;
+        mWidth = width;
         mSizes =
                 new FairPlayerLayout(
                         width / density, height / density, FairStyle.textScale(context));
         setBackgroundColor(context.getColor(R.color.fair_paper));
         // Taps don't reach the library behind it.
         setClickable(true);
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         View wash = new View(context);
         addView(wash, new LayoutParams(FairStyle.match(), FairStyle.match()));
@@ -252,8 +258,13 @@ final class FairPlayerView extends FrameLayout
         names.addView(mTitle, FairStyle.below(context, 0));
         names.addView(mArtist, FairStyle.below(context, 3));
         column.addView(names, block(mSizes.titleBlock, FairPlayerLayout.TITLE_TOP));
-        column.addView(slider(), block(mSizes.scrubber, FairPlayerLayout.SCRUBBER_TOP));
-        column.addView(transport(), block(FairPlayerLayout.TRANSPORT, FairPlayerLayout.TRANSPORT_TOP));
+        // The room above the buttons belongs to the times: "Try again" between them is a target.
+        column.addView(
+                slider(),
+                block(
+                        mSizes.scrubber + FairPlayerLayout.TRANSPORT_TOP,
+                        FairPlayerLayout.SCRUBBER_TOP));
+        column.addView(transport(), block(FairPlayerLayout.TRANSPORT, 0));
     }
 
     private LinearLayout.LayoutParams block(int height, int top) {
@@ -303,8 +314,10 @@ final class FairPlayerView extends FrameLayout
         times.addView(mPlayed, at(Gravity.START));
         times.addView(mLeft, at(Gravity.END));
         mState.setOnClickListener(view -> keepAgain());
-        times.addView(mState, at(Gravity.CENTER_HORIZONTAL));
-        column.addView(times, FairStyle.below(context, 0));
+        LayoutParams middle = at(Gravity.CENTER_HORIZONTAL);
+        middle.height = FairStyle.match();
+        times.addView(mState, middle);
+        column.addView(times, new LinearLayout.LayoutParams(FairStyle.match(), 0, 1));
         return column;
     }
 
@@ -590,6 +603,18 @@ final class FairPlayerView extends FrameLayout
                 context.getColor(canTry ? R.color.fair_accent : R.color.fair_ink_secondary));
         mState.setClickable(canTry);
         mState.setVisibility(words.length() == 0 ? INVISIBLE : VISIBLE);
+        // Long words, or large ones, take the place of the times; the slider says those too.
+        float times = 2 * mLeft.getPaint().measureText("\u221200:00 ");
+        boolean fits = mState.getPaint().measureText(words.toString()) <= columnWidth() - times;
+        mPlayed.setVisibility(fits ? VISIBLE : INVISIBLE);
+        mLeft.setVisibility(fits ? VISIBLE : INVISIBLE);
+    }
+
+    /** Where the slider and the times are. */
+    private int columnWidth() {
+        int sides = 2 * FairPlayerLayout.MARGIN;
+        if (mSizes.isWide) sides += FairPlayerLayout.MARGIN + mSizes.cover + mSizes.recordShift;
+        return mWidth - FairStyle.dp(getContext(), sides);
     }
 
     private void keepAgain() {
@@ -668,8 +693,8 @@ final class FairPlayerView extends FrameLayout
     private void showTime(long positionMs) {
         long length = mPlayer.lengthMs() / 1000;
         long position = positionMs / 1000;
-        mPlayed.setText(FairSong.time(position));
-        mLeft.setText(length <= 0 ? "" : "\u2212" + FairSong.time(length - position));
+        setTime(mPlayed, FairSong.time(position));
+        setTime(mLeft, length <= 0 ? "" : "\u2212" + FairSong.time(length - position));
         mSlider.setEnabled(length > 0);
         String spoken =
                 getContext()
@@ -681,6 +706,11 @@ final class FairPlayerView extends FrameLayout
         if (mIsSliding || !mSlider.isAccessibilityFocused()) {
             ViewCompat.setStateDescription(mSlider, spoken);
         }
+    }
+
+    /** It is asked four times a second; the same words again would lay the screen out again. */
+    private static void setTime(TextView view, String time) {
+        if (!time.contentEquals(view.getText())) view.setText(time);
     }
 
     private final class Sliding implements SeekBar.OnSeekBarChangeListener {
@@ -714,7 +744,7 @@ final class FairPlayerView extends FrameLayout
         long left = mPlayer.sleepsInMs();
         boolean isOn = left > 0 || mPlayer.sleepsAtEndOfSong();
         tint(mSleep, isOn ? R.color.fair_accent : R.color.fair_ink_secondary);
-        mSleepLeft.setText(left > 0 ? FairSong.time((left + 999) / 1000) : "");
+        setTime(mSleepLeft, left > 0 ? FairSong.time((left + 999) / 1000) : "");
     }
 
     private void showSleepMenu() {
@@ -755,6 +785,7 @@ final class FairPlayerView extends FrameLayout
         if (song == null) return;
         FairMenu menu = new FairMenu(getContext());
         menu.item(R.string.fair_player_speed, () -> showSpeedMenu(button));
+        if (mState.isClickable()) menu.item(R.string.fair_toast_retry, this::keepAgain);
         FairSongMenu.addTo(menu, getContext(), song, null);
         menu.showAt(button);
     }

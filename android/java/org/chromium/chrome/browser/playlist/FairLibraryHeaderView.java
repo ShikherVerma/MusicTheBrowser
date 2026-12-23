@@ -67,11 +67,12 @@ final class FairLibraryHeaderView extends LinearLayout {
         }
     }
 
-    /** A narrow phone has no room for the title and two buttons side by side. */
-    private static final int STACKS_BELOW_DP = 360;
+    private static final int SIDE_DP = 20;
+    private static final int GAP_DP = 12;
 
+    private final LinearLayout mTop;
     private final TextView mTitle;
-    private final View mPlayButtons;
+    private final LinearLayout mPlayButtons;
     private final TextView mSummary;
     private final TextView mUnlock;
     private final View mFirstSong;
@@ -81,40 +82,27 @@ final class FairLibraryHeaderView extends LinearLayout {
     FairLibraryHeaderView(Context context, Listener listener) {
         super(context);
         setOrientation(VERTICAL);
-        int side = FairStyle.dp(context, 20);
+        int side = FairStyle.dp(context, SIDE_DP);
         setPadding(side, FairStyle.dp(context, 2), side, FairStyle.dp(context, 18));
 
-        boolean stacks =
-                FairStyle.isLargeText(context)
-                        || context.getResources().getConfiguration().screenWidthDp
-                                < STACKS_BELOW_DP;
-        LinearLayout top = stacks ? FairStyle.column(context) : FairStyle.row(context);
+        mTop = FairStyle.row(context);
         mTitle = FairStyle.serifText(context, 42, R.color.fair_ink);
         FairStyle.capped(mTitle, 42, 1.6f);
         mTitle.setAccessibilityHeading(true);
-        LinearLayout buttons = FairStyle.row(context);
+        mPlayButtons = FairStyle.row(context);
         View shuffle =
                 pill(R.string.fair_music_shuffle, R.drawable.fair_ic_shuffle, false);
         shuffle.setOnClickListener(view -> listener.onPlayAll(/* shuffled= */ true));
         View play = pill(R.string.fair_music_play_all, R.drawable.fair_ic_play, true);
         play.setOnClickListener(view -> listener.onPlayAll(/* shuffled= */ false));
-        buttons.addView(shuffle);
+        mPlayButtons.addView(shuffle);
         LinearLayout.LayoutParams second =
                 new LinearLayout.LayoutParams(FairStyle.wrap(), FairStyle.wrap());
         second.setMarginStart(FairStyle.dp(context, 8));
-        buttons.addView(play, second);
-        mPlayButtons = buttons;
-        if (stacks) {
-            top.addView(mTitle, FairStyle.below(context, 0));
-            LinearLayout.LayoutParams under =
-                    new LinearLayout.LayoutParams(FairStyle.wrap(), FairStyle.wrap());
-            under.topMargin = FairStyle.dp(context, 10);
-            top.addView(buttons, under);
-        } else {
-            top.addView(mTitle, FairStyle.rest());
-            top.addView(buttons);
-        }
-        addView(top, FairStyle.below(context, 0));
+        mPlayButtons.addView(play, second);
+        mTop.addView(mTitle, FairStyle.rest());
+        mTop.addView(mPlayButtons);
+        addView(mTop, FairStyle.below(context, 0));
 
         LinearLayout line = FairStyle.row(context);
         mSummary = FairStyle.text(context, 14.5f, R.color.fair_ink_secondary);
@@ -154,8 +142,44 @@ final class FairLibraryHeaderView extends LinearLayout {
         return FairStyle.pill(getContext(), label, image, isFilled, /* iconFirst= */ true, 15, 44);
     }
 
+    /**
+     * The buttons stand beside the title when both fit on the screen's width, else below it, and
+     * below each other when even they don't. Known from the words alone.
+     */
+    private void arrange(Look look) {
+        Context context = getContext();
+        int room =
+                FairStyle.dp(
+                        context,
+                        context.getResources().getConfiguration().screenWidthDp - 2 * SIDE_DP);
+        mPlayButtons.setOrientation(HORIZONTAL);
+        int any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        mPlayButtons.measure(any, any);
+        int buttons = mPlayButtons.getMeasuredWidth();
+        int title = (int) Math.ceil(mTitle.getPaint().measureText(look.mTitle));
+        boolean fits = title + FairStyle.dp(context, GAP_DP) + buttons <= room;
+        boolean stacks = look.mHasPlayButtons && !fits;
+
+        mTop.setOrientation(stacks ? VERTICAL : HORIZONTAL);
+        mTop.setGravity(stacks ? Gravity.START : Gravity.CENTER_VERTICAL);
+        mTitle.setLayoutParams(stacks ? FairStyle.below(context, 0) : FairStyle.rest());
+        LinearLayout.LayoutParams place =
+                new LinearLayout.LayoutParams(FairStyle.wrap(), FairStyle.wrap());
+        place.topMargin = stacks ? FairStyle.dp(context, 10) : 0;
+        mPlayButtons.setLayoutParams(place);
+
+        boolean isColumn = buttons > room;
+        mPlayButtons.setOrientation(isColumn ? VERTICAL : HORIZONTAL);
+        mPlayButtons.setGravity(isColumn ? Gravity.START : Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams second =
+                (LinearLayout.LayoutParams) mPlayButtons.getChildAt(1).getLayoutParams();
+        second.setMarginStart(isColumn ? 0 : FairStyle.dp(context, 8));
+        second.topMargin = isColumn ? FairStyle.dp(context, 8) : 0;
+    }
+
     void show(Look look) {
         mTitle.setText(look.mTitle);
+        arrange(look);
         mPlayButtons.setVisibility(look.mHasPlayButtons ? VISIBLE : GONE);
         mSummary.setText(FairStyle.numbers(look.mSummary));
         mSummary.setVisibility(look.mSummary.isEmpty() ? GONE : VISIBLE);

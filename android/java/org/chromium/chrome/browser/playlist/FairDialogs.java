@@ -67,7 +67,12 @@ final class FairDialogs {
             if (song == null) return;
             title = context.getString(R.string.fair_delete_song, song.title);
         } else {
-            title = context.getString(R.string.fair_delete_songs, FairMusic.number(ids.size()));
+            title =
+                    context.getResources()
+                            .getQuantityString(
+                                    R.plurals.fair_delete_songs,
+                                    ids.size(),
+                                    FairMusic.number(ids.size()));
         }
         confirm(
                 context,

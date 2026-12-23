@@ -9,6 +9,7 @@ import com.brave.playlist.util.ConstantUtils;
 import com.brave.playlist.util.PlaylistUtils;
 
 import org.chromium.base.Callback;
+import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.base.ObserverList;
 import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.PlaylistServiceObserverImplDelegate;
@@ -110,7 +111,7 @@ public final class FairLibrary
     private final Set<String> mJoining = new HashSet<>();
 
     public static FairLibrary get(Context context) {
-        if (sInstance == null) sInstance = new FairLibrary(context.getApplicationContext());
+        if (sInstance == null) sInstance = new FairLibrary(ContextUtils.getApplicationContext());
         return sInstance;
     }
 
@@ -305,6 +306,7 @@ public final class FairLibrary
 
     /** The playlist goes, its songs stay in the library. */
     public void deletePlaylist(FairPlaylist playlist) {
+        if (!connect()) return;
         removeFromPlaylist(playlist, playlist.songs);
         mService.removePlaylist(playlist.id);
     }
@@ -316,8 +318,9 @@ public final class FairLibrary
 
     /** {@code playlistId} null for all songs, whose order is the default list's. */
     public void move(String playlistId, String id, int to) {
-        if (!connect()) return;
-        int last = (playlistId == null ? mDefaultList : playlist(playlistId).songs).size() - 1;
+        FairPlaylist playlist = playlistId == null ? null : playlist(playlistId);
+        if ((playlistId != null && playlist == null) || !connect()) return;
+        int last = (playlist == null ? mDefaultList : playlist.songs).size() - 1;
         mService.reorderItemFromPlaylist(
                 playlistId == null ? ConstantUtils.DEFAULT_PLAYLIST : playlistId,
                 id,
