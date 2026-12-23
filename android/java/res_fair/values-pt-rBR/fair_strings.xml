@@ -54,7 +54,7 @@
     <string name="fair_tagline_fairforbidden">Descreva a palavra sem dizer as proibidas.</string>
     <string name="omnibox_empty_hint">Busque uma música ou artista</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Busque uma música ou artista</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Música</string>
     <string name="fair_home_title">Encontre uma música para tocar</string>
     <string name="fair_home_body">Tudo o que você toca fica guardado em Música, pronto para tocar offline.</string>
     <string name="fair_home_start_first_run">Ou comece com</string>

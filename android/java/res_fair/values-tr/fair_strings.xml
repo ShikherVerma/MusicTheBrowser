@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Yasaklı kelimeleri söylemeden kelimeyi anlat.</string>
     <string name="omnibox_empty_hint">Şarkı ya da sanatçı ara</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Şarkı ya da sanatçı ara</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Müzik</string>
     <string name="fair_home_title">Çalacak bir şarkı bul</string>
     <string name="fair_home_body">Çaldığın her şey Müzik\'te saklanır ve çevrimdışı çalmaya hazır olur.</string>
     <string name="fair_home_start_first_run">Ya da şununla başla</string>

@@ -69,8 +69,48 @@ brave_java_resources = [
   "java/res/xml/secure_dns_settings.xml",
 ]
 
-brave_base_module_resources =
-    [ "java/res_chromium_base/drawable-night/themed_app_icon.xml" ]
+# Music Browser: the names under the icon are made by fair_strings.py.
+brave_base_module_resources = [
+  "java/res_chromium_base/drawable-night/themed_app_icon.xml",
+  "java/res_chromium_base/values-ar/channel_constants.xml",
+  "java/res_chromium_base/values-bg/channel_constants.xml",
+  "java/res_chromium_base/values-bs/channel_constants.xml",
+  "java/res_chromium_base/values-ca/channel_constants.xml",
+  "java/res_chromium_base/values-cs/channel_constants.xml",
+  "java/res_chromium_base/values-da/channel_constants.xml",
+  "java/res_chromium_base/values-de/channel_constants.xml",
+  "java/res_chromium_base/values-el/channel_constants.xml",
+  "java/res_chromium_base/values-es/channel_constants.xml",
+  "java/res_chromium_base/values-fi/channel_constants.xml",
+  "java/res_chromium_base/values-fr/channel_constants.xml",
+  "java/res_chromium_base/values-gsw/channel_constants.xml",
+  "java/res_chromium_base/values-hi/channel_constants.xml",
+  "java/res_chromium_base/values-hr/channel_constants.xml",
+  "java/res_chromium_base/values-hu/channel_constants.xml",
+  "java/res_chromium_base/values-in/channel_constants.xml",
+  "java/res_chromium_base/values-it/channel_constants.xml",
+  "java/res_chromium_base/values-iw/channel_constants.xml",
+  "java/res_chromium_base/values-ja/channel_constants.xml",
+  "java/res_chromium_base/values-ko/channel_constants.xml",
+  "java/res_chromium_base/values-ms/channel_constants.xml",
+  "java/res_chromium_base/values-nb/channel_constants.xml",
+  "java/res_chromium_base/values-nl/channel_constants.xml",
+  "java/res_chromium_base/values-pl/channel_constants.xml",
+  "java/res_chromium_base/values-pt-rBR/channel_constants.xml",
+  "java/res_chromium_base/values-pt-rPT/channel_constants.xml",
+  "java/res_chromium_base/values-ro/channel_constants.xml",
+  "java/res_chromium_base/values-ru/channel_constants.xml",
+  "java/res_chromium_base/values-sk/channel_constants.xml",
+  "java/res_chromium_base/values-sl/channel_constants.xml",
+  "java/res_chromium_base/values-sr/channel_constants.xml",
+  "java/res_chromium_base/values-sv/channel_constants.xml",
+  "java/res_chromium_base/values-th/channel_constants.xml",
+  "java/res_chromium_base/values-tr/channel_constants.xml",
+  "java/res_chromium_base/values-uk/channel_constants.xml",
+  "java/res_chromium_base/values-vi/channel_constants.xml",
+  "java/res_chromium_base/values-zh-rCN/channel_constants.xml",
+  "java/res_chromium_base/values-zh-rTW/channel_constants.xml",
+]
 
 brave_download_internal_java_resources = [
   "java/res/drawable-night/downloads_empty_state_illustration.xml",

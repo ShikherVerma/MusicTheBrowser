@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">Mô tả từ mà không nói ra những từ cấm.</string>
     <string name="omnibox_empty_hint">Tìm bài hát hoặc nghệ sĩ</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Tìm bài hát hoặc nghệ sĩ</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Nhạc</string>
     <string name="fair_home_title">Tìm một bài hát để phát</string>
     <string name="fair_home_body">Mọi thứ bạn phát đều được giữ lại trong Nhạc, sẵn sàng phát ngoại tuyến.</string>
     <string name="fair_home_start_first_run">Hoặc bắt đầu với</string>

@@ -54,7 +54,7 @@
     <string name="fair_tagline_fairforbidden">Descriu la paraula sense dir les prohibides.</string>
     <string name="omnibox_empty_hint">Cerca una cançó o un artista</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Cerca una cançó o un artista</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Música</string>
     <string name="fair_home_title">Troba una cançó per escoltar</string>
     <string name="fair_home_body">Tot el que reprodueixis es conserva a Música, a punt per escoltar-ho sense connexió.</string>
     <string name="fair_home_start_first_run">O comença amb</string>

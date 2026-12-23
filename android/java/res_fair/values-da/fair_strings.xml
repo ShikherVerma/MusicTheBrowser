@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Forklar ordet uden at sige de forbudte.</string>
     <string name="omnibox_empty_hint">Søg efter en sang eller kunstner</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Søg efter en sang eller kunstner</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Musik</string>
     <string name="fair_home_title">Find en sang at spille</string>
     <string name="fair_home_body">Alt, hvad du afspiller, bliver gemt i Musik, klar til at spille offline.</string>
     <string name="fair_home_start_first_run">Eller start med</string>

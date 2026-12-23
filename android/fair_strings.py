@@ -2,13 +2,17 @@
 # Copyright 2026 The Music Browser Authors. MPL-2.0.
 """Music Browser: our own words in every language the iPhone app has.
 
-  fair_strings.py make    writes java/res_fair/values-*/fair_strings.xml and their lines in BUILD.gn
+  fair_strings.py make    writes java/res_fair/values-*/fair_strings.xml and their lines in BUILD.gn,
+                          and the name under the icon with its lines in brave_java_resources.gni
   fair_strings.py check   writes nothing; fails when a file is out of date or a translation is damaged
 
 English is java/res_fair/values/fair_strings.xml, written by hand. A name in it is the iPhone app's
 key ("FairMusic.home.tile.classicalGuitar" is fair_home_tile_classical_guitar), so a translation is
 the iPhone app's own. What the iPhone app doesn't have, or says about Apple, is in
 fair_strings/<folder>.json, which wins. A name that is missing in a language is an error.
+
+The app's own name in a language is "app_name" in fair_strings/<folder>.json: only "Fair" stays
+English. It is the name under the icon and the one our screens show (fair_home_overline).
 """
 
 import html
@@ -21,6 +25,8 @@ import xml.dom.minidom
 HERE = pathlib.Path(__file__).resolve().parent
 RES = HERE / 'java/res_fair'
 OWN = HERE / 'fair_strings'
+# The manifest's label is in the base module; branding.js copies this folder to java/res_chromium_base.
+ICON_NAME = HERE.parent / 'app/theme/brave/android/res_brave_default_base'
 IOS = HERE.parent / 'ios/brave-ios/Sources'
 IOS_TABLES = (
     'Brave/FairMusicLocalization/{}.lproj/FairMusic.strings',
@@ -127,12 +133,37 @@ def problems(where, name, english_words, words):
             yield f'{where} {name}: names Apple: {form}'
 
 
+def own_words(where):
+    return json.loads((OWN / f'{where}.json').read_text(encoding='utf-8'))
+
+
+def icon_name_file(where, found):
+    name = own_words(where).get('app_name', '')
+    if not re.fullmatch(r'Fair \S.*', name) or len(name) > 15:
+        found.append(f'{where} app_name: needs "Fair" and a local name, 15 characters at most: {name!r}')
+    return '\n'.join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        f'<!-- Made by android/fair_strings.py from fair_strings/{where}.json. Don\'t edit. -->',
+        '<resources>', f'    <string name="app_name">{escaped(name or "?")}</string>',
+        '</resources>', ''])
+
+
+def with_lines(path, line, after, folders):
+    """The build file with one line for each folder, below the line "after"."""
+    text = path.read_text(encoding='utf-8')
+    bare = re.sub(re.escape(line).replace(re.escape('{}'), r'[\w-]+'), '', text)
+    if bare.count(after) != 1:
+        sys.exit(f'{path.name}: no place for the languages')
+    return bare.replace(after, after + ''.join(line.format(f) for f in sorted(folders)))
+
+
 def file_of(folder, names, found):
     ios = ios_words(folder)
     by_name = {android_name(key): words for key, words in ios.items()}
     by_name.update({name: ios[key] for name, key in CHROMIUM.items() if key in ios})
     where = LANGUAGES[folder]
-    by_name.update(json.loads((OWN / f'{where}.json').read_text(encoding='utf-8')))
+    by_name.update(own_words(where))
+    by_name['fair_home_overline'] = by_name.get('app_name')
     lines = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<!-- Made by android/fair_strings.py from the iPhone app\'s words and fair_strings/'
@@ -182,15 +213,17 @@ def main():
     files.update({RES / f'values-{region}/fair_strings.xml': region_file(folder)
                   for region, folder in REGIONS.items()})
 
+    files.update({ICON_NAME / f'values-{where}/channel_constants.xml': icon_name_file(where, found)
+                  for where in LANGUAGES.values()})
+
     build = HERE / 'BUILD.gn'
-    text = build.read_text(encoding='utf-8')
-    line = '      "java/res_fair/values-{}/fair_strings.xml",\n'
-    bare = re.sub(line.format(r'[\w-]+').replace('.', r'\.'), '', text)
-    after = '      "java/res_fair/values-night/fair_sleeve.xml",\n'
-    if bare.count(after) != 1:
-        sys.exit('BUILD.gn: no place for the languages')
-    files[build] = bare.replace(
-        after, after + ''.join(line.format(l) for l in sorted([*LANGUAGES.values(), *REGIONS])))
+    files[build] = with_lines(
+        build, '      "java/res_fair/values-{}/fair_strings.xml",\n',
+        '      "java/res_fair/values-night/fair_sleeve.xml",\n', [*LANGUAGES.values(), *REGIONS])
+    build = HERE / 'brave_java_resources.gni'
+    files[build] = with_lines(
+        build, '  "java/res_chromium_base/values-{}/channel_constants.xml",\n',
+        '  "java/res_chromium_base/drawable-night/themed_app_icon.xml",\n', LANGUAGES.values())
 
     # The language list of Settings, in Chromium's codes ("no" is a second one for "nb").
     java = (HERE / 'java/org/chromium/chrome/browser/playlist/FairLanguage.java').read_text()
@@ -201,7 +234,7 @@ def main():
     for path, wanted in files.items():
         if is_check:
             if not path.exists() or path.read_text(encoding='utf-8') != wanted:
-                found.append(f'{path.relative_to(HERE)}: out of date, run "fair_strings.py make"')
+                found.append(f'{path.relative_to(HERE.parent)}: out of date, run "fair_strings.py make"')
         elif not found:
             path.parent.mkdir(exist_ok=True)
             path.write_text(wanted, encoding='utf-8')

@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">Jelaskan katanya tanpa mengucapkan kata terlarang.</string>
     <string name="omnibox_empty_hint">Cari lagu atau artis</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Cari lagu atau artis</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Musik</string>
     <string name="fair_home_title">Cari lagu untuk diputar</string>
     <string name="fair_home_body">Semua yang kamu putar tersimpan di Musik, siap diputar offline.</string>
     <string name="fair_home_start_first_run">Atau mulai dengan</string>

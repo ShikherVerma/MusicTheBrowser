@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Leg het woord uit zonder de verboden woorden te zeggen.</string>
     <string name="omnibox_empty_hint">Zoek een nummer of artiest</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Zoek een nummer of artiest</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Muziek</string>
     <string name="fair_home_title">Zoek een nummer om af te spelen</string>
     <string name="fair_home_body">Alles wat je afspeelt, wordt bewaard in Muziek en speelt ook offline.</string>
     <string name="fair_home_start_first_run">Of begin met</string>

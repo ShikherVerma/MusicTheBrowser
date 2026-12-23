@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">금지어를 말하지 않고 단어 설명하기.</string>
     <string name="omnibox_empty_hint">곡 또는 아티스트 검색</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">곡 또는 아티스트 검색</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair 음악</string>
     <string name="fair_home_title">재생할 곡 찾기</string>
     <string name="fair_home_body">재생한 모든 곡은 ‘음악’에 보관되어 오프라인에서도 재생할 수 있습니다.</string>
     <string name="fair_home_start_first_run">또는 여기서 시작</string>

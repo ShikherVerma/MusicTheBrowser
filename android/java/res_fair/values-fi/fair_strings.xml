@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Selitä sana sanomatta kiellettyjä sanoja.</string>
     <string name="omnibox_empty_hint">Hae kappaletta tai artistia</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Hae kappaletta tai artistia</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Musiikki</string>
     <string name="fair_home_title">Etsi kappale soitettavaksi</string>
     <string name="fair_home_body">Kaikki, mitä soitat, säilyy Musiikissa ja soi myös ilman verkkoa.</string>
     <string name="fair_home_start_first_run">Tai aloita näistä</string>

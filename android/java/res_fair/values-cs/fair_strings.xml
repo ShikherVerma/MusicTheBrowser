@@ -55,7 +55,7 @@
     <string name="fair_tagline_fairforbidden">Vysvětlete slovo, aniž řeknete ta zakázaná.</string>
     <string name="omnibox_empty_hint">Hledat skladbu nebo interpreta</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Hledat skladbu nebo interpreta</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Hudba</string>
     <string name="fair_home_title">Najděte skladbu k poslechu</string>
     <string name="fair_home_body">Vše, co pustíte, se uchová v Hudbě a hraje i offline.</string>
     <string name="fair_home_start_first_run">Nebo začněte s</string>

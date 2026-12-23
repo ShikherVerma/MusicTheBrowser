@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">NGワードを言わずに、お題を説明しよう。</string>
     <string name="omnibox_empty_hint">曲名やアーティストを検索</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">曲名やアーティストを検索</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair 音楽</string>
     <string name="fair_home_title">再生する曲を探す</string>
     <string name="fair_home_body">再生した曲はすべて「音楽」に保存され、オフラインでも再生できます。</string>
     <string name="fair_home_start_first_run">または、ここから</string>

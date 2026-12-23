@@ -4,8 +4,8 @@
      found in the LICENSE file. -->
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- The application name displayed to the user. -->
-    <string name="app_name" translatable="false">Fair Music</string>
+    <!-- The application name displayed to the user. Other languages: android/fair_strings.py. -->
+    <string name="app_name">Fair Music</string>
     <string name="bookmark_widget_title" translatable="false">Fair Music bookmarks</string>
     <string name="search_widget_title" translatable="false">Fair Music search</string>
     <string name="quick_action_search_widget_title" translatable="false">Fair Music quick action search</string>

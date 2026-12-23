@@ -55,7 +55,7 @@
     <string name="fair_tagline_fairforbidden">Opisz hasło, nie mówiąc zakazanych słów.</string>
     <string name="omnibox_empty_hint">Szukaj utworu lub wykonawcy</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Szukaj utworu lub wykonawcy</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Muzyka</string>
     <string name="fair_home_title">Znajdź utwór do odtworzenia</string>
     <string name="fair_home_body">Wszystko, co odtworzysz, zostaje zachowane w Muzyce i gra też offline.</string>
     <string name="fair_home_start_first_run">Albo zacznij od</string>

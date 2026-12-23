@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">वर्जित शब्द बोले बिना शब्द समझाएं।</string>
     <string name="omnibox_empty_hint">कोई गाना या कलाकार खोजें</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">कोई गाना या कलाकार खोजें</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair संगीत</string>
     <string name="fair_home_title">चलाने के लिए कोई गाना ढूंढें</string>
     <string name="fair_home_body">आप जो भी चलाते हैं, वह संगीत में सहेजा जाता है और ऑफ़लाइन भी चलता है।</string>
     <string name="fair_home_start_first_run">या इनसे शुरू करें</string>

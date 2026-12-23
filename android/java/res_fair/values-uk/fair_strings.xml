@@ -55,7 +55,7 @@
     <string name="fair_tagline_fairforbidden">Поясніть слово, не називаючи заборонених.</string>
     <string name="omnibox_empty_hint">Знайти пісню чи виконавця</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Знайти пісню чи виконавця</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Музика</string>
     <string name="fair_home_title">Знайдіть пісню</string>
     <string name="fair_home_body">Усе, що ви вмикаєте, зберігається в Музиці й грає без мережі.</string>
     <string name="fair_home_start_first_run">Або почніть з</string>

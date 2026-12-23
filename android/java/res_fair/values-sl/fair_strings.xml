@@ -55,7 +55,7 @@
     <string name="fair_tagline_fairforbidden">Razložite besedo, a ne izrecite prepovedanih.</string>
     <string name="omnibox_empty_hint">Poiščite skladbo ali izvajalca</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Poiščite skladbo ali izvajalca</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Glasba</string>
     <string name="fair_home_title">Poiščite skladbo za poslušanje</string>
     <string name="fair_home_body">Vse, kar predvajate, se ohrani v Glasbi in se predvaja tudi brez povezave.</string>
     <string name="fair_home_start_first_run">Ali začnite z</string>

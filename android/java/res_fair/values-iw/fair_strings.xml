@@ -54,7 +54,7 @@
     <string name="fair_tagline_fairforbidden">לתאר את המילה בלי להגיד את המילים האסורות.</string>
     <string name="omnibox_empty_hint">חיפוש שיר או אמן</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">חיפוש שיר או אמן</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair מוזיקה</string>
     <string name="fair_home_title">למצוא שיר לשמוע</string>
     <string name="fair_home_body">כל מה שמתנגן נשמר במוזיקה, מוכן לניגון גם בלי חיבור.</string>
     <string name="fair_home_start_first_run">או להתחיל עם</string>

@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">อธิบายคำโดยไม่พูดคำต้องห้าม</string>
     <string name="omnibox_empty_hint">ค้นหาเพลงหรือศิลปิน</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">ค้นหาเพลงหรือศิลปิน</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair เพลง</string>
     <string name="fair_home_title">หาเพลงที่จะเล่น</string>
     <string name="fair_home_body">ทุกอย่างที่คุณเล่นจะถูกเก็บไว้ในหน้าเพลง พร้อมเล่นแบบออฟไลน์</string>
     <string name="fair_home_start_first_run">หรือเริ่มจาก</string>

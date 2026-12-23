@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Опишете думата, без да казвате забранените.</string>
     <string name="omnibox_empty_hint">Търсете песен или изпълнител</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Търсете песен или изпълнител</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Музика</string>
     <string name="fair_home_title">Намерете песен за слушане</string>
     <string name="fair_home_body">Всичко, което пуснете, се запазва в Музика и звучи и без интернет.</string>
     <string name="fair_home_start_first_run">Или започнете с</string>

@@ -57,7 +57,7 @@
     <string name="fair_tagline_fairforbidden">وصف الكلمة من دون قول الكلمات الممنوعة.</string>
     <string name="omnibox_empty_hint">ابحث عن أغنية أو فنان</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">ابحث عن أغنية أو فنان</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair موسيقى</string>
     <string name="fair_home_title">ابحث عن أغنية لتشغيلها</string>
     <string name="fair_home_body">كل ما تشغّله يُحفظ في الموسيقى، جاهزًا للتشغيل دون اتصال.</string>
     <string name="fair_home_start_first_run">أو ابدأ من هنا</string>

@@ -54,7 +54,7 @@
     <string name="fair_tagline_fairforbidden">Опишите реч, а да не изговорите забрањене.</string>
     <string name="omnibox_empty_hint">Потражите песму или извођача</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Потражите песму или извођача</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Музика</string>
     <string name="fair_home_title">Пронађите песму за слушање</string>
     <string name="fair_home_body">Све што пустите чува се у Музици и свира и без интернета.</string>
     <string name="fair_home_start_first_run">Или почните са</string>

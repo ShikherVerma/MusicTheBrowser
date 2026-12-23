@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Περίγραψε τη λέξη χωρίς να πεις τις απαγορευμένες.</string>
     <string name="omnibox_empty_hint">Αναζήτηση τραγουδιού ή καλλιτέχνη</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Αναζήτηση τραγουδιού ή καλλιτέχνη</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Μουσική</string>
     <string name="fair_home_title">Βρες ένα τραγούδι να ακούσεις</string>
     <string name="fair_home_body">Ό,τι παίζεις φυλάγεται στη Μουσική, έτοιμο να παίξει εκτός σύνδεσης.</string>
     <string name="fair_home_start_first_run">Ή ξεκίνα με</string>

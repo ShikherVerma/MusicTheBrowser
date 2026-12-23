@@ -53,7 +53,7 @@
     <string name="fair_tagline_fairforbidden">Szómagyarázás a tiltott szavak kimondása nélkül.</string>
     <string name="omnibox_empty_hint">Dal vagy előadó keresése</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Dal vagy előadó keresése</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Zene</string>
     <string name="fair_home_title">Keress egy dalt</string>
     <string name="fair_home_body">Bármit lejátszol, megtartjuk a Zenében, és offline is szól.</string>
     <string name="fair_home_start_first_run">Vagy kezdd ezzel</string>

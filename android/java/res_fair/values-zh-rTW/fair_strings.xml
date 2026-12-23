@@ -52,7 +52,7 @@
     <string name="fair_tagline_fairforbidden">描述題目，但不能說出禁語。</string>
     <string name="omnibox_empty_hint">搜尋歌曲或藝人</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">搜尋歌曲或藝人</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair 音樂</string>
     <string name="fair_home_title">找一首歌來播放</string>
     <string name="fair_home_body">你播放的一切都會儲存到「音樂」，離線也能播放。</string>
     <string name="fair_home_start_first_run">或者從這些開始</string>

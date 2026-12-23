@@ -54,7 +54,7 @@
     <string name="fair_tagline_fairforbidden">Descrie cuvântul fără să spui cuvintele interzise.</string>
     <string name="omnibox_empty_hint">Caută o melodie sau un artist</string>
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Caută o melodie sau un artist</string>
-    <string name="fair_home_overline">Fair Music Browser</string>
+    <string name="fair_home_overline">Fair Muzică</string>
     <string name="fair_home_title">Găsește o melodie de ascultat</string>
     <string name="fair_home_body">Tot ce asculți e păstrat în Muzică și merge și offline.</string>
     <string name="fair_home_start_first_run">Sau începe cu</string>

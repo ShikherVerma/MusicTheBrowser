@@ -112,7 +112,7 @@
     <string name="omnibox_empty_hint_with_dse_name" formatted="false">Search for a song or artist</string>
 
     <!-- The iPhone app's. -->
-    <!-- Overline above the Home title. The app's name, a brand. -->
+    <!-- Overline above the Home title. The app's name; in other languages it is app_name in android/fair_strings/. -->
     <string name="fair_home_overline">Fair Music Browser</string>
     <!-- Home's title on the browser's new tab page. -->
     <string name="fair_home_title">Find a song to play</string>
