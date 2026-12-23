@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by android/fair_strings.py. Don't edit. -->
+<resources>
+    <string name="omnibox_empty_hint" formatted="false">Rechercher un morceau ou un artiste</string>
+    <string name="omnibox_empty_hint_with_dse_name" formatted="false">Rechercher un morceau ou un artiste</string>
+</resources>

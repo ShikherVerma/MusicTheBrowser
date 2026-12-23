@@ -116,11 +116,11 @@ final class FairTicketView extends FrameLayout {
         Context context = getContext();
         TextView label = FairStyle.text(context, message, 15, colour);
         FairStyle.capped(FairStyle.medium(label), 15, 1.6f);
-        label.setMaxLines(2);
+        label.setMaxLines(4);
         label.setEllipsize(TextUtils.TruncateAt.END);
         TextView line = FairStyle.text(context, detail, 14, R.color.fair_ink_secondary);
         FairStyle.capped(line, 14, 1.6f);
-        line.setMaxLines(2);
+        line.setMaxLines(4);
         line.setEllipsize(TextUtils.TruncateAt.END);
         TextView button = null;
         if (onAction != null) {

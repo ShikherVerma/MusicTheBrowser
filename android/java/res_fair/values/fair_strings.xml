@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music Browser: our own words. A name is the iPhone app's key ("FairMusic.home.tile.classicalGuitar" is
-     fair_home_tile_classical_guitar), so its translations carry over by script. The first group is Android's only. -->
+     fair_home_tile_classical_guitar), so its translations carry over by script (android/fair_strings.py). The first group is Android's only. -->
 <resources>
     <!-- Sleep timer choice. -->
     <string name="fair_sleep_minutes_10">10 minutes</string>
@@ -264,9 +264,7 @@
     <string name="fair_music_how_2">It\'s kept here, automatically</string>
     <!-- Third line of How it works. -->
     <string name="fair_music_how_3">It plays again, even offline</string>
-    <!-- Fair Music Browser v3 "Sleeve" (Music) */
-
-/* Library summary under the title when the only song is kept on the phone. -->
+    <!-- Library summary under the title when the only song is kept on the phone. -->
     <string name="fair_music_plays_offline_one">1 song, it plays offline</string>
     <!-- Library summary under the title when every song is kept on the phone. %1$s is the number of songs, e.g. 392. -->
     <string name="fair_music_plays_offline_other">%1$s songs, every one plays offline</string>
@@ -328,9 +326,9 @@
     <string name="fair_unlock_buying">Unlocking…</string>
     <!-- Link that closes the unlock sheet. -->
     <string name="fair_unlock_not_now">Not now</string>
-    <!-- Disabled purchase button when the App Store can't be reached. -->
+    <!-- Disabled purchase button when Google Play can't be reached. -->
     <string name="fair_unlock_no_price">Price unavailable</string>
-    <!-- Helper under the purchase button when the App Store can't be reached. -->
+    <!-- Helper under the purchase button when Google Play can't be reached. -->
     <string name="fair_unlock_no_store">Can\'t reach Google Play. Try again later.</string>
     <!-- Error under the purchase button. -->
     <string name="fair_unlock_failed">The purchase didn\'t go through. You weren\'t charged.</string>
@@ -340,6 +338,6 @@
     <string name="fair_unlock_pending">Waiting for approval. Your songs stay and play.</string>
     <!-- Error when the store's receipt for the purchase can't be verified. -->
     <string name="fair_unlock_unverified">The purchase couldn\'t be checked. Try Restore purchase.</string>
-    <!-- Error when Restore purchase can't reach the App Store. -->
+    <!-- Error when Restore purchase can't reach Google Play. -->
     <string name="fair_unlock_restore_failed">Can\'t restore right now. Try again later.</string>
 </resources>
