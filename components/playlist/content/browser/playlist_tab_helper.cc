@@ -184,7 +184,7 @@ void PlaylistTabHelper::ReadyToCommitNavigation(
     frame_observer_config->AddMediaDetector(
         service_->GetMediaDetectorScript(url));
   }
-  if (is_page && url == GURL(kSamplePage)) {
+  if (is_page && url.GetWithoutRef() == GURL(kSamplePage)) {
     mojo::AssociatedRemote<blink::mojom::AutoplayConfigurationClient> autoplay;
     navigation_handle->GetRenderFrameHost()
         ->GetRemoteAssociatedInterfaces()

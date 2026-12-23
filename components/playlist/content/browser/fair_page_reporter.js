@@ -559,6 +559,22 @@
     }, true)
   }
 
+  // "Play a free sample song" opens our own page with this mark. Its player gets
+  // the song a moment after the page.
+  function setupSample () {
+    if (location.href !== 'https://shikherverma.com/fairapps/fairmusicbrowser/listen/#play') return
+    // Going back to the page later must not start it again.
+    history.replaceState(history.state, '', location.pathname)
+    let tries = 60
+    const play = () => {
+      const media = document.querySelector('audio[src], video[src]')
+      if (media) media.play().catch(() => { /* Its own button is there. */ })
+      else if (--tries > 0) setTimeout(play, 250)
+    }
+    window.addEventListener('load', play, { once: true })
+  }
+
+  if (!isLoader) optional(setupSample)
   if (!isLoader) optional(setupListening)
   if (!isLoader && !playerHost) optional(setupStreamLists)
   if (playerHost) {

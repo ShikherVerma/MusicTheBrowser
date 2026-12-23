@@ -13,27 +13,19 @@ import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.search_engines.TemplateUrlService;
 import org.chromium.content_public.browser.LoadUrlParams;
-import org.chromium.content_public.browser.WebContents;
 import org.chromium.url.GURL;
 
 /** Music Browser: opens addresses and searches in the one tab. */
 public final class FairPages {
-    /** Our page of openly licensed songs. {@code PlaylistTabHelper} lets it start by itself. */
-    private static final String SAMPLE_PAGE =
-            "https://shikherverma.com/fairapps/fairmusicbrowser/listen/";
-
-    /** Plays the page's first song; its player may get it a moment later. */
-    private static final String PLAY =
-            "(async () => { for (let i = 0; i < 60; i++) {"
-                    + " const media = document.querySelector('audio, video');"
-                    + " if (media) { await media.play().catch(() => {}); return; }"
-                    + " await new Promise(resolve => setTimeout(resolve, 250)); } })()";
-
-    private static boolean sPlaysSample;
+    /**
+     * Our page of openly licensed songs. {@code PlaylistTabHelper} lets it start by itself, and with
+     * this mark fair_page_reporter.js plays its first song.
+     */
+    private static final String SAMPLE_SONG =
+            "https://shikherverma.com/fairapps/fairmusicbrowser/listen/#play";
 
     /** Without a tab, when only Music was opened from its notification, Browse starts with it. */
     public static void open(Context context, String address) {
-        sPlaysSample = false;
         Tab tab = tab();
         if (tab != null) {
             tab.loadUrl(new LoadUrlParams(address));
@@ -63,15 +55,7 @@ public final class FairPages {
 
     /** Opens the sample page and plays its first song. */
     public static void playSample(Context context) {
-        open(context, SAMPLE_PAGE);
-        sPlaysSample = true;
-    }
-
-    static void onPageLoaded(Tab tab) {
-        if (!sPlaysSample || !tab.getUrl().getSpec().equals(SAMPLE_PAGE)) return;
-        sPlaysSample = false;
-        WebContents page = tab.getWebContents();
-        if (page != null) page.evaluateJavaScript(PLAY, null);
+        open(context, SAMPLE_SONG);
     }
 
     /** Closes what is open over Browse. */

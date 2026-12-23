@@ -217,7 +217,6 @@ public final class FairBrowseController
         @Override
         public void onPageLoadFinished(Tab tab, GURL address) {
             mPageSong.follow(tab.getWebContents());
-            FairPages.onPageLoaded(tab);
         }
     }
 
