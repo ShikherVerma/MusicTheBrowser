@@ -66,7 +66,13 @@ int GetWidevinePermissionRequestTextFrangmentResourceId(bool for_restart) {
 }
 
 void RegisterWidevineLocalstatePrefs(PrefRegistrySimple* registry) {
+#if BUILDFLAG(IS_ANDROID)
+  // Music Browser: sites with protected songs play without a question first, as
+  // in Chromium. Such songs are never kept.
+  registry->RegisterBooleanPref(kWidevineEnabled, true);
+#else
   registry->RegisterBooleanPref(kWidevineEnabled, false);
+#endif
 }
 
 bool IsWidevineEnabled() {
