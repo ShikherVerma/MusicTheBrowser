@@ -10,7 +10,6 @@ import android.content.res.ColorStateList;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -27,6 +26,7 @@ public class BraveLocationBarLayout extends LocationBarLayout {
     private final ImageButton mQRButton;
     private Sign mFairSign = Sign.NONE;
     private boolean mCanShowFairSign;
+    private int mAddressPadding;
 
     public BraveLocationBarLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -54,6 +54,11 @@ public class BraveLocationBarLayout extends LocationBarLayout {
         tieTopAndBottomToParent(R.id.install_button);
 
         TextView address = findViewById(R.id.url_bar);
+        mAddressPadding = address.getPaddingStart();
+        address.addOnLayoutChangeListener(
+                (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (right - left != oldRight - oldLeft) post(this::placeFairAddress);
+                });
         address.addTextChangedListener(
                 new TextWatcher() {
                     @Override
@@ -72,9 +77,16 @@ public class BraveLocationBarLayout extends LocationBarLayout {
     /** Music Browser: a site's name stands in the middle; what is typed, and the hint, at the start. */
     private void placeFairAddress() {
         TextView address = findViewById(R.id.url_bar);
-        boolean isSite = mCanShowFairSign && address.length() > 0;
-        address.setGravity(
-                Gravity.CENTER_VERTICAL | (isSite ? Gravity.CENTER_HORIZONTAL : Gravity.START));
+        int start = mAddressPadding;
+        if (mCanShowFairSign && address.length() > 0) {
+            // By padding: Chromium scrolls this field itself, whatever its gravity.
+            float text = address.getPaint().measureText(address.getText().toString());
+            int room = address.getWidth() - address.getPaddingEnd() - (int) Math.ceil(text);
+            start = Math.max(start, room / 2);
+        }
+        if (start == address.getPaddingStart()) return;
+        address.setPaddingRelative(
+                start, address.getPaddingTop(), address.getPaddingEnd(), address.getPaddingBottom());
     }
 
     void tieTopAndBottomToParent(int id) {

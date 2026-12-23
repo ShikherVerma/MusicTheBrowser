@@ -462,6 +462,12 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         return false;
     }
 
+    /** Music Browser: the menu is words alone. */
+    @Override
+    public boolean shouldShowIconBeforeItem() {
+        return false;
+    }
+
     /**
      * Whether the app menu opens from the bottom of the screen. The icon row then moves from the
      * top of the menu into a footer at its bottom, next to the button that opened it.

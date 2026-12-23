@@ -199,6 +199,9 @@ void OverrideDefaultPrefValues(user_prefs::PrefRegistrySyncable* registry) {
                                 base::Value(false));
   registry->SetDefaultPrefValue(feed::prefs::kEnableSnippetsByDse,
                                 base::Value(false));
+  // Music Browser: no offer to translate over the page that plays.
+  registry->SetDefaultPrefValue(translate::prefs::kOfferTranslateEnabled,
+                                base::Value(false));
 #else
   // Turn on most visited mode on NTP by default.
   // We can turn customization mode on when we have add-shortcut feature.

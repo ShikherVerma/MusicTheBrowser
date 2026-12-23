@@ -216,6 +216,7 @@ public final class FairBrowseController
 
         @Override
         public void onPageLoadFinished(Tab tab, GURL address) {
+            mPageSong.follow(tab.getWebContents());
             FairPages.onPageLoaded(tab);
         }
     }
@@ -228,6 +229,7 @@ public final class FairBrowseController
     }
 
     private void onAddress(Tab tab) {
+        mPageSong.follow(tab.getWebContents());
         mStatus.showsPage(tab.getUrl().getSpec());
         describePage(tab);
         updateSoon();
@@ -254,6 +256,7 @@ public final class FairBrowseController
 
     @Override
     public void onPagePlayback(String pageAddress, PagePlayback playback) {
+        if (mTab != null) mPageSong.follow(mTab.getWebContents());
         mKeeper.onPagePlayback(pageAddress, playback);
         if (playback.event == PagePlaybackEvent.ENDED && mStatus.sign() == Sign.KEPT) {
             mHandler.postDelayed(this::askForReview, REVIEW_DELAY_MS);

@@ -59,7 +59,8 @@ final class FairPageSong {
 
     /** Null when no page shows. */
     void follow(WebContents page) {
-        if (page == mPage) return;
+        // A tab that comes back at a start has no session until its page is loaded.
+        if (page == mPage && (page == null || mObserver != null)) return;
         if (mObserver != null) mObserver.stopObserving();
         mObserver = null;
         mPage = page;

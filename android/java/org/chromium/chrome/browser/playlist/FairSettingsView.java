@@ -211,6 +211,7 @@ final class FairSettingsView extends LinearLayout {
         toggle.setTrackDrawable(track);
         toggle.setSwitchMinWidth(FairStyle.dp(context, 50));
         toggle.setShowText(false);
+        toggle.setSplitTrack(false);
         int[][] states = {{android.R.attr.state_checked}, {}};
         toggle.setTrackTintList(
                 new ColorStateList(
