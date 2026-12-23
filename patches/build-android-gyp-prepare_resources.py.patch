@@ -1,0 +1,12 @@
+diff --git a/build/android/gyp/prepare_resources.py b/build/android/gyp/prepare_resources.py
+index 10bc494f20fa8fdcdd2a81293fe5297e302a2fea..366b1e6dd92b2d0cbbebaa8246777c55c629dde6 100755
+--- a/build/android/gyp/prepare_resources.py
++++ b/build/android/gyp/prepare_resources.py
+@@ -287,6 +287,7 @@ def _CompileResourceZip(
+     aapt2_path, input_zip_path, output_zip_path, before_join_callback=None
+ ):
+     """Compiles a zip of raw Android resources into a zip of .flat files."""
++    import fair_app_name; input_zip_path = fair_app_name.in_strings(input_zip_path)
+     with zipfile.ZipFile(input_zip_path) as z:
+         if not z.namelist():
+             shutil.copyfile(input_zip_path, output_zip_path)

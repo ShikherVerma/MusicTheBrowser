@@ -292,12 +292,22 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
           </message>
         </then>
         <else>
-          <message name="IDS_PRODUCT_NAME" desc="The Brave application name" translateable="false">
-            Brave
-          </message>
-          <message name="IDS_SHORT_PRODUCT_NAME" desc="The Brave application short name." translateable="false">
-            Brave
-          </message>
+          <if expr="not is_android">
+            <message name="IDS_PRODUCT_NAME" desc="The Brave application name" translateable="false">
+              Brave
+            </message>
+            <message name="IDS_SHORT_PRODUCT_NAME" desc="The Brave application short name." translateable="false">
+              Brave
+            </message>
+          </if>
+          <if expr="is_android">
+            <message name="IDS_PRODUCT_NAME" desc="Music Browser: the application name" translateable="false">
+              Fair Music Browser
+            </message>
+            <message name="IDS_SHORT_PRODUCT_NAME" desc="Music Browser: the application short name." translateable="false">
+              Fair Music Browser
+            </message>
+          </if>
         </else>
       </if>
       <if expr="is_win">
