@@ -32,6 +32,7 @@
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/browser_thread.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
@@ -344,6 +345,16 @@ void DomainBlockNavigationThrottle::RestartNavigation(const GURL& url) {
                      [](base::WeakPtr<content::WebContents> web_contents,
                         const content::OpenURLParams& params) {
                        if (!web_contents) {
+                         return;
+                       }
+                       // Music Browser: OpenURL() does nothing without a delegate.
+                       // The page the playlist reopens in the background has
+                       // none, and YouTube's links carry a parameter that the
+                       // filter lists remove.
+                       if (!web_contents->GetDelegate()) {
+                         web_contents->GetController().LoadURLWithParams(
+                             content::NavigationController::LoadURLParams(
+                                 params));
                          return;
                        }
                        web_contents->OpenURL(params,

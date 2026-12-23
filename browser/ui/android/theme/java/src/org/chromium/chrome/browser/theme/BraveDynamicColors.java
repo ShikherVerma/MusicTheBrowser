@@ -12,8 +12,6 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.view.View;
 
-import androidx.annotation.ChecksSdkIntAtLeast;
-
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.DynamicColorsOptions;
 
@@ -48,12 +46,9 @@ public final class BraveDynamicColors {
     /**
      * Returns whether dynamic colors are available for this app session.
      *
-     * <p>Availability requires Android 12 or later. It does not include the user's preference;
-     * {@link #isDynamicColorsEnabled()} is the preferred method for runtime behavior checks.
+     * <p>Music Browser: never; our colours stay the same whatever the wallpaper.
      */
-    @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.S)
     public static boolean isDynamicColorsAvailable() {
-        // Music Browser: Carbon is fixed across wallpapers, in both light and dark mode.
         return false;
     }
 
