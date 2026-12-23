@@ -597,6 +597,10 @@ final class FairPlayerView extends FrameLayout
                                             .format(mLibrary.percentOf(song.id) / 100.0)));
         } else if (canTry) {
             words = context.getString(R.string.fair_row_failed);
+            // Large words of a long language: what to do is enough.
+            if (mState.getPaint().measureText(words.toString()) > columnWidth()) {
+                words = context.getString(R.string.fair_toast_retry);
+            }
         }
         mState.setText(words);
         mState.setTextColor(

@@ -2,6 +2,7 @@
 package org.chromium.chrome.browser.playlist;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -49,6 +50,8 @@ final class FairMixesView extends LinearLayout {
         addView(top, FairStyle.below(context, 0));
 
         mCards = new LinearLayout(context);
+        // One with a title of two lines makes the others as high.
+        mCards.setBaselineAligned(false);
         mCards.setPadding(side, 0, side, 0);
         HorizontalScrollView scroll = new HorizontalScrollView(context);
         scroll.setHorizontalScrollBarEnabled(false);
@@ -85,7 +88,7 @@ final class FairMixesView extends LinearLayout {
         for (Mix mix : mixes) {
             LinearLayout.LayoutParams place =
                     new LinearLayout.LayoutParams(
-                            FairStyle.dp(getContext(), CARD_DP), FairStyle.wrap());
+                            FairStyle.dp(getContext(), CARD_DP), FairStyle.match());
             if (mCards.getChildCount() > 0) place.setMarginStart(FairStyle.dp(getContext(), 12));
             mCards.addView(card(mix), place);
         }
@@ -119,7 +122,9 @@ final class FairMixesView extends LinearLayout {
                 covers,
                 new LinearLayout.LayoutParams(FairStyle.match(), FairStyle.dp(context, 88)));
 
-        TextView title = FairStyle.oneLine(FairStyle.serifText(context, 19, R.color.fair_ink));
+        TextView title = FairStyle.serifText(context, 19, R.color.fair_ink);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
         title.setText(title(context, mix));
         card.addView(title, FairStyle.below(context, 9));
         TextView count = FairStyle.text(context, 13.5f, R.color.fair_ink_secondary);

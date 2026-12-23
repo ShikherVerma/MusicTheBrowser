@@ -151,6 +151,14 @@ final class FairTicketView extends FrameLayout {
         mCard.setOnClickListener(view -> hide());
     }
 
+    /** Else it goes below them: a long word for it would leave them no room. */
+    private boolean fitsBesideWords(View button) {
+        int any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        button.measure(any, any);
+        int screen = getContext().getResources().getConfiguration().screenWidthDp;
+        return button.getMeasuredWidth() <= FairStyle.dp(getContext(), screen * 0.3f);
+    }
+
     private void show(
             String title,
             String artist,
@@ -174,7 +182,15 @@ final class FairTicketView extends FrameLayout {
         LinearLayout.LayoutParams rest = FairStyle.rest();
         rest.setMarginStart(FairStyle.dp(context, 12));
         mCard.addView(words, rest);
-        if (button != null) mCard.addView(button);
+        if (button != null) {
+            if (fitsBesideWords(button)) {
+                mCard.addView(button);
+            } else {
+                words.addView(
+                        button,
+                        new LinearLayout.LayoutParams(FairStyle.wrap(), FairStyle.wrap()));
+            }
+        }
         setVisibility(VISIBLE);
         if (isNew) {
             setAlpha(0);

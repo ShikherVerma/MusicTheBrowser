@@ -562,7 +562,7 @@ public final class FairBrowseController
     private View createHint(Context context) {
         LinearLayout row = FairStyle.row(context);
         row.setBackgroundColor(context.getColor(R.color.fair_paper));
-        row.setPadding(FairStyle.dp(context, 16), 0, FairStyle.dp(context, 4), 0);
+        row.setPaddingRelative(FairStyle.dp(context, 16), 0, FairStyle.dp(context, 4), 0);
         row.setClickable(true);
         row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         TextView words =

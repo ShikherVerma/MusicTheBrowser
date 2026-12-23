@@ -62,7 +62,7 @@ final class FairMiniPlayerView extends FrameLayout
         addView(card, new LayoutParams(FairStyle.match(), FairStyle.match()));
 
         LinearLayout row = FairStyle.row(context);
-        row.setPadding(FairStyle.dp(context, 10), 0, FairStyle.dp(context, 6), 0);
+        row.setPaddingRelative(FairStyle.dp(context, 10), 0, FairStyle.dp(context, 6), 0);
         card.addView(row, new LayoutParams(FairStyle.match(), FairStyle.match()));
 
         mSong = FairStyle.row(context);
