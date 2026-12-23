@@ -27,6 +27,7 @@ public class BraveLocationBarLayout extends LocationBarLayout {
     private Sign mFairSign = Sign.NONE;
     private boolean mCanShowFairSign;
     private int mAddressPadding;
+    private static final int HINT_START_DP = 10;
 
     public BraveLocationBarLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -78,7 +79,10 @@ public class BraveLocationBarLayout extends LocationBarLayout {
     private void placeFairAddress() {
         TextView address = findViewById(R.id.url_bar);
         int start = mAddressPadding;
-        if (mCanShowFairSign && address.length() > 0) {
+        if (mCanShowFairSign && address.length() == 0) {
+            // The hint on Home, in a field with round ends.
+            start += Math.round(HINT_START_DP * getResources().getDisplayMetrics().density);
+        } else if (mCanShowFairSign) {
             // By padding: Chromium scrolls this field itself, whatever its gravity.
             float text = address.getPaint().measureText(address.getText().toString());
             int room = address.getWidth() - address.getPaddingEnd() - (int) Math.ceil(text);

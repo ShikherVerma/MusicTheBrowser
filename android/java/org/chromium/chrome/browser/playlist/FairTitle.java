@@ -48,7 +48,7 @@ public final class FairTitle {
     private static final Pattern VEVO = Pattern.compile("(?<=\\p{L})VEVO$");
     private static final Pattern CAMEL = Pattern.compile("(?<=\\p{Ll})(?=\\p{Lu})");
     private static final Pattern CREDIT_NOTE =
-            Pattern.compile("\\s+[(\\[]?Official[)\\]]?$|\\s*[.·]+$");
+            Pattern.compile("\\s+[(\\[]?Official[)\\]]?$|\\s*[.·]+$", ANY_CASE);
 
     /** Unicode's emoji that are not music signs, digits, © or ®, as pairs of first and last. */
     private static final int[] EMOJI = {

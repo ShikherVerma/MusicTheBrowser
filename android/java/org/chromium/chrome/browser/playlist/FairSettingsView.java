@@ -7,9 +7,9 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.InsetDrawable;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
@@ -203,9 +203,11 @@ final class FairSettingsView extends LinearLayout {
 
         SwitchCompat toggle = new SwitchCompat(context);
         toggle.setChecked(FairAdBlocking.isOn());
-        GradientDrawable thumb = FairStyle.fill(context, R.color.fair_system_on_button, 11);
-        thumb.setSize(FairStyle.dp(context, 22), FairStyle.dp(context, 22));
-        toggle.setThumbDrawable(new InsetDrawable(thumb, FairStyle.dp(context, 3)));
+        // 22 dp in a track of 28: the line around it isn't seen.
+        GradientDrawable thumb = FairStyle.fill(context, R.color.fair_system_on_button, 14);
+        thumb.setSize(FairStyle.dp(context, 28), FairStyle.dp(context, 28));
+        thumb.setStroke(FairStyle.dp(context, 6), Color.TRANSPARENT);
+        toggle.setThumbDrawable(thumb);
         GradientDrawable track = FairStyle.fill(context, R.color.fair_system_on_button, 14);
         track.setSize(FairStyle.dp(context, 50), FairStyle.dp(context, 28));
         toggle.setTrackDrawable(track);

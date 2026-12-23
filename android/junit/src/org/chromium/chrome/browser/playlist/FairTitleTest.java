@@ -98,6 +98,9 @@ public class FairTitleTest {
         FairTitle channel = FairTitle.of("Lovely Day", "BillWithersVEVO");
         assertEquals("Lovely Day", channel.title);
         assertEquals("Bill Withers", channel.artist);
+        FairTitle small = FairTitle.of("Alphaville - Forever Young", "Alphaville (official)");
+        assertEquals("Forever Young", small.title);
+        assertEquals("Alphaville", small.artist);
         FairTitle dash = FairTitle.of("Queen – Bohemian Rhapsody", "Queen Official");
         assertEquals("Queen – Bohemian Rhapsody", dash.title);
         assertEquals("Queen", dash.artist);
