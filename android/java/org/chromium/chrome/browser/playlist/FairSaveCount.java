@@ -1,8 +1,6 @@
 /* Copyright 2026 The Music Browser Authors. MPL-2.0. */
 package org.chromium.chrome.browser.playlist;
 
-import android.content.Context;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -24,12 +22,12 @@ public final class FairSaveCount {
     private final MutableLiveData<Integer> mCount = new MutableLiveData<>(0);
     private final int mLimit;
 
-    public static FairSaveCount get(Context context) {
-        if (sInstance == null) sInstance = new FairSaveCount(context);
+    public static FairSaveCount get() {
+        if (sInstance == null) sInstance = new FairSaveCount();
         return sInstance;
     }
 
-    private FairSaveCount(Context context) {
+    private FairSaveCount() {
         mLimit = readLimit();
     }
 

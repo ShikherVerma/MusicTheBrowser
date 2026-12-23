@@ -40,6 +40,7 @@ import org.chromium.net.NetworkChangeNotifier;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -614,7 +615,7 @@ final class FairLibraryView extends LinearLayout
         look.mIsOffline = isOffline;
         boolean isUnlocked = FairUnlock.get(context).isUnlocked();
         look.mIsNearLimit =
-                look.mIsLibrary && !isUnlocked && FairSaveCount.get(context).isNearLimit();
+                look.mIsLibrary && !isUnlocked && FairSaveCount.get().isNearLimit();
         look.mSummary = summary(songs.size(), kept, keeping, look.mIsNearLimit);
         if (!look.mIsLibrary) return look;
         look.mIsUnlocked = FairUnlock.get(context).hasUnlockNotice();
@@ -660,7 +661,7 @@ final class FairLibraryView extends LinearLayout
             }
         }
         if (isNearLimit) {
-            FairSaveCount saves = FairSaveCount.get(context);
+            FairSaveCount saves = FairSaveCount.get();
             summary.append(" · ")
                     .append(
                             context.getString(
@@ -759,7 +760,7 @@ final class FairLibraryView extends LinearLayout
                             @Override
                             public Object getChangePayload(int oldIndex, int newIndex) {
                                 // The same view shows it, without a flash.
-                                return Boolean.TRUE;
+                                return true;
                             }
                         })
                 .dispatchUpdatesTo(mAdapter);
@@ -771,6 +772,8 @@ final class FairLibraryView extends LinearLayout
         }
     }
 
+    private static final List<Part> PARTS = Arrays.asList(Part.values());
+
     private final class Rows extends RecyclerView.Adapter<Holder> {
         @Override
         public int getItemCount() {
@@ -779,12 +782,12 @@ final class FairLibraryView extends LinearLayout
 
         @Override
         public int getItemViewType(int position) {
-            return mRows.get(position).mPart.ordinal();
+            return PARTS.indexOf(mRows.get(position).mPart);
         }
 
         @Override
         public Holder onCreateViewHolder(ViewGroup parent, int type) {
-            View view = createView(Part.values()[type]);
+            View view = createView(PARTS.get(type));
             view.setLayoutParams(
                     new RecyclerView.LayoutParams(FairStyle.match(), FairStyle.wrap()));
             return new Holder(view);

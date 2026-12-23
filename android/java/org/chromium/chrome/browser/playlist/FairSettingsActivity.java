@@ -87,7 +87,7 @@ public class FairSettingsActivity extends AsyncInitializationActivity {
     @Override
     public void finishNativeInitialization() {
         super.finishNativeInitialization();
-        FairSaveCount.get(this).changes().observe(this, count -> refresh());
+        FairSaveCount.get().changes().observe(this, count -> refresh());
         FairUnlock unlock = FairUnlock.get(this);
         unlock.changes().observe(this, change -> refresh());
         // The price, when it couldn't be asked for before.

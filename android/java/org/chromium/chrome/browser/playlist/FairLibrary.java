@@ -8,7 +8,6 @@ import android.os.Looper;
 import com.brave.playlist.util.ConstantUtils;
 
 import org.chromium.base.Callback;
-import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
 import org.chromium.base.ObserverList;
 import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.PlaylistServiceObserverImplDelegate;
@@ -88,7 +87,6 @@ public final class FairLibrary
 
     private static FairLibrary sInstance;
 
-    private final Context mContext;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final ObserverList<Listener> mListeners = new ObserverList<>();
     private final Runnable mRead = this::read;
@@ -114,13 +112,11 @@ public final class FairLibrary
     private final Set<String> mKeptAnew = new HashSet<>();
 
     public static FairLibrary get(Context context) {
-        if (sInstance == null) sInstance = new FairLibrary(ContextUtils.getApplicationContext());
+        if (sInstance == null) sInstance = new FairLibrary();
         return sInstance;
     }
 
-    private FairLibrary(Context context) {
-        mContext = context;
-    }
+    private FairLibrary() {}
 
     public void addListener(Listener listener) {
         mListeners.addObserver(listener);
@@ -429,7 +425,7 @@ public final class FairLibrary
             }
         }
         mIsRead = true;
-        FairSaveCount.get(mContext).libraryCounted(kept);
+        FairSaveCount.get().libraryCounted(kept);
 
         List<Runnable> waiting = new ArrayList<>(mWhenRead);
         mWhenRead.clear();
@@ -476,7 +472,7 @@ public final class FairLibrary
 
     private void copyEnded(String id, boolean kept) {
         mKeeping.remove(id);
-        FairSaveCount.get(mContext).copyEnded(id, kept);
+        FairSaveCount.get().copyEnded(id, kept);
         for (Listener listener : mListeners) listener.onCopyEnded(id, kept);
         readSoon();
     }
@@ -517,7 +513,7 @@ public final class FairLibrary
         mSongs.remove(id);
         mNewestFirst.remove(id);
         FairRecentSongs.forget(id);
-        FairSaveCount.get(mContext).copyEnded(id, false);
+        FairSaveCount.get().copyEnded(id, false);
         for (Listener listener : mListeners) listener.onSongDeleted(id);
         readSoon();
     }

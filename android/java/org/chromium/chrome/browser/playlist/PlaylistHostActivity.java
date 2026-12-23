@@ -156,7 +156,7 @@ public class PlaylistHostActivity extends AsyncInitializationActivity
         FairPlayer.get(this).player().addListener(this);
         // From the notification after the app was closed, the last song is still to be opened.
         if (FairPlayer.canRestore()) FairPlayer.get(this).restoreLast();
-        FairSaveCount.get(this).changes().observe(this, count -> refreshLibrary());
+        FairSaveCount.get().changes().observe(this, count -> refreshLibrary());
         FairUnlock.get(this).changes().observe(this, change -> refreshLibrary());
         makeScreens();
     }

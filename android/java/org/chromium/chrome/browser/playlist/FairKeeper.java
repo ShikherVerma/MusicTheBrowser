@@ -126,7 +126,7 @@ final class FairKeeper {
 
     private void keep(String pageAddress, Song heard, PagePlayback playback) {
         PlaylistItem item = newItem(heard, playback);
-        FairSaveCount saves = FairSaveCount.get(mContext);
+        FairSaveCount saves = FairSaveCount.get();
         if (!saves.reserve(item.id, FairUnlock.get(mContext).isUnlocked())) {
             notKept(pageAddress, Reason.LIMIT, playback, null);
             return;

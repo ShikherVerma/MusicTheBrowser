@@ -30,7 +30,7 @@ final class FairReviewPrompt {
     /** A kept song ended and nothing plays any more. */
     static void afterSong(Activity activity, boolean isBusy) {
         if (activity.isFinishing() || activity.isDestroyed()) return;
-        if (!gate().asksAfterSong(FairSaveCount.get(activity).count(), isBusy)) return;
+        if (!gate().asksAfterSong(FairSaveCount.get().count(), isBusy)) return;
         ChromeSharedPreferences.getInstance().writeBoolean(ASKED_KEY, true);
         ReviewManager manager = ReviewManagerFactory.create(activity);
         manager.requestReviewFlow()

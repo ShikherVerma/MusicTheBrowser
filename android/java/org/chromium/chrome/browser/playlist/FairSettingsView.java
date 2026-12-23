@@ -388,7 +388,7 @@ final class FairSettingsView extends LinearLayout {
     void refresh() {
         if (mCount == null) return;
         Context context = getContext();
-        FairSaveCount saves = FairSaveCount.get(context);
+        FairSaveCount saves = FairSaveCount.get();
         boolean isUnlocked = mUnlock.isUnlocked();
         String count = FairMusic.number(saves.count());
         mCount.setText(

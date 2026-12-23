@@ -53,7 +53,7 @@ public final class FairUnlockSheet {
         dialog.setContentView(sheet);
         FairSheet.style(dialog, R.color.fair_system_page);
         Observer<Integer> observer = change -> sheet.refresh();
-        FairSaveCount saves = FairSaveCount.get(activity);
+        FairSaveCount saves = FairSaveCount.get();
         saves.changes().observeForever(observer);
         unlock.changes().observeForever(observer);
         dialog.setOnDismissListener(
@@ -115,7 +115,7 @@ public final class FairUnlockSheet {
 
             mCount = FairStyle.text(activity, 14.5f, R.color.fair_system_text_secondary);
             column.addView(mCount, FairStyle.below(activity, 12));
-            FairSaveCount saves = FairSaveCount.get(activity);
+            FairSaveCount saves = FairSaveCount.get();
             if (refused != null || saves.count() >= saves.limit()) {
                 TextView calm = FairStyle.text(activity, 15.5f, R.color.fair_system_text);
                 String count = FairMusic.number(saves.count());
@@ -247,7 +247,7 @@ public final class FairUnlockSheet {
                 return;
             }
             Context context = getContext();
-            FairSaveCount saves = FairSaveCount.get(context);
+            FairSaveCount saves = FairSaveCount.get();
             mCount.setText(
                     FairStyle.numbers(
                             context.getString(
