@@ -6,6 +6,7 @@
 #include "brave/components/playlist/content/browser/playlist_service.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "base/check.h"
 #include "base/files/file_util.h"
@@ -1011,6 +1012,17 @@ TEST_F(PlaylistServiceUnitTest, ReorderItemFromPlaylist) {
 
   service->ReorderItemFromPlaylist(playlist::kDefaultPlaylistID, target->id, 5,
                                    base::DoNothing());
+  service->GetPlaylist(playlist::kDefaultPlaylistID,
+                       order_checker({"1", "2", "3", "4", "5", "target"}));
+
+  // Nothing to move, or no such place: still answered -------------------------
+  for (const auto& [position, moved] : {std::pair<int16_t, bool>{5, true},
+                                        std::pair<int16_t, bool>{6, false}}) {
+    base::test::TestFuture<bool> answer;
+    service->ReorderItemFromPlaylist(playlist::kDefaultPlaylistID, target->id,
+                                     position, answer.GetCallback());
+    EXPECT_EQ(answer.Get(), moved);
+  }
   service->GetPlaylist(playlist::kDefaultPlaylistID,
                        order_checker({"1", "2", "3", "4", "5", "target"}));
 }
