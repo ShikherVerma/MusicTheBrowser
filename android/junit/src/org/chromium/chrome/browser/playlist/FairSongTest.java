@@ -31,14 +31,17 @@ public class FairSongTest {
     }
 
     @Test
-    public void testASavedStreamListIsNoCopyUntilItsPartsAreJoined() {
+    public void testAStreamListAloneIsNoCopy() {
         FairSong list = song().file(true, "file:///p/1/media.m3u8", "").build(null);
         assertFalse(list.hasCopy());
-        assertTrue(list.needsJoining);
+        assertTrue(list.hasOnlyList);
         FairSong joined =
                 song().file(true, "file:///p/1/media.m3u8", "file:///p/1/all.mp4").build(null);
         assertEquals("file:///p/1/all.mp4", joined.source());
-        assertFalse(joined.needsJoining);
+        assertFalse(joined.hasOnlyList);
+        FairSong whole = song().file(true, "file:///p/1/song.m3u8", "").build(null);
+        assertEquals("file:///p/1/song.m3u8", whole.source());
+        assertFalse(whole.hasOnlyList);
     }
 
     @Test

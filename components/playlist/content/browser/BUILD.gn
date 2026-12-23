@@ -12,6 +12,10 @@ assert(enable_playlist)
 # https://github.com/brave/brave-browser/issues/27764
 static_library("browser") {
   sources = [
+    "fair_stream_list.cc",
+    "fair_stream_list.h",
+    "fair_stream_saver.cc",
+    "fair_stream_saver.h",
     "media_detector_component_installer.cc",
     "media_detector_component_installer.h",
     "media_detector_component_manager.cc",
@@ -97,6 +101,7 @@ source_set("unit_tests") {
   testonly = true
 
   sources = [
+    "fair_stream_list_unittest.cc",
     "mime_util_unittest.cc",
     "mock_playlist_render_frame_observer_configurator.cc",
     "mock_playlist_render_frame_observer_configurator.h",

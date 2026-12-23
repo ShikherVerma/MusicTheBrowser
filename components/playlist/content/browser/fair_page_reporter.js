@@ -58,6 +58,83 @@
     return !media.muted && media.volume > 0
   }
 
+  // ---- Streams ------------------------------------------------------------
+
+  // A player that feeds its media itself first reads a list of the song's parts
+  // (HLS). That list leads to the whole song, so its address stands for it.
+  // Which list belongs to what plays is told by its length.
+  const SAME_LENGTH_SECONDS = 2
+  const MOST_STREAM_LISTS = 40
+  const streamLists = []
+
+  function readStreamList (address, content) {
+    if (typeof content !== 'string' || !content.trimStart().startsWith('#EXTM3U')) return
+    const url = webAddress(address)
+    if (!url) return
+    const lines = content.split(/\r?\n/).map(line => line.trim())
+    const list = { url, seconds: 0, isProtected: false, children: new Set() }
+    for (const line of lines) {
+      if (line.startsWith('#EXTINF:')) {
+        list.seconds += parseFloat(line.slice(8)) || 0
+      } else if (/^#EXT-X-(?:SESSION-)?KEY:/.test(line)) {
+        if (!/METHOD=NONE\b/.test(line)) list.isProtected = true
+      } else if (line.startsWith('#EXT-X-MEDIA:') || (line && !line.startsWith('#'))) {
+        const child = line.startsWith('#') ? line.match(/URI="([^"]+)"/)?.[1] : line
+        if (child && lines.some(l => l.startsWith('#EXT-X-STREAM-INF'))) {
+          list.children.add(new URL(child, url).href)
+        }
+      }
+    }
+    // Without its end it is a live stream: there is no whole song.
+    if (!list.children.size && !lines.includes('#EXT-X-ENDLIST')) return
+    const known = streamLists.findIndex(other => other.url === url)
+    if (known >= 0) streamLists.splice(known, 1)
+    streamLists.push(list)
+    if (streamLists.length > MOST_STREAM_LISTS) streamLists.shift()
+  }
+
+  function streamListOf (media) {
+    if (!Number.isFinite(media.duration) || media.duration <= 0) return null
+    const away = list => Math.abs(list.seconds - media.duration)
+    const list = streamLists
+      .filter(list => list.seconds > 0 && away(list) <= SAME_LENGTH_SECONDS)
+      .sort((a, b) => away(a) - away(b))[0]
+    if (!list) return null
+    // Sound and picture can be two lists; the one above them names both.
+    const parent = streamLists.findLast(other => other.children.has(list.url))
+    return { url: parent?.url ?? list.url, isProtected: list.isProtected }
+  }
+
+  function setupStreamLists () {
+    const isList = (address, type) =>
+      /mpegurl/i.test(type ?? '') || /\.m3u8?(?:$|[?#])/i.test(address ?? '')
+    optional(() => wrap(window, 'fetch', (fetch, target, args) => {
+      const answer = Reflect.apply(fetch, target, args)
+      answer.then(response => {
+        if (response.ok && isList(response.url, response.headers.get('content-type'))) {
+          return response.clone().text().then(content => readStreamList(response.url, content))
+        }
+      }).catch(() => { /* The page's own to handle. */ })
+      return answer
+    }))
+    optional(() => {
+      const seen = new WeakSet()
+      wrap(XMLHttpRequest.prototype, 'send', (send, request, args) => {
+        optional(() => {
+          if (seen.has(request)) return
+          seen.add(request)
+          request.addEventListener('load', () => optional(() => {
+            if (!isList(request.responseURL, request.getResponseHeader('content-type'))) return
+            const body = request.response
+            readStreamList(request.responseURL,
+              body instanceof ArrayBuffer ? new TextDecoder().decode(body) : body)
+          }))
+        })
+        return Reflect.apply(send, request, args)
+      })
+    })
+  }
+
   // ---- Songs of a video player --------------------------------------------
 
   function watchID () {
@@ -225,14 +302,17 @@
   let updateMarkedBreak
 
   function post (event, media, state, info = {}) {
-    const src = sourceOf(media)
+    const own = sourceOf(media)
+    const isFedByPage = !own || own.startsWith('blob:')
+    // A video player's songs are named by their pages.
+    const list = isFedByPage && !info.songPage ? streamListOf(media) : null
     try {
       report({
         event,
-        src,
+        src: list?.url ?? own,
         // The file behind it can only be found through its page.
-        isPageResolved: !src || src.startsWith('blob:'),
-        isProtected: state.isProtected || !!media.mediaKeys,
+        isPageResolved: isFedByPage && !list,
+        isProtected: state.isProtected || !!media.mediaKeys || !!list?.isProtected,
         isUserStarted: navigator.userActivation?.hasBeenActive ?? true,
         // Radio, a call: there is no whole song to keep.
         isEndless: media.duration === Infinity,
@@ -432,6 +512,7 @@
   }
 
   if (!isLoader) optional(setupListening)
+  if (!isLoader && !playerHost) optional(setupStreamLists)
   if (playerHost) {
     if (!isLoader) optional(setupStayInBrowser)
     if (removesAds) optional(setupMarkedBreaks)

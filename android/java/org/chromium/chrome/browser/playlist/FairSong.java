@@ -37,8 +37,8 @@ public final class FairSong {
     /** Its file on the phone; empty while there is none. */
     public final String copy;
 
-    /** A saved stream list, whose parts aren't joined to one file yet. */
-    public final boolean needsJoining;
+    /** Music Browser 1.0 saved only the list of its parts (HLS), not the parts. */
+    public final boolean hasOnlyList;
 
     /** Its picture: a file, or an address until that is there; may be empty. */
     public final String cover;
@@ -57,7 +57,7 @@ public final class FairSong {
         mediaPage = from.mediaPage;
         media = from.media;
         copy = from.copy;
-        needsJoining = from.needsJoining;
+        hasOnlyList = from.hasOnlyList;
         cover = from.cover;
         keptAt = from.keptAt;
     }
@@ -126,7 +126,7 @@ public final class FairSong {
         private String mediaPage = "";
         private String media = "";
         private String copy = "";
-        private boolean needsJoining;
+        private boolean hasOnlyList;
         private String cover = "";
         private Instant keptAt;
 
@@ -146,12 +146,13 @@ public final class FairSong {
 
         /**
          * @param cached whether the library has a file at {@code file}
-         * @param joined the file joined from a stream's parts; empty when there is none
+         * @param joined the file Brave's service joined from a stream's parts; mostly empty
          */
         public Builder file(boolean cached, String file, String joined) {
-            boolean isList = file.endsWith(".m3u8");
+            // A copy made of parts has its own list beside them (fair_stream_saver.h).
+            boolean isList = file.endsWith(".m3u8") && !file.endsWith("/song.m3u8");
             copy = !joined.isEmpty() ? joined : cached && !isList ? file : "";
-            needsJoining = cached && isList && joined.isEmpty();
+            hasOnlyList = cached && isList && joined.isEmpty();
             return this;
         }
 

@@ -355,7 +355,6 @@ brave_java_sources = [
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairSong.java",
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairSongMenu.java",
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairSongRowView.java",
-  "../../brave/android/java/org/chromium/chrome/browser/playlist/FairStreamJoiner.java",
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairStyle.java",
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairTicketView.java",
   "../../brave/android/java/org/chromium/chrome/browser/playlist/FairTitle.java",

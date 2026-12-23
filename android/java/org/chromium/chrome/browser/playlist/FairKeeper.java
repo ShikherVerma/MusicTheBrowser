@@ -92,6 +92,9 @@ final class FairKeeper {
         List<Song> library = librarySongs();
         Song known = FairKeepGate.find(heard, playback.isPageResolved, library);
         if (known != null) {
+            if (!playback.isPageResolved && !playback.isProtected) {
+                mLibrary.heardAt(known.id, playback.mediaSource);
+            }
             mListener.onKnownSong(known.id);
             return;
         }

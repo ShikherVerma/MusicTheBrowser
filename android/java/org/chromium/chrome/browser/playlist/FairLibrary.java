@@ -6,7 +6,6 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.brave.playlist.util.ConstantUtils;
-import com.brave.playlist.util.PlaylistUtils;
 
 import org.chromium.base.Callback;
 import org.chromium.base.ContextUtils;
@@ -16,6 +15,7 @@ import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.Playlist
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
+import org.chromium.net.NetworkChangeNotifier;
 import org.chromium.playlist.mojom.PagePlayback;
 import org.chromium.playlist.mojom.Playlist;
 import org.chromium.playlist.mojom.PlaylistEvent;
@@ -83,6 +83,9 @@ public final class FairLibrary
         NOT_KEPT,
     }
 
+    /** Songs without a copy whose media address was just seen to work. */
+    private final Set<String> mHeardAddresses = new HashSet<>();
+
     private static FairLibrary sInstance;
 
     private final Context mContext;
@@ -107,8 +110,8 @@ public final class FairLibrary
     /** Copies being made, with the percentage once it is known. */
     private final Map<String, Integer> mKeeping = new HashMap<>();
 
-    /** Stream lists handed to {@link FairStreamJoiner} since the app started. */
-    private final Set<String> mJoining = new HashSet<>();
+    /** Songs of 1.0 that were only a list of parts and are kept anew, since the app started. */
+    private final Set<String> mKeptAnew = new HashSet<>();
 
     public static FairLibrary get(Context context) {
         if (sInstance == null) sInstance = new FairLibrary(ContextUtils.getApplicationContext());
@@ -117,20 +120,6 @@ public final class FairLibrary
 
     private FairLibrary(Context context) {
         mContext = context;
-        PlaylistUtils.INSTANCE
-                .getHlsContentProgress()
-                .observeForever(
-                        progress -> {
-                            if (progress == null) return;
-                            String id = progress.getPlaylistItemId();
-                            if (!mJoining.contains(id) || progress.getTotalBytes() <= 0) return;
-                            copyProgressed(
-                                    id,
-                                    (int)
-                                            (100
-                                                    * progress.getReceivedBytes()
-                                                    / progress.getTotalBytes()));
-                        });
     }
 
     public void addListener(Listener listener) {
@@ -223,9 +212,24 @@ public final class FairLibrary
                 });
     }
 
+    /** A page played {@code id} from {@code media}: where its copy, if it has none, comes from. */
+    void heardAt(String id, Url media) {
+        FairSong song = mSongs.get(id);
+        if (song == null || stateOf(song) != KeepState.NOT_KEPT || !connect()) return;
+        mHeardAddresses.add(id);
+        mService.getPlaylistItem(
+                id,
+                item -> {
+                    if (item == null || item.cached || mService == null) return;
+                    item.mediaSource = media;
+                    item.mediaPath = media;
+                    mService.updateItem(item);
+                });
+    }
+
     /**
-     * Makes the copy of a song that has none, with a fresh address from its page. {@code then} runs
-     * when that ended, either way.
+     * Makes the copy of a song that has none, with a fresh address: the one it was just heard at,
+     * else from its page. {@code then} runs when that ended, either way.
      */
     public void keepAgain(String id, Runnable then) {
         if (!mSongs.containsKey(id) || !connect()) {
@@ -233,12 +237,22 @@ public final class FairLibrary
             return;
         }
         copyProgressed(id, 0);
-        mService.recoverLocalDataForItem(
+        boolean asksPage = !mHeardAddresses.remove(id);
+        // The answer comes after heardAt() has stored its address.
+        mService.getPlaylistItem(
                 id,
-                /* updateMediaSrcBeforeRecovery= */ true,
-                item -> {
-                    if (item != null && id.equals(item.id)) put(item);
-                    then.run();
+                stored -> {
+                    if (mService == null) {
+                        then.run();
+                        return;
+                    }
+                    mService.recoverLocalDataForItem(
+                            id,
+                            /* updateMediaSrcBeforeRecovery= */ asksPage,
+                            item -> {
+                                if (item != null && id.equals(item.id)) put(item);
+                                then.run();
+                            });
                 });
     }
 
@@ -246,7 +260,6 @@ public final class FairLibrary
     public void delete(Collection<String> ids) {
         if (!connect()) return;
         for (String id : ids) {
-            FairStreamJoiner.forget(mContext, mService, id);
             // The service deletes the song with the last list that holds it.
             for (FairPlaylist playlist : mPlaylists) {
                 if (playlist.songs.contains(id)) {
@@ -405,8 +418,8 @@ public final class FairLibrary
             if (song.hasCopy()) {
                 kept++;
                 mKeeping.remove(song.id);
-            } else if (song.needsJoining) {
-                join(song.id);
+            } else if (song.hasOnlyList) {
+                keepAnew(song.id);
             }
         }
         mIsRead = true;
@@ -441,10 +454,12 @@ public final class FairLibrary
         return song;
     }
 
-    private void join(String id) {
-        if (!mJoining.add(id)) return;
-        mKeeping.putIfAbsent(id, 0);
-        FairStreamJoiner.join(mContext, id);
+    private void keepAnew(String id) {
+        if (!NetworkChangeNotifier.isOnline() || !mKeptAnew.add(id)) return;
+        mService.removeLocalDataForItem(id);
+        copyProgressed(id, 0);
+        mService.recoverLocalDataForItem(
+                id, /* updateMediaSrcBeforeRecovery= */ true, item -> readSoon());
     }
 
     private void copyProgressed(String id, int percent) {
@@ -455,7 +470,6 @@ public final class FairLibrary
 
     private void copyEnded(String id, boolean kept) {
         mKeeping.remove(id);
-        mJoining.remove(id);
         FairSaveCount.get(mContext).copyEnded(id, kept);
         for (Listener listener : mListeners) listener.onCopyEnded(id, kept);
         readSoon();
@@ -476,17 +490,12 @@ public final class FairLibrary
     @Override
     public void onItemCached(PlaylistItem item) {
         FairSong song = put(item);
-        if (song.hasCopy()) {
-            copyEnded(song.id, true);
-        } else if (song.needsJoining) {
-            join(song.id);
-        }
+        if (song.hasCopy()) copyEnded(song.id, true);
     }
 
     @Override
     public void onItemUpdated(PlaylistItem item) {
-        FairSong song = put(item);
-        if (song.hasCopy() && mJoining.contains(song.id)) copyEnded(song.id, true);
+        put(item);
         readSoon();
     }
 
@@ -499,7 +508,6 @@ public final class FairLibrary
     @Override
     public void onItemLocalDataDeleted(String id) {
         mKeeping.remove(id);
-        mJoining.remove(id);
         mSongs.remove(id);
         mNewestFirst.remove(id);
         FairRecentSongs.forget(id);

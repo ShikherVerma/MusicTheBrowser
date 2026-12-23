@@ -17,6 +17,8 @@
 #include "base/notreached.h"
 #include "base/task/thread_pool.h"
 #include "base/uuid.h"
+#include "brave/components/playlist/content/browser/fair_stream_list.h"
+#include "brave/components/playlist/content/browser/fair_stream_saver.h"
 #include "brave/components/playlist/content/browser/mime_util.h"
 #include "build/build_config.h"
 #include "components/download/public/common/download_item_impl.h"
@@ -48,6 +50,26 @@ net::NetworkTrafficAnnotationTag GetNetworkTrafficAnnotationTagForURLLoad() {
       policy {
         cookies_allowed: NO
       })");
+}
+
+// Music Browser: the document that played the item.
+GURL GetFrameURL(const mojom::PlaylistItem& item) {
+  return item.page_redirected.is_valid() ? item.page_redirected
+                                         : item.page_source;
+}
+
+// Music Browser: the text of `path` when it is a list of a song's parts and not
+// the song. Its type can't be trusted: such lists also come as plain text.
+std::string ReadIfStreamList(const base::FilePath& path) {
+  constexpr size_t kLongestList = 8 * 1024 * 1024;
+  constexpr size_t kStartOfFile = 64;
+  std::string content;
+  base::ReadFileToStringWithMaxSize(path, &content, kStartOfFile);
+  if (!IsStreamList(content) ||
+      !base::ReadFileToStringWithMaxSize(path, &content, kLongestList)) {
+    return std::string();
+  }
+  return content;
 }
 
 }  // namespace
@@ -254,8 +276,16 @@ void PlaylistMediaFileDownloader::OnDownloadUpdated(
     std::string mime_type;
     header->GetMimeType(&mime_type);
     DVLOG(2) << "mime_type from response header: " << mime_type;
-    OnMediaFileDownloaded(item->GetGuid(), mime_type, destination_path_,
-                          item->GetReceivedBytes());
+    // Music Browser: a page is never the song it plays.
+    if (mime_type == "text/html") {
+      OnMediaFileDownloaded(item->GetGuid(), {}, {}, {});
+      return;
+    }
+    delegate_->GetTaskRunner()->PostTaskAndReplyWithResult(
+        FROM_HERE, base::BindOnce(&ReadIfStreamList, destination_path_),
+        base::BindOnce(&PlaylistMediaFileDownloader::OnStreamListRead,
+                       weak_factory_.GetWeakPtr(), item->GetGuid(), mime_type,
+                       item->GetURL(), item->GetReceivedBytes()));
     return;
   }
 }
@@ -289,9 +319,7 @@ void PlaylistMediaFileDownloader::DownloadMediaFile(const GURL& url) {
 
   // Music Browser: ask for the file as the page that played it does. Some sites
   // give it to their own pages only.
-  const GURL& frame_url = current_item_->page_redirected.is_valid()
-                              ? current_item_->page_redirected
-                              : current_item_->page_source;
+  const GURL frame_url = GetFrameURL(*current_item_);
   constexpr auto kReferrerPolicy =
       net::ReferrerPolicy::REDUCE_GRANULARITY_ON_TRANSITION_CROSS_ORIGIN;
   if (frame_url.SchemeIsHTTPOrHTTPS()) {
@@ -304,6 +332,53 @@ void PlaylistMediaFileDownloader::DownloadMediaFile(const GURL& url) {
   params->set_require_safety_checks(false);
   DCHECK(download_manager_->CanDownload(params.get()));
   download_manager_->DownloadUrl(std::move(params));
+}
+
+void PlaylistMediaFileDownloader::OnStreamListRead(
+    const std::string& download_item_guid,
+    const std::string& mime_type,
+    const GURL& url,
+    int64_t received_bytes,
+    std::string stream_list) {
+  if (download_item_guid != current_download_item_guid_) {
+    return;
+  }
+  if (stream_list.empty()) {
+    OnMediaFileDownloaded(download_item_guid, mime_type, destination_path_,
+                          received_bytes);
+    return;
+  }
+
+  stream_saver_ = std::make_unique<FairStreamSaver>(
+      url_loader_factory_, delegate_->GetTaskRunner(),
+      GetFrameURL(*current_item_), destination_path_.DirName(),
+      base::BindRepeating(&PlaylistMediaFileDownloader::OnStreamProgressed,
+                          base::Unretained(this)),
+      base::BindOnce(&PlaylistMediaFileDownloader::OnStreamSaved,
+                     base::Unretained(this)));
+  stream_saver_->Start(stream_list, url);
+}
+
+void PlaylistMediaFileDownloader::OnStreamProgressed(size_t saved_parts,
+                                                     size_t all_parts) {
+  delegate_->OnMediaFileDownloadProgressed(
+      current_item_->id, all_parts, saved_parts,
+      static_cast<int>(100 * saved_parts / all_parts), base::TimeDelta());
+}
+
+void PlaylistMediaFileDownloader::OnStreamSaved(const base::FilePath& list_file,
+                                                int64_t bytes) {
+  // Called by the saver as the last thing it does.
+  base::SequencedTaskRunner::GetCurrentDefault()->DeleteSoon(
+      FROM_HERE, std::move(stream_saver_));
+  delegate_->GetTaskRunner()->PostTask(
+      FROM_HERE,
+      base::BindOnce(base::IgnoreResult(&base::DeleteFile), destination_path_));
+  if (list_file.empty()) {
+    NotifyFail(current_item_->id);
+  } else {
+    NotifySucceed(current_item_->id, list_file.AsUTF8Unsafe(), bytes);
+  }
 }
 
 void PlaylistMediaFileDownloader::OnMediaFileDownloaded(
@@ -363,6 +438,7 @@ base::SequencedTaskRunner* PlaylistMediaFileDownloader::task_runner() {
 
 void PlaylistMediaFileDownloader::ResetDownloadStatus() {
   in_progress_ = false;
+  stream_saver_.reset();
   current_item_.reset();
   destination_path_.clear();
   if (!current_download_item_guid_.empty()) {

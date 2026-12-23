@@ -43,6 +43,8 @@ class GURL;
 
 namespace playlist {
 
+class FairStreamSaver;
+
 // Handle one Playlist at once.
 class PlaylistMediaFileDownloader
     : public download::SimpleDownloadManager::Observer,
@@ -104,6 +106,14 @@ class PlaylistMediaFileDownloader
                              const std::string& mime_type,
                              base::FilePath path,
                              int64_t received_bytes);
+  // Music Browser: a downloaded list of parts is followed to the song itself.
+  void OnStreamListRead(const std::string& download_item_guid,
+                        const std::string& mime_type,
+                        const GURL& url,
+                        int64_t received_bytes,
+                        std::string stream_list);
+  void OnStreamProgressed(size_t saved_parts, size_t all_parts);
+  void OnStreamSaved(const base::FilePath& list_file, int64_t bytes);
   void OnRenameFile(const base::FilePath& new_path,
                     int64_t received_bytes,
                     bool result);
@@ -143,6 +153,7 @@ class PlaylistMediaFileDownloader
   base::FilePath destination_path_;
   mojom::PlaylistItemPtr current_item_;
   std::string current_download_item_guid_;
+  std::unique_ptr<FairStreamSaver> stream_saver_;
 
   // true when this class is working for playlist now.
   bool in_progress_ = false;
