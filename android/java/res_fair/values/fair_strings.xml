@@ -234,8 +234,8 @@
     <string name="fair_music_unlock">Unlock</string>
     <!-- Status line while songs are still being copied. %1$s is a number, e.g. 1 still keeping… -->
     <string name="fair_music_still_keeping">%1$s still keeping…</string>
-    <!-- Status line when some songs are not kept yet. %1$s is a number, e.g. 2 need internet. -->
-    <string name="fair_music_need_internet">%1$s need internet</string>
+    <!-- Status line when some songs are not kept yet. %1$s is a number, e.g. 2 online only. -->
+    <string name="fair_music_need_internet">%1$s online only</string>
     <!-- Button that plays the list in random order. -->
     <string name="fair_music_shuffle">Shuffle</string>
     <!-- Button that plays the list from the top. -->
