@@ -2,4 +2,4 @@
 # the build arguments that used to set them. A new build for Play needs a higher
 # code; the update must stay above 1.0's 429800020.
 fair_android_version_name = "1.1"
-fair_android_version_code = "430200010"
+fair_android_version_code = "430200011"
