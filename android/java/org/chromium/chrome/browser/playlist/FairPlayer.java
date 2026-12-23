@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
@@ -22,14 +23,9 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 
 import org.chromium.base.Log;
 import org.chromium.chrome.browser.content.ContentUtils;
-import org.chromium.chrome.browser.playlist.PlaylistServiceObserverImpl.PlaylistServiceObserverImplDelegate;
+import org.chromium.chrome.browser.playlist.FairLibrary.KeepState;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.profiles.ProfileManager;
-import org.chromium.mojo.bindings.ConnectionErrorHandler;
-import org.chromium.mojo.system.MojoException;
-import org.chromium.playlist.mojom.PlaylistEvent;
-import org.chromium.playlist.mojom.PlaylistItem;
-import org.chromium.playlist.mojom.PlaylistService;
+import org.chromium.net.NetworkChangeNotifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Music Browser: plays the songs of the library. A song without its copy yet plays from the web and
@@ -46,10 +43,11 @@ import java.util.Set;
  * FairQueue}'s; {@link FairPlaybackService} shows it in the notification and on the lock screen.
  * Main thread only.
  */
-public final class FairPlayer
-        implements Player.Listener, PlaylistServiceObserverImplDelegate, ConnectionErrorHandler {
+public final class FairPlayer implements Player.Listener, FairLibrary.Listener {
     private static final String TAG = "FairPlayer";
     private static final String STATE_KEY = "fair.player_state";
+    private static final String POSITION_KEY = "fair.player_position";
+    private static final String SPEED_KEY = "fair.player_speed";
     private static final String REPEAT_KEY = "fair.player_repeat";
     private static final long SAVE_EVERY_MS = 5000;
 
@@ -62,14 +60,10 @@ public final class FairPlayer
     private final Runnable mSaveWhilePlaying = this::saveWhilePlaying;
     private final Runnable mSleep = this::sleepNow;
 
-    private PlaylistService mService;
-    private PlaylistServiceObserverImpl mObserver;
+    private final FairLibrary mLibrary;
 
-    /** The library, as last read. */
-    private final Map<String, PlaylistItem> mItems = new HashMap<>();
-
-    /** Songs whose copy is being made now. */
-    private final Set<String> mCopying = new HashSet<>();
+    /** The page of each stream's site, by the stream's address; read on the loading threads. */
+    private final Map<String, String> mReferrers = new ConcurrentHashMap<>();
 
     /** Songs whose page was asked for a working stream since the queue started. */
     private final Set<String> mLookedUp = new HashSet<>();
@@ -84,18 +78,32 @@ public final class FairPlayer
 
     private volatile String mUserAgent;
 
+    /** {@link SystemClock#elapsedRealtime}; 0 without a timer. */
+    private long mSleepsAt;
+
     public static FairPlayer get(Context context) {
         if (sInstance == null) sInstance = new FairPlayer(context.getApplicationContext());
         return sInstance;
     }
 
+    /** Whether a song is open, without making the player. */
+    static boolean isOpen() {
+        return sInstance != null && sInstance.mQueue != null;
+    }
+
+    /** Whether a song was open when the app closed. */
+    static boolean canRestore() {
+        return !ChromeSharedPreferences.getInstance().readString(STATE_KEY, "").isEmpty();
+    }
+
     private FairPlayer(Context context) {
         mContext = context;
+        mLibrary = FairLibrary.get(context);
         DataSource.Factory web =
                 new ResolvingDataSource.Factory(
                         new DefaultHttpDataSource.Factory(),
                         // Ask as the page that played the song does.
-                        spec -> spec.withAdditionalHeaders(webHeaders()));
+                        spec -> spec.withAdditionalHeaders(webHeaders(spec.uri.toString())));
         mPlayer =
                 new ExoPlayer.Builder(context)
                         .setMediaSourceFactory(
@@ -118,12 +126,18 @@ public final class FairPlayer
                         .build());
         mPlayer.setRepeatMode(
                 ChromeSharedPreferences.getInstance().readInt(REPEAT_KEY, Player.REPEAT_MODE_OFF));
+        mPlayer.setPlaybackSpeed(
+                ChromeSharedPreferences.getInstance().readFloat(SPEED_KEY, /* defaultValue= */ 1));
         mPlayer.addListener(this);
+        mLibrary.addListener(this);
     }
 
-    private Map<String, String> webHeaders() {
+    /** The next song is loaded while this one plays; a stream's parts have addresses of their own. */
+    private Map<String, String> webHeaders(String address) {
         Map<String, String> headers = new HashMap<>();
-        if (mReferrer != null) headers.put("Referer", mReferrer);
+        String referrer = mReferrers.get(address);
+        if (referrer == null) referrer = mReferrer;
+        if (referrer != null) headers.put("Referer", referrer);
         if (mUserAgent != null) headers.put("User-Agent", mUserAgent);
         return headers;
     }
@@ -140,6 +154,11 @@ public final class FairPlayer
         return mQueue;
     }
 
+    /** The open song; null without one. */
+    public FairSong song() {
+        return mQueue == null ? null : mLibrary.song(mQueue.current());
+    }
+
     /** Whether the player holds a song that plays or waits to. */
     public boolean wantsToPlay() {
         return mPlayer.getPlayWhenReady()
@@ -149,15 +168,49 @@ public final class FairPlayer
 
     /** Plays {@code songs} as their own queue, from {@code start} or, when null, the first one. */
     public void play(String title, List<String> songs, String start, boolean shuffled) {
-        readLibrary(
+        mLibrary.whenRead(
                 () -> {
                     List<String> known = new ArrayList<>(songs);
-                    known.retainAll(mItems.keySet());
+                    known.retainAll(mLibrary.ids());
                     if (known.isEmpty() || (start != null && !known.contains(start))) return;
                     mLookedUp.clear();
                     open(FairQueue.of(title, known, start, shuffled, mRandom), 0);
                     resume();
                 });
+    }
+
+    /** A song of the queue, from 0:00. */
+    public void playAt(String song) {
+        int index = mQueue == null ? -1 : mQueue.order().indexOf(song);
+        if (index < 0) return;
+        mPlayer.seekToDefaultPosition(index);
+        resume();
+    }
+
+    public void togglePlaying() {
+        if (wantsToPlay()) {
+            mPlayer.pause();
+        } else {
+            resume();
+        }
+    }
+
+    public void next() {
+        if (mPlayer.hasNextMediaItem()) mPlayer.seekToNextMediaItem();
+    }
+
+    /** From 0 to 1; 0 while the length isn't known. */
+    public float progress() {
+        long length = lengthMs();
+        return length <= 0 ? 0 : Math.min(1, (float) mPlayer.getCurrentPosition() / length);
+    }
+
+    /** The player's own, or before it has loaded the song the library's; 0 when unknown. */
+    public long lengthMs() {
+        long length = mPlayer.getDuration();
+        if (length != C.TIME_UNSET) return length;
+        FairSong song = song();
+        return song == null ? 0 : Math.round(song.seconds * 1000);
     }
 
     public void resume() {
@@ -178,14 +231,15 @@ public final class FairPlayer
     public void restoreLast() {
         String saved = ChromeSharedPreferences.getInstance().readString(STATE_KEY, "");
         if (mQueue != null || saved.isEmpty()) return;
-        readLibrary(
+        String position = ChromeSharedPreferences.getInstance().readString(POSITION_KEY, "");
+        mLibrary.whenRead(
                 () -> {
                     if (mQueue != null) return;
-                    FairQueue.Saved last = FairQueue.restore(saved, mItems.keySet());
+                    FairQueue last = FairQueue.restore(saved, mLibrary.ids());
                     if (last == null) return;
-                    open(last.queue, last.positionMs);
+                    open(last, last.restorePosition(position));
                     // A song without its copy waits for Play before it asks the web.
-                    if (hasCopy(currentItem())) mPlayer.prepare();
+                    if (hasCopy(song())) mPlayer.prepare();
                 });
     }
 
@@ -200,7 +254,7 @@ public final class FairPlayer
         int current = mQueue.index();
         mPlayer.addMediaItems(1, order.subList(current + 1, order.size()));
         mPlayer.addMediaItems(0, order.subList(0, current));
-        save();
+        saveQueue();
     }
 
     /** One of {@link Player}'s repeat modes. */
@@ -209,10 +263,25 @@ public final class FairPlayer
         ChromeSharedPreferences.getInstance().writeInt(REPEAT_KEY, mode);
     }
 
+    public void setSpeed(float speed) {
+        mPlayer.setPlaybackSpeed(speed);
+        ChromeSharedPreferences.getInstance().writeFloat(SPEED_KEY, speed);
+    }
+
     // ---- Sleep timer ----
+
+    /** How long until the music stops; 0 without a timer. */
+    public long sleepsInMs() {
+        return mSleepsAt == 0 ? 0 : Math.max(1, mSleepsAt - SystemClock.elapsedRealtime());
+    }
+
+    public boolean sleepsAtEndOfSong() {
+        return mPlayer.getPauseAtEndOfMediaItems();
+    }
 
     public void sleepAfter(long milliseconds) {
         cancelSleep();
+        mSleepsAt = SystemClock.elapsedRealtime() + milliseconds;
         mHandler.postDelayed(mSleep, milliseconds);
     }
 
@@ -223,10 +292,12 @@ public final class FairPlayer
 
     public void cancelSleep() {
         mHandler.removeCallbacks(mSleep);
+        mSleepsAt = 0;
         mPlayer.setPauseAtEndOfMediaItems(false);
     }
 
     private void sleepNow() {
+        mSleepsAt = 0;
         mPlayer.pause();
     }
 
@@ -237,60 +308,24 @@ public final class FairPlayer
 
     // ---- Library ----
 
-    private boolean connect() {
-        if (mService != null) return true;
-        mService =
-                PlaylistServiceFactoryAndroid.getInstance()
-                        .getPlaylistService(ProfileManager.getLastUsedRegularProfile(), this);
-        if (mService == null) return false;
-        mUserAgent = ContentUtils.getBrowserUserAgent();
-        mObserver = new PlaylistServiceObserverImpl(this);
-        mService.addObserver(mObserver);
-        return true;
+    private static boolean hasCopy(FairSong song) {
+        return song != null && song.hasCopy();
     }
 
-    @Override
-    public void onConnectionError(MojoException error) {
-        mService = null;
-        if (mObserver != null) mObserver.destroy();
-        mObserver = null;
-    }
-
-    private void readLibrary(Runnable then) {
-        if (!connect()) return;
-        mService.getAllPlaylistItems(
-                items -> {
-                    mItems.clear();
-                    for (PlaylistItem item : items) mItems.put(item.id, item);
-                    then.run();
-                });
-    }
-
-    private PlaylistItem currentItem() {
-        return mQueue == null ? null : mItems.get(mQueue.current());
-    }
-
-    /** The song's own file. A saved stream list (m3u8) is none until its parts are joined. */
-    private static String copyOf(PlaylistItem item) {
-        if (!item.hlsMediaPath.url.isEmpty()) return item.hlsMediaPath.url;
-        return item.cached && !item.mediaPath.url.endsWith(".m3u8") ? item.mediaPath.url : "";
-    }
-
-    private static boolean hasCopy(PlaylistItem item) {
-        return item != null && !copyOf(item).isEmpty();
-    }
-
-    private static MediaItem mediaItem(PlaylistItem item) {
-        FairTitle name = FairTitle.of(item.name, item.author);
-        String cover = item.thumbnailPath.url;
+    private MediaItem mediaItem(FairSong song) {
+        if (!song.hasCopy()) {
+            String referrer = referrerOf(song);
+            if (referrer != null) mReferrers.put(song.media, referrer);
+        }
         return new MediaItem.Builder()
-                .setMediaId(item.id)
-                .setUri(hasCopy(item) ? copyOf(item) : item.mediaSource.url)
+                .setMediaId(song.id)
+                .setUri(song.source())
                 .setMediaMetadata(
                         new MediaMetadata.Builder()
-                                .setTitle(name.title)
-                                .setArtist(name.artist)
-                                .setArtworkUri(cover.isEmpty() ? null : Uri.parse(cover))
+                                .setTitle(song.title)
+                                .setArtist(song.artist)
+                                .setArtworkUri(
+                                        song.cover.isEmpty() ? null : Uri.parse(song.cover))
                                 .setIsPlayable(true)
                                 .setIsBrowsable(false)
                                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -300,24 +335,24 @@ public final class FairPlayer
 
     private List<MediaItem> mediaItems(List<String> songs) {
         List<MediaItem> media = new ArrayList<>();
-        for (String song : songs) media.add(mediaItem(mItems.get(song)));
+        for (String song : songs) media.add(mediaItem(mLibrary.song(song)));
         return media;
     }
 
     private void open(FairQueue queue, long positionMs) {
         mQueue = queue;
         mWaitingForCopy = null;
+        mReferrers.clear();
+        if (mUserAgent == null) mUserAgent = ContentUtils.getBrowserUserAgent();
         mPlayer.setMediaItems(mediaItems(queue.order()), queue.index(), positionMs);
-        noteReferrer();
-        save();
+        mReferrer = referrerOf(song());
+        saveQueue();
     }
 
-    private void noteReferrer() {
-        PlaylistItem item = currentItem();
-        if (item == null) return;
-        String page = item.pageRedirected.url.isEmpty() ? item.pageSource.url : item.pageRedirected.url;
-        Uri uri = Uri.parse(page);
-        mReferrer = "https".equals(uri.getScheme()) ? "https://" + uri.getAuthority() + "/" : null;
+    private static String referrerOf(FairSong song) {
+        if (song == null) return null;
+        Uri page = Uri.parse(song.mediaPage);
+        return "https".equals(page.getScheme()) ? "https://" + page.getAuthority() + "/" : null;
     }
 
     // ---- From the stream to the copy ----
@@ -331,12 +366,12 @@ public final class FairPlayer
 
     /** Returns false when there is no copy to go on from. */
     private boolean goOnFromCopy() {
-        PlaylistItem item = currentItem();
-        if (!isStreaming() || !hasCopy(item)) return false;
+        FairSong song = song();
+        if (!isStreaming() || !hasCopy(song)) return false;
         mWaitingForCopy = null;
         int index = mPlayer.getCurrentMediaItemIndex();
         long position = mPlayer.getCurrentPosition();
-        mPlayer.addMediaItem(index + 1, mediaItem(item));
+        mPlayer.addMediaItem(index + 1, mediaItem(song));
         mPlayer.seekTo(index + 1, position);
         mPlayer.removeMediaItem(index);
         mPlayer.prepare();
@@ -352,24 +387,30 @@ public final class FairPlayer
     public void onPlayerError(PlaybackException error) {
         Log.w(TAG, "Can't play: %s", error.getErrorCodeName());
         if (mQueue == null || goOnFromCopy()) return;
+        FairReviewPrompt.hadProblem();
         String song = mQueue.current();
-        if (isStreaming() && mCopying.contains(song)) {
+        if (isStreaming() && isBeingKept(song)) {
             mWaitingForCopy = song;
         } else if (!isStreaming() || !lookUp(song)) {
             skip();
         }
     }
 
+    private boolean isBeingKept(String id) {
+        FairSong song = mLibrary.song(id);
+        return song != null && mLibrary.stateOf(song) == KeepState.KEEPING;
+    }
+
     /** A stream's address runs out, but its page has a new one: once per song. */
     private boolean lookUp(String song) {
-        if (mService == null || !mLookedUp.add(song)) return false;
+        // Without a connection the page would be waited for in vain, song after song.
+        if (!NetworkChangeNotifier.isOnline() || !mLookedUp.add(song)) return false;
         mWaitingForCopy = song;
-        mService.recoverLocalDataForItem(song, true, item -> copyEnded(song, item));
+        mLibrary.keepAgain(song, () -> lookUpEnded(song));
         return true;
     }
 
-    private void copyEnded(String song, PlaylistItem item) {
-        if (item != null && song.equals(item.id)) mItems.put(song, item);
+    private void lookUpEnded(String song) {
         if (!song.equals(mWaitingForCopy) || goOnFromCopy()) return;
         mWaitingForCopy = null;
         skip();
@@ -386,58 +427,36 @@ public final class FairPlayer
     }
 
     @Override
-    public void onMediaFileDownloadProgressed(
-            String id, long total, long received, byte percent, String remaining) {
-        mCopying.add(id);
-    }
-
-    @Override
-    public void onItemCached(PlaylistItem item) {
-        mCopying.remove(item.id);
-        itemChanged(item);
-    }
-
-    @Override
-    public void onItemUpdated(PlaylistItem item) {
-        itemChanged(item);
-    }
-
-    private void itemChanged(PlaylistItem item) {
-        boolean gotCopy = hasCopy(item) && !hasCopy(mItems.get(item.id));
-        mItems.put(item.id, item);
-        int index = mQueue == null ? -1 : mQueue.order().indexOf(item.id);
-        if (index < 0 || !gotCopy) return;
+    public void onSongChanged(FairSong song) {
+        int index = mQueue == null ? -1 : mQueue.order().indexOf(song.id);
+        if (index < 0) return;
         if (index != mPlayer.getCurrentMediaItemIndex()) {
-            mPlayer.replaceMediaItem(index, mediaItem(item));
-        } else if (mPlayer.getPlaybackState() != Player.STATE_READY) {
+            mPlayer.replaceMediaItem(index, mediaItem(song));
+        } else if (song.hasCopy() && mPlayer.getPlaybackState() != Player.STATE_READY) {
             // It stands still. A stream that plays goes on until it stops.
             goOnFromCopy();
         }
     }
 
     @Override
-    public void onEvent(int event, String id) {
-        if (event != PlaylistEvent.ITEM_ABORTED) return;
-        mCopying.remove(id);
+    public void onCopyEnded(String id, boolean kept) {
         // Our own lookup gives its answer itself.
-        if (!id.equals(mWaitingForCopy) || mLookedUp.contains(id)) return;
-        if (!lookUp(id)) copyEnded(id, null);
+        if (kept || !id.equals(mWaitingForCopy) || mLookedUp.contains(id)) return;
+        if (!lookUp(id)) lookUpEnded(id);
     }
 
     @Override
-    public void onItemLocalDataDeleted(String id) {
-        mItems.remove(id);
-        mCopying.remove(id);
+    public void onSongDeleted(String id) {
         int index = mQueue == null ? -1 : mQueue.order().indexOf(id);
         if (index < 0) return;
         if (!mQueue.remove(id)) {
             mQueue = null;
             mPlayer.stop();
             mPlayer.clearMediaItems();
-            save();
-            return;
+        } else {
+            mPlayer.removeMediaItem(index);
         }
-        mPlayer.removeMediaItem(index);
+        saveQueue();
     }
 
     // ---- The queue follows the player ----
@@ -447,8 +466,8 @@ public final class FairPlayer
         if (item == null || mQueue == null) return;
         if (!item.mediaId.equals(mQueue.current())) mWaitingForCopy = null;
         mQueue.movedTo(item.mediaId);
-        noteReferrer();
-        save();
+        mReferrer = referrerOf(song());
+        saveQueue();
     }
 
     @Override
@@ -458,20 +477,27 @@ public final class FairPlayer
             if (mQueue != null) mQueue.played();
             mHandler.postDelayed(mSaveWhilePlaying, SAVE_EVERY_MS);
         } else {
-            save();
+            savePosition();
         }
     }
 
     private void saveWhilePlaying() {
-        save();
+        savePosition();
         mHandler.postDelayed(mSaveWhilePlaying, SAVE_EVERY_MS);
     }
 
-    private void save() {
+    private void saveQueue() {
+        ChromeSharedPreferences.getInstance()
+                .writeString(STATE_KEY, mQueue == null ? "" : mQueue.save());
+        savePosition();
+    }
+
+    private void savePosition() {
+        if (mQueue == null) return;
         // A song that ended starts at 0:00 again.
         long position =
                 mPlayer.getPlaybackState() == Player.STATE_ENDED ? 0 : mPlayer.getCurrentPosition();
         ChromeSharedPreferences.getInstance()
-                .writeString(STATE_KEY, mQueue == null ? "" : mQueue.save(position));
+                .writeString(POSITION_KEY, mQueue.savePosition(position));
     }
 }

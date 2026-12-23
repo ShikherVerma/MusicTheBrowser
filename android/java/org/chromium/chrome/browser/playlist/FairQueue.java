@@ -121,44 +121,45 @@ public final class FairQueue {
 
     // ---- The song that was open when the app closed ----
 
-    public static final class Saved {
-        public final FairQueue queue;
-        public final long positionMs;
-
-        private Saved(FairQueue queue, long positionMs) {
-            this.queue = queue;
-            this.positionMs = positionMs;
-        }
-    }
-
-    public String save(long positionMs) {
+    /** Everything but the place in the song, which changes all the time: {@link #savePosition}. */
+    public String save() {
         return String.join(
                 "\n",
                 FORMAT,
-                String.valueOf(positionMs),
                 String.valueOf(mIsShuffled),
                 mCurrent,
                 mTitle.replace('\n', ' '),
                 String.join(" ", mSongs),
-                String.join(" ", mOrder));
+                mIsShuffled ? String.join(" ", mOrder) : "");
     }
 
     /** Null when there is nothing to bring back, or that song is no longer in the library. */
-    public static Saved restore(String saved, Collection<String> library) {
+    public static FairQueue restore(String saved, Collection<String> library) {
         String[] lines = saved.split("\n", -1);
-        if (lines.length != 7 || !FORMAT.equals(lines[0])) return null;
-        String current = lines[3];
-        List<String> songs = new ArrayList<>(Arrays.asList(lines[5].split(" ")));
-        List<String> order = new ArrayList<>(Arrays.asList(lines[6].split(" ")));
+        if (lines.length != 6 || !FORMAT.equals(lines[0])) return null;
+        boolean shuffled = Boolean.parseBoolean(lines[1]);
+        List<String> songs = new ArrayList<>(Arrays.asList(lines[4].split(" ")));
         songs.retainAll(library);
-        order.retainAll(library);
-        if (!order.contains(current)) return null;
+        List<String> order = songs;
+        if (shuffled) {
+            order = new ArrayList<>(Arrays.asList(lines[5].split(" ")));
+            order.retainAll(library);
+        }
+        if (!order.contains(lines[2])) return null;
+        return new FairQueue(lines[3], songs, order, lines[2], shuffled);
+    }
+
+    public String savePosition(long positionMs) {
+        return mCurrent + " " + positionMs;
+    }
+
+    /** Where this queue's open song was; 0 when {@code saved} is about another one. */
+    public long restorePosition(String saved) {
+        if (!saved.startsWith(mCurrent + " ")) return 0;
         try {
-            return new Saved(
-                    new FairQueue(lines[4], songs, order, current, Boolean.parseBoolean(lines[2])),
-                    Math.max(0, Long.parseLong(lines[1])));
+            return Math.max(0, Long.parseLong(saved.substring(mCurrent.length() + 1)));
         } catch (NumberFormatException damaged) {
-            return null;
+            return 0;
         }
     }
 }

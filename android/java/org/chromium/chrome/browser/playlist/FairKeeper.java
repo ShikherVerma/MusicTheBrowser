@@ -4,53 +4,98 @@ package org.chromium.chrome.browser.playlist;
 import android.content.Context;
 import android.net.Uri;
 
-import com.brave.playlist.util.ConstantUtils;
-
 import org.chromium.chrome.browser.playlist.FairKeepGate.Decision;
 import org.chromium.chrome.browser.playlist.FairKeepGate.Song;
+import org.chromium.chrome.browser.playlist.FairPageStatus.Reason;
 import org.chromium.playlist.mojom.PagePlayback;
 import org.chromium.playlist.mojom.PagePlaybackEvent;
 import org.chromium.playlist.mojom.PlaylistItem;
-import org.chromium.playlist.mojom.PlaylistService;
 import org.chromium.url.mojom.Url;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-/** Music Browser: keeps the songs heard on a page. {@link FairKeepGate} decides which. */
-public final class FairKeeper {
+/**
+ * Music Browser: keeps the songs heard on a page. {@link FairKeepGate} decides which; the listener
+ * shows what became of them.
+ */
+final class FairKeeper {
     private static final double MICROSECONDS = 1_000_000;
 
+    interface Listener {
+        /** The page plays a song the library has. */
+        void onKnownSong(String songId);
+
+        /** The page plays another song than before, and the library doesn't have it. */
+        void onNewSong();
+
+        /** Its copy is being made; {@code songId} is null while its file is looked up. */
+        void onKeeping(String pageAddress, String songId);
+
+        /** {@code retry} is null when trying again can't help. */
+        void onNotKept(
+                String pageAddress,
+                Reason reason,
+                String title,
+                boolean isUserStarted,
+                Runnable retry);
+    }
+
     private final Context mContext;
-    private final PlaylistService mService;
+    private final FairLibrary mLibrary;
+    private final Listener mListener;
 
     /** Songs on their way into the library. */
     private final List<Song> mBeingKept = new ArrayList<>();
 
-    public FairKeeper(Context context, PlaylistService service) {
+    /** The song of the last "playing" or "played". */
+    private Song mHeard;
+
+    FairKeeper(Context context, Listener listener) {
         mContext = context;
-        mService = service;
+        mLibrary = FairLibrary.get(context);
+        mListener = listener;
     }
 
-    public void onPagePlayback(Url pageUrl, PagePlayback playback) {
-        if (playback.event != PagePlaybackEvent.PLAYED) return;
-        String page = playback.songPage.url.isEmpty() ? pageUrl.url : playback.songPage.url;
+    void onPagePlayback(String pageAddress, PagePlayback playback) {
+        String page = playback.songPage.url.isEmpty() ? pageAddress : playback.songPage.url;
         Song heard = new Song(page, playback.mediaSource.url, playback.duration);
-        FairSaveCount.get(mContext)
-                .whenReady(
-                        () ->
-                                mService.getAllPlaylistItems(
-                                        items -> keepIfNew(heard, playback, items)));
+        switch (playback.event) {
+            case PagePlaybackEvent.PLAYING:
+                mLibrary.whenRead(() -> onPlaying(heard, playback.isPageResolved));
+                break;
+            case PagePlaybackEvent.PLAYED:
+                mHeard = heard;
+                mLibrary.whenRead(() -> onPlayed(pageAddress, heard, playback));
+                break;
+            default:
+                break;
+        }
     }
 
-    private void keepIfNew(Song heard, PagePlayback playback, PlaylistItem[] items) {
-        List<Song> library = new ArrayList<>(mBeingKept);
-        for (PlaylistItem item : items) {
-            library.add(new Song(item.pageSource.url, item.mediaSource.url, secondsOf(item)));
+    private void onPlaying(Song heard, boolean isPageResolved) {
+        // A page's own stream has no name yet; the address of its page tells songs apart.
+        if (isPageResolved) return;
+        Song before = mHeard;
+        mHeard = heard;
+        Song known = FairKeepGate.find(heard, false, librarySongs());
+        if (known != null) {
+            mListener.onKnownSong(known.id);
+        } else if (before != null && !FairKeepGate.isSameSong(heard, false, before)) {
+            mListener.onNewSong();
         }
+    }
+
+    private void onPlayed(String pageAddress, Song heard, PagePlayback playback) {
+        List<Song> library = librarySongs();
+        Song known = FairKeepGate.find(heard, playback.isPageResolved, library);
+        if (known != null) {
+            mListener.onKnownSong(known.id);
+            return;
+        }
+        library.addAll(mBeingKept);
         Decision decision =
                 FairKeepGate.decide(
                         heard,
@@ -60,26 +105,53 @@ public final class FairKeeper {
                         playback.isEndless,
                         playback.playedSeconds,
                         library);
-        if (decision != Decision.KEEP) return;
+        if (decision == Decision.KEEP) {
+            keep(pageAddress, heard, playback);
+        } else if (decision == Decision.CANT_KEEP) {
+            Reason reason = playback.isProtected ? Reason.PROTECTED : Reason.UNKNOWN;
+            notKept(pageAddress, reason, playback, null);
+        }
+    }
 
+    private List<Song> librarySongs() {
+        List<Song> songs = new ArrayList<>();
+        for (FairSong song : mLibrary.songs()) {
+            songs.add(new Song(song.id, song.page, song.media, song.seconds));
+        }
+        return songs;
+    }
+
+    private void keep(String pageAddress, Song heard, PagePlayback playback) {
         PlaylistItem item = newItem(heard, playback);
         FairSaveCount saves = FairSaveCount.get(mContext);
-        FairUnlock unlock = FairUnlock.get(mContext);
-        if (!saves.reserve(item.id, unlock.isUnlocked())) {
-            if (unlock.shouldPresentAfterRefusedSave()) FairUnlockSheet.show(mContext);
+        if (!saves.reserve(item.id, FairUnlock.get(mContext).isUnlocked())) {
+            notKept(pageAddress, Reason.LIMIT, playback, null);
             return;
         }
         mBeingKept.add(heard);
-        mService.addMediaFiles(
-                new PlaylistItem[] {item},
-                ConstantUtils.DEFAULT_PLAYLIST,
-                true,
+        mListener.onKeeping(pageAddress, null);
+        mLibrary.add(
+                item,
                 added -> {
                     // The library knows it now, or it may be tried again when it is next heard.
                     mBeingKept.remove(heard);
-                    saves.finish(Collections.singletonList(item.id), added.length);
-                    FairRecentSongs.record(added);
+                    saves.finish(item.id, added == null ? null : added.id);
+                    if (added == null) {
+                        notKept(
+                                pageAddress,
+                                Reason.FAILED,
+                                playback,
+                                () -> keep(pageAddress, heard, playback));
+                    } else {
+                        mListener.onKeeping(pageAddress, added.id);
+                    }
                 });
+    }
+
+    private void notKept(
+            String pageAddress, Reason reason, PagePlayback playback, Runnable retry) {
+        mListener.onNotKept(
+                pageAddress, reason, playback.title, playback.isUserStarted, retry);
     }
 
     private static PlaylistItem newItem(Song heard, PagePlayback playback) {
@@ -100,14 +172,6 @@ public final class FairKeeper {
         item.duration = String.valueOf(Math.round(playback.duration * MICROSECONDS));
         item.parents = new String[0];
         return item;
-    }
-
-    private static double secondsOf(PlaylistItem item) {
-        try {
-            return Long.parseLong(item.duration) / MICROSECONDS;
-        } catch (NumberFormatException unknown) {
-            return 0;
-        }
     }
 
     private static Url url(String address) {

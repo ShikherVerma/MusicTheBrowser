@@ -10,8 +10,6 @@ import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSession.ControllerInfo;
 import androidx.media3.session.MediaSessionService;
 
-import com.brave.playlist.util.ConstantUtils;
-
 /**
  * Music Browser: {@link FairPlayer} in the notification, on the lock screen, and for headphones and
  * watches, with the song's own title, artist and cover. Keeps the app playing in the background.
@@ -43,9 +41,8 @@ public class FairPlaybackService extends MediaSessionService {
     }
 
     private PendingIntent openMusic() {
-        Intent intent = new Intent(this, PlaylistHostActivity.class);
-        intent.putExtra(ConstantUtils.PLAYLIST_ID, ConstantUtils.DEFAULT_PLAYLIST);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent intent = PlaylistHostActivity.intent(this, /* showsPlayer= */ true);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(
                 this, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }

@@ -79,6 +79,11 @@ public final class FairTitle {
         this.artist = artist;
     }
 
+    /** A name that was read before. */
+    static FairTitle shown(String title, String artist) {
+        return new FairTitle(title, artist);
+    }
+
     /** A song saved by Android has its artist beside its name; the page may have given none. */
     public static FairTitle of(String name, String author) {
         String credit = author == null ? "" : author.trim();

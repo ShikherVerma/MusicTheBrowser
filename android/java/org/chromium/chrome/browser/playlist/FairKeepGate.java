@@ -29,6 +29,9 @@ public final class FairKeepGate {
 
     /** A song: one that was heard, or one in the library. */
     public static final class Song {
+        /** The library's own; null for a song that was heard. */
+        public final String id;
+
         /** The page it was heard on, or the address that stands for it. */
         public final String page;
 
@@ -39,6 +42,11 @@ public final class FairKeepGate {
         public final double seconds;
 
         public Song(String page, String media, double seconds) {
+            this(null, page, media, seconds);
+        }
+
+        public Song(String id, String page, String media, double seconds) {
+            this.id = id;
             this.page = page == null ? "" : page;
             this.media = media == null ? "" : media;
             this.seconds = seconds;
@@ -54,12 +62,18 @@ public final class FairKeepGate {
             double heardSeconds,
             Iterable<Song> library) {
         if (!isAudible || heardSeconds < HEARD_SECONDS) return Decision.IGNORE;
-        for (Song kept : library) {
-            if (isSameSong(heard, isPageResolved, kept)) return Decision.ALREADY_KEPT;
-        }
+        if (find(heard, isPageResolved, library) != null) return Decision.ALREADY_KEPT;
         String source = isPageResolved ? heard.page : heard.media;
         if (isProtected || isEndless || !source.startsWith("https://")) return Decision.CANT_KEEP;
         return Decision.KEEP;
+    }
+
+    /** The library's copy of a song; null when it has none. */
+    public static Song find(Song heard, boolean isPageResolved, Iterable<Song> library) {
+        for (Song kept : library) {
+            if (isSameSong(heard, isPageResolved, kept)) return kept;
+        }
+        return null;
     }
 
     /**

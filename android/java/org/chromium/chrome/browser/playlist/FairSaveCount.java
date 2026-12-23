@@ -7,158 +7,86 @@ import android.content.pm.ApplicationInfo;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.google.android.gms.auth.blockstore.Blockstore;
-import com.google.android.gms.auth.blockstore.RetrieveBytesRequest;
-import com.google.android.gms.auth.blockstore.StoreBytesData;
-
 import org.chromium.base.CommandLine;
-import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.playlist.mojom.PlaylistService;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-/** Music Browser: lifetime songs, reconciled with device-only Block Store before any save. */
+/**
+ * Music Browser: the songs kept now, which is what the free songs count. {@link FairLibrary} counts
+ * them; {@link FairSaveBudget} has the rules. The first version counted every song ever saved, in
+ * "fair.saved_song_count" and in Block Store: those are left as they were and no longer read, so
+ * everyone has as much room as before, or more.
+ */
 public final class FairSaveCount {
-    private static final String LOCAL_KEY = "fair.saved_song_count";
-    private static final String DEVICE_KEY = "savedSongCount";
-    private static FairSaveCount sInstance;
-    private final Context mContext;
-    private final MutableLiveData<Integer> mCount;
-    private final Set<String> mPending = new HashSet<>();
-    private final List<Runnable> mWaiting = new ArrayList<>();
-    private boolean mStarted;
-    private boolean mFloorRead;
-    private boolean mDeviceRead;
-    private boolean mCanWriteDevice;
-    private boolean mReady;
-    private boolean mWritingDevice;
+    private static final int FREE_SONGS = 1000;
+    private static final String LIMIT_SWITCH = "fair-free-song-limit";
 
-    private FairSaveCount(Context context) {
-        mContext = context.getApplicationContext();
-        mCount = new MutableLiveData<>(Math.max(0,
-                ChromeSharedPreferences.getInstance().readInt(LOCAL_KEY, 0)));
-    }
+    private static FairSaveCount sInstance;
+
+    private final FairSaveBudget mBudget = new FairSaveBudget(0);
+    private final MutableLiveData<Integer> mCount = new MutableLiveData<>(0);
+    private final int mLimit;
 
     public static FairSaveCount get(Context context) {
         if (sInstance == null) sInstance = new FairSaveCount(context);
         return sInstance;
     }
 
-    public int count() { return mCount.getValue(); }
-    public LiveData<Integer> changes() { return mCount; }
+    private FairSaveCount(Context context) {
+        mLimit = readLimit(context);
+    }
+
+    private static int readLimit(Context context) {
+        boolean isDebuggable =
+                (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (isDebuggable && CommandLine.getInstance().hasSwitch(LIMIT_SWITCH)) {
+            try {
+                int limit =
+                        Integer.parseInt(CommandLine.getInstance().getSwitchValue(LIMIT_SWITCH));
+                if (limit > 0) return limit;
+            } catch (NumberFormatException notANumber) {
+                // The real limit.
+            }
+        }
+        return FREE_SONGS;
+    }
+
+    public int count() {
+        return mBudget.keptCount();
+    }
+
+    /** The count, whenever it changes. */
+    public LiveData<Integer> changes() {
+        return mCount;
+    }
 
     public int limit() {
-        if ((mContext.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0
-                && CommandLine.getInstance().hasSwitch("fair-free-song-limit")) {
-            try {
-                int value = Integer.parseInt(
-                        CommandLine.getInstance().getSwitchValue("fair-free-song-limit"));
-                if (value > 0) return value;
-            } catch (NumberFormatException ignored) { }
-        }
-        return 1000;
+        return mLimit;
     }
 
-    public void initialize(PlaylistService service) {
-        if (mStarted) return;
-        mStarted = true;
-        service.getAllPlaylistItems(items -> {
-            Set<String> ids = new HashSet<>();
-            for (var item : items) ids.add(item.id);
-            setCount(Math.max(count(), ids.size()));
-            mFloorRead = true;
-            becomeReady();
-        });
-        try {
-            Blockstore.getClient(mContext).retrieveBytes(new RetrieveBytesRequest.Builder()
-                    .setKeys(Collections.singletonList(DEVICE_KEY)).build())
-                    .addOnSuccessListener(response -> {
-                        var data = response.getBlockstoreDataMap().get(DEVICE_KEY);
-                        if (data != null) {
-                            try {
-                                int stored = Integer.parseInt(
-                                        new String(data.getBytes(), StandardCharsets.UTF_8));
-                                if (stored < 0) throw new NumberFormatException();
-                                setCount(Math.max(count(), stored));
-                            } catch (NumberFormatException invalid) {
-                                // Do not overwrite an unreadable device copy.
-                                mDeviceRead = true;
-                                becomeReady();
-                                return;
-                            }
-                        }
-                        mCanWriteDevice = true;
-                        mDeviceRead = true;
-                        becomeReady();
-                    })
-                    .addOnFailureListener(error -> {
-                        mDeviceRead = true;
-                        becomeReady();
-                    });
-        } catch (RuntimeException unavailable) {
-            mDeviceRead = true;
-            becomeReady();
-        }
+    /** Whether the free songs are nearly used up, so the screens say how many are left. */
+    public boolean isNearLimit() {
+        return count() >= mLimit * 9 / 10;
     }
 
-    private void becomeReady() {
-        if (mReady || !mFloorRead || !mDeviceRead) return;
-        mReady = true;
-        persist();
-        List<Runnable> waiting = new ArrayList<>(mWaiting);
-        mWaiting.clear();
-        for (Runnable callback : waiting) callback.run();
+    boolean reserve(String id, boolean unlocked) {
+        return mBudget.reserve(id, mLimit, unlocked);
     }
 
-    public void whenReady(Runnable callback) {
-        if (mReady) callback.run();
-        else mWaiting.add(callback);
+    /** The save asked for as {@code id} ended; {@code songId} is the new song, null for none. */
+    void finish(String id, String songId) {
+        mBudget.finish(id, songId);
     }
 
-    public boolean isPending(String source) { return mPending.contains(source); }
-
-    public boolean reserve(String source, boolean unlocked) {
-        if (!mReady || mPending.contains(source)
-                || (!unlocked && count() + mPending.size() >= limit())) return false;
-        mPending.add(source);
-        return true;
+    void copyEnded(String songId, boolean kept) {
+        mBudget.copyEnded(songId, kept);
+        publish();
     }
 
-    public void finish(List<String> sources, int created) {
-        int reserved = 0;
-        for (String source : sources) if (mPending.remove(source)) reserved++;
-        setCount(count() + Math.min(reserved, Math.max(0, created)));
-        persist();
+    void libraryCounted(int kept) {
+        mBudget.libraryCounted(kept);
+        publish();
     }
 
-    private void setCount(int count) {
-        mCount.setValue(count);
-        ChromeSharedPreferences.getInstance().writeInt(LOCAL_KEY, count);
-    }
-
-    private void persist() {
-        ChromeSharedPreferences.getInstance().writeInt(LOCAL_KEY, count());
-        if (!mReady || !mCanWriteDevice || mWritingDevice) return;
-        int writing = count();
-        mWritingDevice = true;
-        // No setShouldBackupToCloud: the count stays on the device, never in cloud backup.
-        try {
-            Blockstore.getClient(mContext).storeBytes(new StoreBytesData.Builder()
-                    .setKey(DEVICE_KEY)
-                    .setBytes(Integer.toString(writing).getBytes(StandardCharsets.UTF_8))
-                    .build()).addOnCompleteListener(result -> {
-                        mWritingDevice = false;
-                        // Serialize writes: an older count must never land after a newer one.
-                        if (result.isSuccessful() && count() > writing) persist();
-                    });
-        } catch (RuntimeException unavailable) {
-            mWritingDevice = false;
-            // The local count still advances if Google Play services disappears.
-        }
+    private void publish() {
+        if (mCount.getValue() != count()) mCount.setValue(count());
     }
 }

@@ -3,41 +3,83 @@ package org.chromium.chrome.browser.playlist;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.playlist.mojom.PlaylistItem;
 
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/** Music Browser: only successful new saves establish recency, never library dictionary order. */
-public final class FairRecentSongs {
+/**
+ * Music Browser: the songs in the order they were kept, newest first, and when. The first version
+ * stored the order only, so its songs have no date and none is made up.
+ */
+final class FairRecentSongs {
     private static final String KEY = "fair.recent_song_ids";
+    private static final String TIMES_KEY = "fair.kept_times";
 
-    public static List<String> read() {
-        List<String> ids = new ArrayList<>();
+    static List<String> read() {
+        Set<String> ids = new LinkedHashSet<>();
         try {
-            JSONArray stored = new JSONArray(
-                    ChromeSharedPreferences.getInstance().readString(KEY, "[]"));
+            JSONArray stored =
+                    new JSONArray(ChromeSharedPreferences.getInstance().readString(KEY, "[]"));
             for (int i = 0; i < stored.length(); i++) {
                 String id = stored.getString(i);
-                if (!id.isEmpty() && !ids.contains(id)) ids.add(id);
+                if (!id.isEmpty()) ids.add(id);
             }
-        } catch (JSONException invalid) {
-            // No fabricated dates for a damaged index or pre-Fair items.
+        } catch (JSONException damaged) {
+            // The songs are all there; only their order is lost.
         }
-        return ids;
+        return new ArrayList<>(ids);
     }
 
-    public static void record(PlaylistItem[] created) {
-        List<String> ids = read();
-        for (PlaylistItem item : created) {
-            ids.remove(item.id);
-            ids.add(0, item.id);
+    static Map<String, Instant> readTimes() {
+        Map<String, Instant> times = new HashMap<>();
+        JSONObject stored = storedTimes();
+        for (Iterator<String> ids = stored.keys(); ids.hasNext(); ) {
+            String id = ids.next();
+            long time = stored.optLong(id);
+            if (time > 0) times.put(id, Instant.ofEpochMilli(time));
         }
-        // The UI resolves live IDs and displays at most five. Retain older IDs so
-        // deleting a recent song can reveal the next genuinely dated save.
+        return times;
+    }
+
+    private static JSONObject storedTimes() {
+        try {
+            return new JSONObject(
+                    ChromeSharedPreferences.getInstance().readString(TIMES_KEY, "{}"));
+        } catch (JSONException damaged) {
+            return new JSONObject();
+        }
+    }
+
+    static void record(String id) {
+        List<String> ids = read();
+        ids.remove(id);
+        ids.add(0, id);
         ChromeSharedPreferences.getInstance().writeString(KEY, new JSONArray(ids).toString());
+        JSONObject times = storedTimes();
+        try {
+            times.put(id, System.currentTimeMillis());
+        } catch (JSONException impossible) {
+            return;
+        }
+        ChromeSharedPreferences.getInstance().writeString(TIMES_KEY, times.toString());
+    }
+
+    static void forget(String id) {
+        List<String> ids = read();
+        if (!ids.remove(id)) return;
+        ChromeSharedPreferences.getInstance().writeString(KEY, new JSONArray(ids).toString());
+        JSONObject times = storedTimes();
+        times.remove(id);
+        ChromeSharedPreferences.getInstance().writeString(TIMES_KEY, times.toString());
     }
 
     private FairRecentSongs() {}

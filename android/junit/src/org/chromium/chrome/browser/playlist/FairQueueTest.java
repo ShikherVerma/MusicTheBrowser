@@ -61,22 +61,34 @@ public class FairQueueTest {
     public void testRelaunchBringsBackTheQueueTheSongPlayedFrom() {
         FairQueue queue = queue("b", true);
         queue.movedTo("d");
-        FairQueue.Saved saved = FairQueue.restore(queue.save(41_500), SONGS);
-        assertEquals(41_500, saved.positionMs);
-        assertEquals("d", saved.queue.current());
-        assertEquals("Kept lately", saved.queue.title());
-        assertEquals(queue.order(), saved.queue.order());
-        assertTrue(saved.queue.isShuffled());
-        saved.queue.setShuffled(false, new Random());
-        assertEquals(SONGS, saved.queue.order());
+        FairQueue restored = FairQueue.restore(queue.save(), SONGS);
+        assertEquals("d", restored.current());
+        assertEquals("Kept lately", restored.title());
+        assertEquals(queue.order(), restored.order());
+        assertTrue(restored.isShuffled());
+        restored.setShuffled(false, new Random());
+        assertEquals(SONGS, restored.order());
+        assertEquals(SONGS, FairQueue.restore(queue("b", false).save(), SONGS).order());
+    }
+
+    @Test
+    public void testOnlyTheSongThatWasOpenGoesOnWhereItWas() {
+        FairQueue queue = queue("b", false);
+        String position = queue.savePosition(41_500);
+        assertEquals(41_500, queue.restorePosition(position));
+        queue.movedTo("c");
+        assertEquals(0, queue.restorePosition(position));
+        assertEquals(0, queue.restorePosition(""));
+        assertEquals(0, queue.restorePosition("c soon"));
+        assertEquals(0, queue.restorePosition("c -5"));
     }
 
     @Test
     public void testRelaunchLeavesOutDeletedSongs() {
-        String saved = queue("b", false).save(1000);
+        String saved = queue("b", false).save();
         assertEquals(
                 Arrays.asList("b", "e"),
-                FairQueue.restore(saved, Arrays.asList("e", "b", "x")).queue.order());
+                FairQueue.restore(saved, Arrays.asList("e", "b", "x")).order());
         assertNull(FairQueue.restore(saved, Arrays.asList("a", "c")));
         assertNull(FairQueue.restore(saved, Collections.emptyList()));
     }
@@ -84,10 +96,10 @@ public class FairQueueTest {
     @Test
     public void testDamagedStateBringsBackNothing() {
         assertNull(FairQueue.restore("", SONGS));
-        assertNull(FairQueue.restore("2\n0\nfalse\na\nt\na\na", SONGS));
-        assertNull(FairQueue.restore("1\nsoon\nfalse\na\nt\na\na", SONGS));
-        String title = FairQueue.of("Two\nlines", SONGS, "a", false, new Random()).save(0);
-        assertEquals("Two lines", FairQueue.restore(title, SONGS).queue.title());
+        assertNull(FairQueue.restore("2\nfalse\na\nt\na\n", SONGS));
+        assertNull(FairQueue.restore("1\ntrue\na\nt\na\n", SONGS));
+        String title = FairQueue.of("Two\nlines", SONGS, "a", false, new Random()).save();
+        assertEquals("Two lines", FairQueue.restore(title, SONGS).title());
     }
 
     @Test
