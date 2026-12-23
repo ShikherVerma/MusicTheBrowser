@@ -95,7 +95,9 @@ final class FairKeeper {
         Song known = FairKeepGate.find(heard, playback.isPageResolved, library);
         if (known != null) {
             Runnable then = () -> mListener.onKnownSong(known.id);
-            if (playback.isPageResolved || playback.isProtected) {
+            if (isMisnamed(heard, known, playback)) {
+                mLibrary.rename(known.id, playback.title, playback.artist, then);
+            } else if (playback.isPageResolved || playback.isProtected) {
                 then.run();
             } else if (FairKeepGate.repairs(heard, false, known)) {
                 mLibrary.repair(known.id, newItem(heard, playback), then);
@@ -121,6 +123,17 @@ final class FairKeeper {
             Reason reason = playback.isProtected ? Reason.PROTECTED : Reason.UNKNOWN;
             notKept(pageAddress, reason, playback, null);
         }
+    }
+
+    private boolean isMisnamed(Song heard, Song known, PagePlayback playback) {
+        FairSong kept = mLibrary.song(known.id);
+        // Only a player that names its songs by their own page is sure of the name.
+        if (kept == null || playback.songPage.url.isEmpty()) return false;
+        List<String> others = new ArrayList<>();
+        for (FairSong song : mLibrary.songs()) {
+            if (!song.id.equals(kept.id)) others.add(song.name);
+        }
+        return FairKeepGate.isMisnamed(heard, playback.title, known, kept.name, others);
     }
 
     private List<Song> librarySongs() {

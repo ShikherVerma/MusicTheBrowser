@@ -154,4 +154,18 @@ public class FairKeepGateTest {
         assertFalse(FairKeepGate.repairs(file, false, file));
         assertTrue(FairKeepGate.isSameSong(file, false, file));
     }
+
+    @Test
+    public void testASongWithAnotherSongsNameIsCorrectedWhenHeardAgain() {
+        Song kept = new Song("1", WATCH, "https://cdn.example/1.mp4", 249);
+        Song heard = song(WATCH, "blob:https://m.youtube.com/1", 249.3);
+        List<String> others = Arrays.asList("Yellow", "Love Me");
+        assertTrue(FairKeepGate.isMisnamed(heard, "Runaway", kept, "Love Me", others));
+        assertFalse(FairKeepGate.isMisnamed(heard, "Love Me", kept, "Love Me", others));
+        assertFalse(FairKeepGate.isMisnamed(heard, "Runaway (Live)", kept, "Runaway", others));
+        assertFalse(FairKeepGate.isMisnamed(heard, "", kept, "Love Me", others));
+        // An advertisement that 1.0 kept in the song's place stays what it is.
+        Song other = new Song("1", WATCH, "https://cdn.example/1.mp4", 20);
+        assertFalse(FairKeepGate.isMisnamed(heard, "Runaway", other, "Love Me", others));
+    }
 }

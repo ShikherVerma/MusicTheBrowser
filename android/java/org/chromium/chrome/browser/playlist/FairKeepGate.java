@@ -107,6 +107,26 @@ public final class FairKeepGate {
         return !isPageResolved && isPageItself(kept) && !heard.media.equals(kept.media);
     }
 
+    /**
+     * Whether a kept song has the name of another one: a page that still showed the song before gave
+     * it. Songs heard under their own name later get that. Two songs can have one name, so it has to
+     * be {@code heardName} that is another.
+     */
+    static boolean isMisnamed(
+            Song heard,
+            String heardName,
+            Song kept,
+            String keptName,
+            Iterable<String> namesOfOthers) {
+        if (heardName.isEmpty() || heardName.equals(keptName) || !canBeAsLong(heard, kept)) {
+            return false;
+        }
+        for (String name : namesOfOthers) {
+            if (name.equals(keptName)) return true;
+        }
+        return false;
+    }
+
     private static boolean canBeAsLong(Song a, Song b) {
         return a.seconds <= 0
                 || b.seconds <= 0

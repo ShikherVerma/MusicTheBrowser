@@ -223,6 +223,26 @@ public final class FairLibrary
                 });
     }
 
+    /** Gives a kept song its own name; one whose copy is still being made waits for the next time. */
+    void rename(String id, String name, String author, Runnable then) {
+        FairSong song = mSongs.get(id);
+        if (song == null || !song.hasCopy() || !connect()) {
+            then.run();
+            return;
+        }
+        mService.getPlaylistItem(
+                id,
+                item -> {
+                    if (item != null && mService != null) {
+                        item.name = name;
+                        item.author = author;
+                        mService.updateItem(item);
+                        put(item);
+                    }
+                    then.run();
+                });
+    }
+
     /** {@code id} is a web page saved as a song: it becomes {@code heard}, where it stands. */
     void repair(String id, PlaylistItem heard, Runnable then) {
         FairSong song = mSongs.get(id);
