@@ -256,6 +256,12 @@ public final class FairLibrary
                 });
     }
 
+    /** Its file isn't one: the song stays, as not kept, and is kept when it is next heard. */
+    void dropCopy(String id) {
+        if (connect()) mService.removeLocalDataForItem(id);
+        readSoon();
+    }
+
     /** From the library and every playlist, with its copy. */
     public void delete(Collection<String> ids) {
         if (!connect()) return;

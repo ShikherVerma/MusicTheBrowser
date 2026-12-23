@@ -392,7 +392,17 @@ public final class FairPlayer implements Player.Listener, FairLibrary.Listener {
         String song = mQueue.current();
         if (isStreaming() && isBeingKept(song)) {
             mWaitingForCopy = song;
-        } else if (!isStreaming() || !lookUp(song)) {
+            return;
+        }
+        if (!isStreaming()) {
+            // On some sites 1.0 saved the web page instead of its song: that is no copy.
+            boolean isNoSong =
+                    error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED
+                            || error.errorCode
+                                    == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
+            if (isNoSong) mLibrary.dropCopy(song);
+            skip();
+        } else if (!lookUp(song)) {
             skip();
         }
     }
