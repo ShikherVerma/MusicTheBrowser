@@ -151,6 +151,20 @@
     return playerHints(media, true).data?.video_id ?? null
   }
 
+  // The names that came with the video itself. A page that hasn't followed its
+  // player gives it, and Media Session, the title of the song before.
+  function ownNames (player, id) {
+    const details = player.getPlayerResponse?.()?.videoDetails
+    if (details?.videoId !== id || !text(details.title)) return undefined
+    const pictures = [...details.thumbnail?.thumbnails ?? []]
+      .sort((a, b) => (b?.width ?? 0) - (a?.width ?? 0))
+    return {
+      title: text(details.title),
+      author: text(details.author),
+      thumbnail: webAddress(pictures[0]?.url)
+    }
+  }
+
   // What the markup around `media` says: `ad` is the element marked as showing
   // an ad, `data` the player's own name for its video.
   function playerHints (media, readMetadata = false) {
@@ -165,6 +179,7 @@
             const { video_id: id, title, author } = node.getVideoData() ?? {}
             if (typeof id === 'string' && /^[\w-]{11}$/.test(id) && typeof title === 'string') {
               hints.data = { video_id: id, title, author: text(author) }
+              optional(() => { hints.data.own = ownNames(node, id) })
             }
           }
           break
@@ -320,14 +335,16 @@
 
   // Null while the player shows no name yet: the next media time asks again.
   function describeVideo (media, id, data) {
-    const stale = previousCredits && previousCredits.title === credits.title &&
-      previousCredits.artist === credits.artist
+    const own = data?.own
+    const stale = (previousCredits && previousCredits.title === credits.title &&
+      previousCredits.artist === credits.artist) ||
+      (own && credits.title && credits.title !== own.title)
     const session = stale ? null : credits
     const page = previousCredits?.page === credits.page ? '' : credits.page
     const queued = queueCredits.get(id)
-    const title = text(queued?.title || session?.title || data?.title || page)
+    const title = text(queued?.title || session?.title || own?.title || data?.title || page)
       .replace(/\s*[-–] YouTube(?: Music)?$/i, '').trim()
-    const artist = text(queued?.artist || session?.artist || data?.author)
+    const artist = text(queued?.artist || session?.artist || own?.author || data?.author)
       .replace(/ - Topic$/, '').trim()
     if (!title || /^YouTube(?: Music)?$/i.test(title)) return null
     // Drop an exact repeat of the published artist; a hyphen alone doesn't say
@@ -338,9 +355,92 @@
     return {
       title: song,
       artist,
-      thumbnail: stale ? '' : coverOf(media),
+      thumbnail: stale ? own?.thumbnail ?? '' : coverOf(media),
       songPage: `https://m.youtube.com/watch?v=${id}`
     }
+  }
+
+  // ---- Frames in the background ---------------------------------------------
+
+  // A page that isn't on the screen gets no animation frames. One that changes
+  // songs there leaves part of its work waiting for the next frame, and does it
+  // when the app is opened: then it puts the song before back and starts the
+  // playing one again. So while the page is listened to, frames that don't come
+  // are served by a timer: as quickly as on the screen, so that its work keeps
+  // its order, but only a few a second to a page that asks for them all the time.
+  const LATE_FRAME_MS = 100
+  const QUICK_FRAME_MS = 16
+  const SLOW_FRAME_MS = 250
+  const MOST_QUICK_FRAMES = 120
+  const LISTENING_MS = 60000
+  const waitingFrames = new Map()
+  let lastHeard = -Infinity
+  let frameTimer = 0
+  let requestFrame, cancelFrame
+  let areFramesLate = false
+  let quickFrames = MOST_QUICK_FRAMES
+  let lastServed = 0
+
+  function frameWait () {
+    if (!areFramesLate) return LATE_FRAME_MS
+    return quickFrames >= 1 ? QUICK_FRAME_MS : SLOW_FRAME_MS
+  }
+
+  function noteHeard () {
+    lastHeard = performance.now()
+    expectFrames()
+  }
+
+  function expectFrames () {
+    if (frameTimer || !waitingFrames.size ||
+        performance.now() - lastHeard > LISTENING_MS) return
+    frameTimer = setTimeout(serveLateFrames, frameWait())
+  }
+
+  function serveLateFrames () {
+    frameTimer = 0
+    const now = performance.now()
+    const wait = areFramesLate ? 0 : LATE_FRAME_MS
+    const late = [...waitingFrames].filter(([, { since }]) => now - since >= wait)
+    if (late.length) {
+      // The browser's own next frame says that they come again.
+      if (!areFramesLate) requestFrame(() => { areFramesLate = false })
+      areFramesLate = true
+      quickFrames = Math.min(MOST_QUICK_FRAMES,
+        quickFrames + (now - lastServed) / SLOW_FRAME_MS) - 1
+      lastServed = now
+    }
+    for (const [id, { callback }] of late) {
+      // One of the others may have taken it back.
+      if (!waitingFrames.delete(id)) continue
+      cancelFrame(id)
+      try { callback(now) } catch (error) { setTimeout(() => { throw error }) }
+    }
+    expectFrames()
+  }
+
+  function setupBackgroundFrames () {
+    const cancel = window.cancelAnimationFrame
+    if (typeof cancel !== 'function' || typeof window.requestAnimationFrame !== 'function') return
+    wrap(window, 'cancelAnimationFrame', (cancel, target, args) => {
+      waitingFrames.delete(args[0])
+      return Reflect.apply(cancel, target, args)
+    })
+    // Without it a frame the page took back would still be served.
+    if (window.cancelAnimationFrame === cancel) return
+    cancelFrame = id => Reflect.apply(cancel, window, [id])
+    requestFrame = window.requestAnimationFrame.bind(window)
+    wrap(window, 'requestAnimationFrame', (request, target, args) => {
+      const [callback] = args
+      if (typeof callback !== 'function') return Reflect.apply(request, target, args)
+      const id = Reflect.apply(request, target, [time => {
+        waitingFrames.delete(id)
+        callback(time)
+      }])
+      waitingFrames.set(id, { callback, since: performance.now() })
+      expectFrames()
+      return id
+    })
   }
 
   // ---- Listening -----------------------------------------------------------
@@ -425,6 +525,7 @@
         state.lastTime = now
         return
       }
+      optional(noteHeard)
       if (id && !state.reported) {
         // The address can change before the media does; never count one song's
         // time for the next.
@@ -576,6 +677,7 @@
 
   if (!isLoader) optional(setupSample)
   if (!isLoader) optional(setupListening)
+  if (!isLoader) optional(setupBackgroundFrames)
   if (!isLoader && !playerHost) optional(setupStreamLists)
   if (playerHost) {
     if (!isLoader) optional(setupStayInBrowser)
