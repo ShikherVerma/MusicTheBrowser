@@ -11,6 +11,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.StringRes;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import org.chromium.chrome.R;
 
@@ -86,6 +89,32 @@ final class FairMenu {
 
     void showAt(View anchor) {
         if (!anchor.isAttachedToWindow()) return;
-        mWindow.showAsDropDown(anchor, 0, 0, Gravity.TOP | Gravity.END);
+        View content = mWindow.getContentView();
+        View window = anchor.getRootView();
+        content.measure(
+                View.MeasureSpec.makeMeasureSpec(mWindow.getWidth(), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int[] place = new int[2];
+        anchor.getLocationInWindow(place);
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(anchor);
+        Insets bars =
+                insets == null
+                        ? Insets.NONE
+                        : insets.getInsets(WindowInsetsCompat.Type.systemBars());
+        int edge = FairStyle.dp(mContext, 8);
+        int bottom = window.getHeight() - bars.bottom - edge;
+        int height = content.getMeasuredHeight();
+        if (place[1] + height <= bottom) {
+            mWindow.showAsDropDown(anchor, 0, 0, Gravity.TOP | Gravity.END);
+            return;
+        }
+        // From a button low on the screen it goes up, with all its choices.
+        int top = Math.max(bars.top + edge, bottom - height);
+        mWindow.setHeight(Math.min(height, bottom - top));
+        int side =
+                FairStyle.isRtl(mContext)
+                        ? place[0]
+                        : place[0] + anchor.getWidth() - mWindow.getWidth();
+        mWindow.showAtLocation(anchor, Gravity.TOP | Gravity.LEFT, Math.max(edge, side), top);
     }
 }

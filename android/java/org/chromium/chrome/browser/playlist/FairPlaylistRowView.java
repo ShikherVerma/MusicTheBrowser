@@ -53,7 +53,16 @@ final class FairPlaylistRowView extends LinearLayout {
         Context context = getContext();
         FairLibrary library = FairLibrary.get(context);
         mCovers.removeAllViews();
-        for (int row = 0; row < 2; row++) {
+        FairSong first =
+                playlist.songs.isEmpty() ? null : library.song(playlist.songs.get(0));
+        // Four covers, or one until there are four.
+        boolean isSingle = first != null && playlist.songs.size() < 4;
+        if (isSingle) {
+            FairSleeveView cover = new FairSleeveView(context, COVER_DP, 0);
+            cover.show(first);
+            mCovers.addView(cover);
+        }
+        for (int row = 0; row < 2 && !isSingle; row++) {
             LinearLayout pair = FairStyle.row(context);
             for (int i = 2 * row; i < Math.min(2 * row + 2, playlist.songs.size()); i++) {
                 FairSong song = library.song(playlist.songs.get(i));

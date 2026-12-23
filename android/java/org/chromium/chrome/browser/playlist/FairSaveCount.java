@@ -2,7 +2,6 @@
 package org.chromium.chrome.browser.playlist;
 
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -31,17 +30,16 @@ public final class FairSaveCount {
     }
 
     private FairSaveCount(Context context) {
-        mLimit = readLimit(context);
+        mLimit = readLimit();
     }
 
-    private static int readLimit(Context context) {
-        boolean isDebuggable =
-                (context.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-        if (isDebuggable && CommandLine.getInstance().hasSwitch(LIMIT_SWITCH)) {
+    private static int readLimit() {
+        // For tests, which adb can set. It only ever lowers the limit.
+        if (CommandLine.getInstance().hasSwitch(LIMIT_SWITCH)) {
             try {
                 int limit =
                         Integer.parseInt(CommandLine.getInstance().getSwitchValue(LIMIT_SWITCH));
-                if (limit > 0) return limit;
+                if (limit > 0 && limit < FREE_SONGS) return limit;
             } catch (NumberFormatException notANumber) {
                 // The real limit.
             }

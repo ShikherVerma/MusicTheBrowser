@@ -4,6 +4,7 @@ package org.chromium.chrome.browser.playlist;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ClipDrawable;
 import android.graphics.drawable.Drawable;
@@ -13,6 +14,8 @@ import android.media.MediaRouter2;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.GestureDetector;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
@@ -80,6 +83,11 @@ final class FairPlayerView extends FrameLayout
     private final TextView mSleepLeft;
     private final LinearLayout mUpNext;
 
+    private final GestureDetector mPulls;
+
+    /** "Up next". */
+    private View mCard;
+
     private List<String> mShownNext = new ArrayList<>();
     private boolean mIsSliding;
 
@@ -143,6 +151,16 @@ final class FairPlayerView extends FrameLayout
 
         LinearLayout page = FairStyle.column(context);
         page.setPadding(left, top, right, 0);
+        mPulls =
+                new GestureDetector(
+                        context,
+                        new GestureDetector.SimpleOnGestureListener() {
+                            @Override
+                            public boolean onFling(
+                                    MotionEvent from, MotionEvent to, float x, float y) {
+                                return from != null && onPull(from, to, y);
+                            }
+                        });
         page.addView(
                 bar(),
                 new LinearLayout.LayoutParams(
@@ -152,6 +170,44 @@ final class FairPlayerView extends FrameLayout
                 new LinearLayout.LayoutParams(FairStyle.match(), 0, 1));
         addView(page, new LayoutParams(FairStyle.match(), FairStyle.match()));
         refresh();
+    }
+
+    /** Up from Up next: the whole queue. Down from the cover: away with the player. */
+    private boolean onPull(MotionEvent from, MotionEvent to, float speed) {
+        float way = to.getRawY() - from.getRawY();
+        boolean isUpright = Math.abs(way) > 2 * Math.abs(to.getRawX() - from.getRawX());
+        if (!isUpright || Math.abs(way) < FairStyle.dp(getContext(), 60)) return false;
+        if (way < 0 && speed < 0 && isIn(mCard, from)) {
+            FairQueueSheet.show(getContext());
+            return true;
+        }
+        if (way > 0 && speed > 0 && isIn(mCover, from)) {
+            mClose.run();
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean isIn(View view, MotionEvent event) {
+        Rect place = new Rect();
+        int[] corner = new int[2];
+        view.getLocationOnScreen(corner);
+        place.set(
+                corner[0],
+                corner[1],
+                corner[0] + view.getWidth(),
+                corner[1] + view.getHeight());
+        return place.contains((int) event.getRawX(), (int) event.getRawY());
+    }
+
+    /** Watches every touch; the buttons and the slider get them as before. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        boolean isPulled = mPulls.onTouchEvent(event);
+        if (isPulled && event.getActionMasked() == MotionEvent.ACTION_UP) {
+            event.setAction(MotionEvent.ACTION_CANCEL);
+        }
+        return super.dispatchTouchEvent(event) || isPulled;
     }
 
     // ---- What it is made of ----
@@ -379,6 +435,7 @@ final class FairPlayerView extends FrameLayout
     private View upNext(int bottom) {
         Context context = getContext();
         LinearLayout card = FairStyle.column(context);
+        mCard = card;
         GradientDrawable paper = FairStyle.fill(context, R.color.fair_raised, 0);
         float corner = FairStyle.dp(context, 24);
         paper.setCornerRadii(new float[] {corner, corner, corner, corner, 0, 0, 0, 0});

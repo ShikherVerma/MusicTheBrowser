@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.View;
@@ -129,6 +130,7 @@ final class FairSettingsView extends LinearLayout {
     private void addSongs() {
         Context context = getContext();
         LinearLayout block = block();
+        block.setShowDividers(SHOW_DIVIDER_NONE);
         int side = FairStyle.dp(context, SIDE_DP);
         block.setPadding(side, side, side, side);
         LinearLayout heading = FairStyle.row(context);
@@ -201,6 +203,14 @@ final class FairSettingsView extends LinearLayout {
 
         SwitchCompat toggle = new SwitchCompat(context);
         toggle.setChecked(FairAdBlocking.isOn());
+        GradientDrawable thumb = FairStyle.fill(context, R.color.fair_system_on_button, 11);
+        thumb.setSize(FairStyle.dp(context, 22), FairStyle.dp(context, 22));
+        toggle.setThumbDrawable(new InsetDrawable(thumb, FairStyle.dp(context, 3)));
+        GradientDrawable track = FairStyle.fill(context, R.color.fair_system_on_button, 14);
+        track.setSize(FairStyle.dp(context, 50), FairStyle.dp(context, 28));
+        toggle.setTrackDrawable(track);
+        toggle.setSwitchMinWidth(FairStyle.dp(context, 50));
+        toggle.setShowText(false);
         int[][] states = {{android.R.attr.state_checked}, {}};
         toggle.setTrackTintList(
                 new ColorStateList(
@@ -210,8 +220,6 @@ final class FairSettingsView extends LinearLayout {
                             context.getColor(R.color.fair_system_disabled)
                         }));
         toggle.setTrackTintMode(PorterDuff.Mode.SRC_IN);
-        toggle.setThumbTintList(
-                ColorStateList.valueOf(context.getColor(R.color.fair_system_on_button)));
         // The row is the switch.
         toggle.setClickable(false);
         toggle.setFocusable(false);

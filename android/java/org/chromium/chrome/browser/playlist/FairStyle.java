@@ -8,6 +8,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -91,13 +92,18 @@ public final class FairStyle {
 
     public static TextView text(Context context, float sp, @ColorRes int color) {
         TextView view = new TextView(context);
+        prepare(view, sp, color);
+        return view;
+    }
+
+    private static void prepare(TextView view, float sp, @ColorRes int color) {
+        Context context = view.getContext();
         view.setTextSize(sp);
         view.setTextColor(context.getColor(color));
         view.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         // By default the first letter decides: an Arabic line that starts with a Latin name would
         // run from left to right. A line with no Arabic or Hebrew in it still does.
         if (isRtl(context)) view.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
-        return view;
     }
 
     /** A song's or playlist's name that may run the other way than the sentence it is put in. */
@@ -114,10 +120,38 @@ public final class FairStyle {
     }
 
     public static TextView serifText(Context context, float sp, @ColorRes int color) {
-        TextView view = text(context, sp, color);
+        TextView view = new SerifView(context);
+        prepare(view, sp, color);
         view.setTypeface(serif(context));
         view.setIncludeFontPadding(false);
         return view;
+    }
+
+    /**
+     * The serif's lines are set tight. A letter with two marks above it, as Vietnamese capitals have,
+     * is higher than its line and would be cut there: only such a text gets the room for it.
+     */
+    private static final class SerifView extends TextView {
+        private final Rect mInk = new Rect();
+        private int mRoom;
+
+        private SerifView(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onMeasure(int width, int height) {
+            String text = getText().toString();
+            getPaint().getTextBounds(text, 0, text.length(), mInk);
+            int room = Math.max(0, getPaint().getFontMetricsInt().ascent - mInk.top);
+            if (room != mRoom) {
+                int above = getPaddingTop() - mRoom + room;
+                mRoom = room;
+                setPaddingRelative(
+                        getPaddingStart(), above, getPaddingEnd(), getPaddingBottom());
+            }
+            super.onMeasure(width, height);
+        }
     }
 
     public static TextView heading(Context context, @StringRes int string, float sp) {
